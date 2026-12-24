@@ -1,16 +1,21 @@
 package com.intellecta.intellecta_backend.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -36,6 +41,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(401).body(Map.of("error", "Unauthorized", "message", e.getMessage()));
     }
 
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class, HttpMessageNotReadableException.class})
+    public ResponseEntity<Map<String, String>> handleUnreadableInput(Exception e) {
+        return ResponseEntity.badRequest().body(Map.of(
+            "error", "Bad Request",
+            "message", "The request contains a value in the wrong format."
+        ));
+    }
+
+    @ExceptionHandler(DateTimeParseException.class)
+    public ResponseEntity<Map<String, String>> handleBadDate(DateTimeParseException e) {
+        return ResponseEntity.badRequest().body(Map.of(
+            "error", "Bad Request",
+            "message", "\"" + e.getParsedString() + "\" is not a valid date. Use YYYY-MM-DD."
+        ));
+    }
+
     // Intentional "bad request" exceptions thrown by service/controller code
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException e) {
@@ -51,7 +72,7 @@ public class GlobalExceptionHandler {
     // are still caught here, but now as 500 so they don't mask real bugs as client errors.
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Map<String, String>> handleRuntime(RuntimeException e) {
-        e.printStackTrace();
+        log.error("Request failed", e);
         return ResponseEntity.status(500).body(Map.of(
             "error", "Internal Server Error",
             "message", e.getMessage() != null ? e.getMessage() : "An unexpected error occurred"
@@ -60,7 +81,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleGeneric(Exception e) {
-        e.printStackTrace();
+        log.error("Unexpected error", e);
         return ResponseEntity.status(500).body(Map.of("error", "Internal Server Error", "message", "An unexpected error occurred"));
     }
 }
