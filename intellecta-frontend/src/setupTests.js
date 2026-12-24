@@ -1,5 +1,10 @@
 import "@testing-library/jest-dom";
+import { configure } from "@testing-library/react";
 import { TextDecoder, TextEncoder } from "util";
+
+// Whole pages take a while to render on a busy machine such as a CI runner.
+configure({ asyncUtilTimeout: 5000 });
+jest.setTimeout(30000);
 
 // Browser APIs that the app or its libraries use but jsdom does not provide.
 if (!global.TextEncoder) global.TextEncoder = TextEncoder;

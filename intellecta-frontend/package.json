@@ -38,8 +38,7 @@
   },
   "jest": {
     "moduleNameMapper": {
-      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js",
-      "^uploadthing/client$": "<rootDir>/node_modules/uploadthing/client/index.cjs"
+      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js"
     }
   },
   "eslintConfig": {
