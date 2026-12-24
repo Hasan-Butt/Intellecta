@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -14,6 +15,7 @@ import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -70,7 +72,7 @@ public class GlobalExceptionHandler {
     // are still caught here, but now as 500 so they don't mask real bugs as client errors.
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Map<String, String>> handleRuntime(RuntimeException e) {
-        e.printStackTrace();
+        log.error("Request failed", e);
         return ResponseEntity.status(500).body(Map.of(
             "error", "Internal Server Error",
             "message", e.getMessage() != null ? e.getMessage() : "An unexpected error occurred"
@@ -79,7 +81,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleGeneric(Exception e) {
-        e.printStackTrace();
+        log.error("Unexpected error", e);
         return ResponseEntity.status(500).body(Map.of("error", "Internal Server Error", "message", "An unexpected error occurred"));
     }
 }
