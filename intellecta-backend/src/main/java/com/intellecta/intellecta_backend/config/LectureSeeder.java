@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.config;
 
+import lombok.extern.slf4j.Slf4j;
 import com.intellecta.intellecta_backend.dto.ResourceLinkDto;
 import com.intellecta.intellecta_backend.enums.UserRoles;
 import com.intellecta.intellecta_backend.model.User;
@@ -11,8 +12,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
-import java.util.List;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class LectureSeeder implements CommandLineRunner {
@@ -32,7 +33,7 @@ public class LectureSeeder implements CommandLineRunner {
                     .orElse(null);
 
             if (admin == null) {
-                System.out.println("[LectureSeeder] No admin user found. Skipping lecture seeding.");
+                log.info("No admin user found. Skipping lecture seeding.");
                 return;
             }
 
@@ -74,7 +75,7 @@ public class LectureSeeder implements CommandLineRunner {
                     .build();
 
             lectureRepository.saveAll(Arrays.asList(l1, l2, l3));
-            System.out.println("[LectureSeeder] Seeded 3 default video lectures successfully.");
+            log.info("Seeded 3 default video lectures successfully.");
         }
     }
 }
