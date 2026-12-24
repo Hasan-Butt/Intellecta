@@ -2,19 +2,20 @@ import { Routes, Route } from "react-router-dom";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/Auth/Login";
 import RegisterPage from "./pages/Auth/Register";
-import DashboardPage from "./pages/Dashboard/adminDashboard";
+import DashboardPage from "./pages/Admin/AdminDashboard";
 import NotesPage from "./pages/Notes/Notespage";
-import UsersPage from "./pages/Dashboard/Users";
-import ContentPage from "./pages/Dashboard/Content.jsx";
-import AnalyticsPage from "./pages/Dashboard/Analytics.jsx";
-import PerformanceTrends from "./pages/Dashboard/PerformanceTrends.jsx";
+import UsersPage from "./pages/Admin/Users";
+import ContentPage from "./pages/Admin/Content.jsx";
+import AnalyticsPage from "./pages/Admin/Analytics.jsx";
+import PerformanceTrends from "./pages/Admin/PerformanceTrends.jsx";
 import StudentDashboardPage from "./pages/StudentDashboard/Dashboard";
 import LightReview from "./pages/LightReview/LightReview";
-import CreateQuizPage from "./pages/Dashboard/CreateQuiz.jsx";
+import CreateQuizPage from "./pages/Admin/CreateQuiz.jsx";
 import ManageQuizzes from "./pages/Admin/ManageQuizzes.jsx";
 import QuizList from "./pages/Quiz/QuizList";
 import AttemptQuiz from "./pages/Quiz/AttemptQuiz";
 import Result from "./pages/Quiz/Result";
+import PracticeQuizzesPage from "./pages/PracticeQuiz/PracticeQuizzesPage";
 import Leaderboard from "./pages/Leaderboard/leaderboard";
 import PeerComparison from "./pages/Leaderboard/peerComparison";
 import DistractionLog from "./pages/DistractionLog/distraction";
@@ -23,11 +24,12 @@ import CoverageTrackerPage from "./pages/CoverageTracker/CoverageTrackerPage";
 import SubjectFolderPage from "./pages/SubjectFolder/SubjectFolderpage";
 import StudySessionPage from "./pages/FocusSession/Session"
 import StudySchedulePage from "./pages/StudySchedule/StudySchedulePage"
-import RewardsPage from "./pages/AdminRewards/RewardsPage";
+import RewardsPage from "./pages/Admin/RewardsPage";
 import AchievementsPage from "./pages/StudentAchievements/AchievementsPage";
 import AdminLecturesPage from "./pages/Lectures/AdminLecturesPage";
 import StudentLecturesPage from "./pages/Lectures/StudentLecturesPage";
 import SettingsPage from "./pages/Settings/SettingsPage";
+import ClassroomCallback from "./pages/Settings/ClassroomCallback";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function AppRoutes() {
@@ -44,6 +46,7 @@ export default function AppRoutes() {
         <Route path="/notes" element={<NotesPage />} />
         <Route path="/quiz" element={<QuizList />} />
         <Route path="/AttemptQuiz" element={<AttemptQuiz />} />
+        <Route path="/practice-quizzes" element={<PracticeQuizzesPage />} />
         <Route path="/Result" element={<Result />} />
         <Route path="/results" element={<Result />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
@@ -58,6 +61,7 @@ export default function AppRoutes() {
         <Route path="/achievements" element={<AchievementsPage />} />
         <Route path="/lectures" element={<StudentLecturesPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/classroom/callback" element={<ClassroomCallback />} />
       </Route>
 
       {/* Protected Routes (Admin Only) */}

@@ -84,10 +84,4 @@ public class NotesController {
         SecurityUtils.validateUser(userId);
         return ResponseEntity.ok(notesService.flagForReview(userId, noteId));
     }
-
-    @GetMapping("/user/{userId}/review-queue")
-    public ResponseEntity<List<NoteResponse>> getReviewQueue(@PathVariable Long userId) {
-        SecurityUtils.validateUser(userId);
-        return ResponseEntity.ok(notesService.getReviewQueue(userId));
-    }
 }

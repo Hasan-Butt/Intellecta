@@ -187,6 +187,15 @@ const StudySessionDashboard = () => {
           ];
         }
         
+        // A scheduled course has a subject of the same name, so list each name once.
+        const seenNames = new Set();
+        combinedSubjects = combinedSubjects.filter(({ name }) => {
+          const key = (name || "").trim().toLowerCase();
+          if (seenNames.has(key)) return false;
+          seenNames.add(key);
+          return true;
+        });
+
         setSubjects(combinedSubjects);
         if (combinedSubjects.length > 0) {
           setSelectedSubject(combinedSubjects[0].name);
