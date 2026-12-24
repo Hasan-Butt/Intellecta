@@ -6,12 +6,12 @@ import com.intellecta.intellecta_backend.dto.response.DashboardResponse.SubjectF
 import com.intellecta.intellecta_backend.dto.response.FocusDayDTO;
 import com.intellecta.intellecta_backend.dto.response.LeaderboardEntryDTO;
 import com.intellecta.intellecta_backend.dto.response.ReviewItemDTO;
+import com.intellecta.intellecta_backend.dto.response.ReviewQueueResponse;
 import com.intellecta.intellecta_backend.dto.response.ScheduleBlockDTO;
 import com.intellecta.intellecta_backend.model.Achievement;
 import com.intellecta.intellecta_backend.model.BadgeDefinition;
 import com.intellecta.intellecta_backend.model.Course;
 import com.intellecta.intellecta_backend.model.DistractionEntry;
-import com.intellecta.intellecta_backend.model.Notes;
 import com.intellecta.intellecta_backend.model.StudySession;
 import com.intellecta.intellecta_backend.model.User;
 import com.intellecta.intellecta_backend.repository.AchievementRepository;
@@ -23,6 +23,7 @@ import com.intellecta.intellecta_backend.repository.NotesRepository;
 import com.intellecta.intellecta_backend.repository.StudySessionRepository;
 import com.intellecta.intellecta_backend.repository.SubjectRepository;
 import com.intellecta.intellecta_backend.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -46,6 +47,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -64,10 +66,21 @@ class DashboardServiceImplTest {
     @Mock private AchievementRepository achievementRepository;
     @Mock private DistractionRepository distractionRepository;
     @Mock private GamificationService gamificationService;
+    @Mock private ReviewService reviewService;
     @Mock private BadgeDefinitionRepository badgeDefinitionRepository;
     @InjectMocks private DashboardServiceImpl service;
 
     private final User user = student(1L);
+
+    @BeforeEach
+    void noReviews() {
+        reviewsDue(0);
+    }
+
+    private void reviewsDue(int count) {
+        lenient().when(reviewService.getQueue(1L)).thenReturn(
+            new ReviewQueueResponse(Collections.nCopies(count, ReviewItemDTO.builder().build()), null));
+    }
 
     private DashboardResponse dashboard() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
@@ -129,7 +142,6 @@ class DashboardServiceImplTest {
     @Test
     void countsComeFromTheirRepositories() {
         when(notesRepository.countByUserId(1L)).thenReturn(4L);
-        when(notesRepository.countByUserIdAndFlaggedForReviewTrue(1L)).thenReturn(2L);
         when(documentRepository.countByUserId(1L)).thenReturn(5L);
         when(subjectRepository.countByUserId(1L)).thenReturn(3L);
         when(sessionRepository.sumPomodorosByUserId(1L)).thenReturn(9);
@@ -139,7 +151,6 @@ class DashboardServiceImplTest {
         DashboardResponse dashboard = dashboard();
 
         assertThat(dashboard.getTotalNotes()).isEqualTo(4);
-        assertThat(dashboard.getReviewQueueCount()).isEqualTo(2);
         assertThat(dashboard.getTotalDocuments()).isEqualTo(5);
         assertThat(dashboard.getTotalSubjects()).isEqualTo(3);
         assertThat(dashboard.getTotalPomodoros()).isEqualTo(9);
@@ -249,28 +260,13 @@ class DashboardServiceImplTest {
     }
 
     @Test
-    void reviewQueueMarksNotesUntouchedForTwoDaysAsUrgent() {
-        when(notesRepository.findByUserIdAndFlaggedForReviewTrue(1L)).thenReturn(List.of(
-            Notes.builder().id(1L).title("Fresh").content("Body").updatedAt(NOW.minusMinutes(59)).build(),
-            Notes.builder().id(2L).title("Yesterday").updatedAt(NOW.minusHours(47)).build(),
-            Notes.builder().id(3L).title("Old").updatedAt(NOW.minusHours(48)).build(),
-            Notes.builder().id(4L).title("Hours").updatedAt(NOW.minusMinutes(60)).build()));
+    void reviewQueueShowsAtMostFiveItemsButCountsAll() {
+        reviewsDue(8);
 
-        List<ReviewItemDTO> queue = dashboard().getReviewQueue();
+        DashboardResponse dashboard = dashboard();
 
-        assertThat(queue)
-            .extracting(ReviewItemDTO::getTitle, ReviewItemDTO::getSubtitle, ReviewItemDTO::isUrgent)
-            .containsExactly(tuple("Fresh", "59m ago", false), tuple("Yesterday", "1d ago", false),
-                tuple("Old", "2d ago", true), tuple("Hours", "1h ago", false));
-        assertThat(queue.getFirst().getContent()).isEqualTo("Body");
-    }
-
-    @Test
-    void reviewQueueShowsAtMostFiveNotes() {
-        when(notesRepository.findByUserIdAndFlaggedForReviewTrue(1L))
-            .thenReturn(Collections.nCopies(8, Notes.builder().title("Note").updatedAt(NOW).build()));
-
-        assertThat(dashboard().getReviewQueue()).hasSize(5);
+        assertThat(dashboard.getReviewQueue()).hasSize(5);
+        assertThat(dashboard.getReviewQueueCount()).isEqualTo(8);
     }
 
     @Test

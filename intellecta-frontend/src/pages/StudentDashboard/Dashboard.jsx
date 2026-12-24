@@ -738,7 +738,7 @@ export default function DashboardPage() {
                       {reviewQueue.length > 0 ? (
                         reviewQueue.map((item) => (
                           <div
-                            key={item.id}
+                            key={`${item.type}-${item.id}`}
                             className="flex items-center gap-3 pl-3 pr-2 py-2 rounded-2xl border-l-4 bg-[var(--bg-pill)] border border-[var(--border-subtle)] min-w-0"
                             style={{
                               borderLeftColor: item.urgent ? "#ba1a1a" : "#451ebb",
@@ -761,7 +761,7 @@ export default function DashboardPage() {
                         ))
                       ) : (
                         <p className="text-gray-400 text-xs text-center py-4">
-                          No items flagged for review
+                          Nothing is due for review
                         </p>
                       )}
                     </div>

@@ -140,15 +140,6 @@ class NotesControllerTest extends ControllerTestSupport {
             .andExpect(jsonPath("$.flaggedForReview").value(true));
     }
 
-    @Test
-    void reviewQueueIsNotMistakenForANoteId() throws Exception {
-        when(notesService.getReviewQueue(1L)).thenReturn(List.of(NoteResponse.builder().id(7L).build()));
-
-        mvc.perform(get("/api/notes/user/1/review-queue"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$[0].id").value(7));
-    }
-
     @ParameterizedTest
     @CsvSource({
         "POST, /api/notes/user/2",
@@ -158,8 +149,7 @@ class NotesControllerTest extends ControllerTestSupport {
         "DELETE, /api/notes/user/2/7",
         "GET, /api/notes/user/2/search",
         "PATCH, /api/notes/user/2/7/pin",
-        "PATCH, /api/notes/user/2/7/review",
-        "GET, /api/notes/user/2/review-queue"
+        "PATCH, /api/notes/user/2/7/review"
     })
     void anotherStudentsNotesAreRefused(HttpMethod method, String path) throws Exception {
         mvc.perform(request(method, path).contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"x\"}"))
