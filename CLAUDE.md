@@ -78,4 +78,6 @@ The backend requires a SQL Server instance. Dev DB config is in `src/main/resour
 
 **File uploads:** The browser uploads to the UploadThing CDN using a presigned URL from `POST /api/uploadthing/presign` (see `src/utils/uploadthing.js`). The backend no longer serves files from `uploads/`.
 
+**AI:** Everything goes through `AiService` in the backend `ai` package, which checks the key and the per-user daily limit. A provider implements `AiProvider`; `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` and `AI_DAILY_LIMIT` configure it. AI output is always a draft the student reviews before anything is saved.
+
 **Key dependencies:** Spring Boot 4.0.3, Java 21, JJWT 0.11.5, google-api-client 2.2.0 (for Google OAuth token verification), Lombok, Microsoft SQL Server JDBC.

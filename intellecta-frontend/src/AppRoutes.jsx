@@ -15,6 +15,7 @@ import ManageQuizzes from "./pages/Admin/ManageQuizzes.jsx";
 import QuizList from "./pages/Quiz/QuizList";
 import AttemptQuiz from "./pages/Quiz/AttemptQuiz";
 import Result from "./pages/Quiz/Result";
+import PracticeQuizzesPage from "./pages/PracticeQuiz/PracticeQuizzesPage";
 import Leaderboard from "./pages/Leaderboard/leaderboard";
 import PeerComparison from "./pages/Leaderboard/peerComparison";
 import DistractionLog from "./pages/DistractionLog/distraction";
@@ -45,6 +46,7 @@ export default function AppRoutes() {
         <Route path="/notes" element={<NotesPage />} />
         <Route path="/quiz" element={<QuizList />} />
         <Route path="/AttemptQuiz" element={<AttemptQuiz />} />
+        <Route path="/practice-quizzes" element={<PracticeQuizzesPage />} />
         <Route path="/Result" element={<Result />} />
         <Route path="/results" element={<Result />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
