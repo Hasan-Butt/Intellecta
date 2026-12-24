@@ -3,6 +3,7 @@ import Navbar from "../../components/dashboard/Navbar";
 import Sidebar from "../../components/dashboard/StudentSidebar";
 import api from "../../services/api";
 import { getUserId } from "../../utils/auth";
+import BehindBanner from "./BehindBanner";
 import CalendarExport from "./CalendarExport";
 import {
   Clock,
@@ -629,8 +630,19 @@ export default function StudySchedulePage() {
     }
   };
 
+  // The server keeps the last generated plan; the answer is empty when there is none.
+  const fetchSchedule = async () => {
+    try {
+      const res = await api.get(`/schedule/user/${userId}`);
+      setSchedule(res.data || null);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   useEffect(() => {
     fetchCourses();
+    fetchSchedule();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -638,7 +650,7 @@ export default function StudySchedulePage() {
     try {
       await api.delete(`/courses/user/${userId}/${courseId}`);
       setCourses((prev) => prev.filter((c) => c.id !== courseId));
-      setSchedule(null); // reset schedule when courses change
+      if (schedule) fetchSchedule(); // the plan no longer contains this course
     } catch (e) {
       console.error(e);
     }
@@ -659,11 +671,28 @@ export default function StudySchedulePage() {
     }
   };
 
+  const showSuccess = (message) => {
+    setSuccessMsg(message);
+    setTimeout(() => setSuccessMsg(""), 5000);
+  };
+
+  const handleReschedule = async (availableHoursPerDay) => {
+    const res = await api.post(`/schedule/user/${userId}/reschedule`, { availableHoursPerDay });
+    setSchedule(res.data);
+    showSuccess(
+      res.data.unplannedHours > 0
+        ? `Your week is planned again, but ${res.data.unplannedHours}h did not fit before the exams.`
+        : "Your week is planned again, including the hours you missed.",
+    );
+  };
+
   const handleEnrolled = () => {
     fetchCourses();
-    setSchedule(null); // reset schedule when new course enrolled
-    setSuccessMsg("Subject added successfully!");
-    setTimeout(() => setSuccessMsg(""), 3000);
+    showSuccess(
+      schedule
+        ? "Subject added successfully! Generate the schedule again to include it."
+        : "Subject added successfully!",
+    );
   };
 
   return (
@@ -745,6 +774,10 @@ export default function StudySchedulePage() {
                 </div>
               </div>
             </div>
+
+            {schedule?.behind?.length > 0 && (
+              <BehindBanner schedule={schedule} onReschedule={handleReschedule} />
+            )}
 
             {/* Warning banner */}
             {schedule && !schedule.feasible && (

@@ -6,6 +6,8 @@ import com.intellecta.intellecta_backend.dto.response.ScheduleBlockResponse;
 import com.intellecta.intellecta_backend.enums.CourseDifficulty;
 import com.intellecta.intellecta_backend.model.Course;
 import com.intellecta.intellecta_backend.repository.CourseRepository;
+import com.intellecta.intellecta_backend.repository.StudyPlanRepository;
+import com.intellecta.intellecta_backend.repository.StudySessionRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -16,9 +18,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.Mockito.when;
 
@@ -26,13 +31,16 @@ import static org.mockito.Mockito.when;
 class ScheduleServiceImplTest {
 
     @Mock private CourseRepository courseRepository;
+    @Mock private StudyPlanRepository studyPlanRepository;
+    @Mock private StudySessionRepository studySessionRepository;
     @InjectMocks private ScheduleServiceImpl service;
 
     private final LocalDate today = LocalDate.now();
+    private long nextCourseId = 1;
 
     /** {@code examInDays} is relative to today; null means the course has no exam date. */
     private Course course(String name, CourseDifficulty difficulty, Integer examInDays, double plannedHours) {
-        return Course.builder().courseName(name).difficulty(difficulty)
+        return Course.builder().id(nextCourseId++).courseName(name).difficulty(difficulty)
             .examDate(examInDays != null ? today.plusDays(examInDays) : null)
             .plannedHoursPerDay(plannedHours).build();
     }
@@ -127,13 +135,40 @@ class ScheduleServiceImplTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"3, 12, 5.0", "4, 16, 4.0"})
-    void boostWithinThreeDaysOfAnExamIsCappedPerCourse(int soon, int later, double expectedHours) {
+    @CsvSource({"3, 12, 4.3", "4, 16, 4.0"})
+    void coursesGetALargerShareInTheLastThreeDaysBeforeTheirExam(int soon, int later, double expectedHours) {
         GeneratesSchedulerResponse response = generate(5,
             course("Soon", CourseDifficulty.MEDIUM, soon, 1),
             course("Later", CourseDifficulty.MEDIUM, later, 1));
 
         assertThat(blocksOf(response, "Soon").getFirst().getHoursAllocated()).isEqualTo(expectedHours);
+    }
+
+    @Test
+    void aDayNeverHoldsMoreThanTheAvailableHours() {
+        GeneratesSchedulerResponse response = generate(5,
+            course("Tomorrow", CourseDifficulty.HARD, 1, 1),
+            course("Soon", CourseDifficulty.HARD, 3, 1),
+            course("Later", CourseDifficulty.EASY, 12, 1));
+
+        Map<LocalDate, Double> hoursByDay = response.getBlocks().stream().collect(Collectors.groupingBy(
+            ScheduleBlockResponse::getDate, Collectors.summingDouble(ScheduleBlockResponse::getHoursAllocated)));
+        // Each block is rounded to a tenth of an hour.
+        assertThat(hoursByDay).hasSize(7).allSatisfy((date, hours) -> assertThat(hours).isCloseTo(5, within(0.15)));
+    }
+
+    @Test
+    void nothingIsPlannedAfterAnExam() {
+        GeneratesSchedulerResponse response = generate(4,
+            course("Over", CourseDifficulty.HARD, -1, 5),
+            course("Soon", CourseDifficulty.MEDIUM, 2, 1),
+            course("Later", CourseDifficulty.MEDIUM, 40, 1));
+
+        assertThat(blocksOf(response, "Over")).isEmpty();
+        assertThat(blocksOf(response, "Soon")).extracting(ScheduleBlockResponse::getDate)
+            .containsExactly(today, today.plusDays(1), today.plusDays(2));
+        assertThat(blocksOf(response, "Later").getLast().getHoursAllocated()).isEqualTo(4);
+        assertThat(response.getTotalRequiredHours()).isEqualTo(2 + 7);
     }
 
     @Test
