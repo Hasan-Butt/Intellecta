@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.service;
 
+import com.intellecta.intellecta_backend.dto.request.TopicBulkCreateRequest;
 import com.intellecta.intellecta_backend.dto.request.TopicBulkSaveRequest;
 import com.intellecta.intellecta_backend.dto.request.TopicRequest;
 import com.intellecta.intellecta_backend.dto.response.TopicResponse;
@@ -55,6 +56,18 @@ public class TopicServiceImpl implements TopicService {
         if (request.getStatus() != null) topic.changeStatus(request.getStatus(), LocalDate.now(clock));
 
         return toResponse(topicRepository.save(topic));
+    }
+
+    @Override
+    @Transactional
+    public List<TopicResponse> createTopics(Long subjectId, TopicBulkCreateRequest request) {
+        return request.topics().stream().map(topic -> {
+            TopicRequest single = new TopicRequest();
+            single.setTitle(topic.title().strip());
+            single.setDescription(topic.description());
+            single.setExamId(request.examId());
+            return createTopic(subjectId, single);
+        }).toList();
     }
 
     @Override
