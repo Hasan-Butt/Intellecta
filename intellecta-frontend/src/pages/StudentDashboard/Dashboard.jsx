@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Trash2 } from "lucide-react";
+import StudySuggestion from "./StudySuggestion";
 import api from "../../services/api";
 import Avatar from "../../components/common/Avatar";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
@@ -638,6 +639,8 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 </div>
+
+                <StudySuggestion />
 
                 {/* ── Focus Chart — driven by API focusWeek ── */}
                 <div className="neu p-5 sm:p-8 flex flex-col gap-8 sm:gap-10">
