@@ -12,7 +12,10 @@ import com.intellecta.intellecta_backend.repository.SubjectRepository;
 import com.intellecta.intellecta_backend.repository.TopicRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -25,6 +28,7 @@ public class TopicServiceImpl implements TopicService {
     private final TopicRepository topicRepository;
     private final SubjectRepository subjectRepository;
     private final ExamRepository examRepository;
+    private final Clock clock;
 
     @Override
     public TopicResponse createTopic(Long subjectId, TopicRequest request) {
@@ -35,19 +39,20 @@ public class TopicServiceImpl implements TopicService {
         Exam exam = null;
         if (request.getExamId() != null) {
             exam = examRepository.findById(request.getExamId())
-                .orElse(null);
-            if (exam != null) {
-                SecurityUtils.validateUser(exam.getSubject().getUser().getId());
+                .orElseThrow(() -> new IllegalArgumentException("That exam no longer exists."));
+            SecurityUtils.validateUser(exam.getSubject().getUser().getId());
+            if (!exam.getSubject().getId().equals(subjectId)) {
+                throw new IllegalArgumentException("That exam does not belong to this subject.");
             }
         }
 
         Topic topic = Topic.builder()
             .title(request.getTitle())
             .description(request.getDescription())
-            .status(request.getStatus() != null ? request.getStatus() : TopicStatus.NOT_STARTED)
             .subject(subject)
             .exam(exam)
             .build();
+        if (request.getStatus() != null) topic.changeStatus(request.getStatus(), LocalDate.now(clock));
 
         return toResponse(topicRepository.save(topic));
     }
@@ -73,12 +78,13 @@ public class TopicServiceImpl implements TopicService {
     }
 
     @Override
+    @Transactional // one invalid update must not leave the others half saved
     public void bulkUpdateStatuses(TopicBulkSaveRequest request) {
         if (request.getUpdates() == null) return;
         for (TopicBulkSaveRequest.TopicStatusUpdate update : request.getUpdates()) {
             topicRepository.findById(update.getId()).ifPresent(topic -> {
                 SecurityUtils.validateUser(topic.getSubject().getUser().getId());
-                topic.setStatus(TopicStatus.valueOf(update.getStatus()));
+                topic.changeStatus(TopicStatus.valueOf(update.getStatus()), LocalDate.now(clock));
                 topicRepository.save(topic);
             });
         }

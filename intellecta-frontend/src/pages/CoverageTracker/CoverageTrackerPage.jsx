@@ -70,6 +70,17 @@ const formatDate = (isoString) => {
   });
 };
 
+/** True when a "YYYY-MM-DD" date is before today in the user's own time zone. */
+const isPastDate = (isoDate) => {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return new Date(year, month - 1, day) < today;
+};
+
+const showSaveError = (err, fallback) =>
+  Swal.fire({ icon: "error", title: "Error", text: err.response?.data?.message || fallback });
+
 // ── Shared presentational primitives ─────────────────────────────────────────
 
 /** Small stat pill for the header strip — scannable page state at a glance. */
@@ -265,6 +276,7 @@ const ExamDetailModal = ({
       await fetchExamTopics();
       onTopicStatusChange();
     } catch (err) {
+      showSaveError(err, "Failed to save the topic status. Please try again.");
       setPendingStatuses((prev) => {
         const c = { ...prev };
         delete c[topicId];
@@ -284,6 +296,7 @@ const ExamDetailModal = ({
           onDeleteTopic();
         } catch (err) {
           console.error("Failed to delete topic:", err);
+          showSaveError(err, "Failed to delete the topic. Please try again.");
         }
       }
     );
@@ -305,6 +318,7 @@ const ExamDetailModal = ({
       setTopicForm({ title: "", description: "" });
     } catch (err) {
       console.error("Failed to add topic:", err);
+      showSaveError(err, "Failed to add the topic. Please try again.");
     } finally {
       setCreating(false);
     }
@@ -467,6 +481,7 @@ const ExamDetailModal = ({
             label="Topic Name"
             required
             placeholder="e.g. Wave Functions"
+            maxLength={200}
             value={topicForm.title}
             onChange={(e) =>
               setTopicForm((p) => ({ ...p, title: e.target.value }))
@@ -476,6 +491,7 @@ const ExamDetailModal = ({
           <InputField
             label="Description"
             placeholder="Brief description (optional)"
+            maxLength={255}
             value={topicForm.description}
             onChange={(e) =>
               setTopicForm((p) => ({ ...p, description: e.target.value }))
@@ -672,6 +688,7 @@ const CoverageTrackerPage = () => {
       await fetchTopics(activeSubject.id);
     } catch (err) {
       console.error("Failed to auto-save status:", err);
+      showSaveError(err, "Failed to save the topic status. Please try again.");
       setPendingStatuses((prev) => {
         const c = { ...prev };
         delete c[topicId];
@@ -690,6 +707,7 @@ const CoverageTrackerPage = () => {
           await fetchTopics(activeSubject.id);
         } catch (err) {
           console.error("Failed to delete topic:", err);
+          showSaveError(err, "Failed to delete the topic. Please try again.");
         }
       }
     );
@@ -716,6 +734,7 @@ const CoverageTrackerPage = () => {
       setPendingStatuses({});
     } catch (err) {
       console.error("Failed to create topic:", err);
+      showSaveError(err, "Failed to create the topic. Please try again.");
     } finally {
       setModalLoading(false);
     }
@@ -730,11 +749,7 @@ const CoverageTrackerPage = () => {
     return;
   }
 
-  // Check if date is in the past
-  const selectedDate = new Date(examForm.examDate);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (selectedDate < today) {
+  if (isPastDate(examForm.examDate)) {
     Swal.fire({ icon: 'warning', title: 'Oops...', text: 'Cannot create exam with a past date. Please select today or a future date.' });
     return;
   }
@@ -747,18 +762,14 @@ const CoverageTrackerPage = () => {
     setExamForm({ name: "", examDate: "" });
   } catch (err) {
     console.error("Failed to create exam:", err);
-    Swal.fire({ icon: 'error', title: 'Error', text: 'Failed to create exam. Please try again.' });
+    Swal.fire({ icon: 'error', title: 'Error', text: err.response?.data?.message || 'Failed to create exam. Please try again.' });
   } finally {
     setModalLoading(false);
   }
 };
 
  const handleUpdateExamDate = async (examId, newDate) => {
-  // Check if date is in the past
-  const selectedDate = new Date(newDate);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (selectedDate < today) {
+  if (isPastDate(newDate)) {
     Swal.fire({ icon: 'warning', title: 'Oops...', text: 'Cannot set exam date to a past date. Please select today or a future date.' });
     return;
   }
@@ -898,7 +909,7 @@ const CoverageTrackerPage = () => {
                       <div className="absolute right-0 mt-2 w-full md:w-56 neu py-1.5 z-20">
                         {subjects.length === 0 && (
                           <p className="text-xs text-gray-400 px-4 py-3 italic">
-                            No subjects yet.
+                            No subjects yet. Add a course in Study Schedule and it will appear here.
                           </p>
                         )}
                         {subjects.map((s) => (
@@ -1338,6 +1349,7 @@ const CoverageTrackerPage = () => {
           label="Topic Name"
           required
           placeholder="e.g. Schrödinger's Equation"
+          maxLength={200}
           value={topicForm.title}
           onChange={(e) =>
             setTopicForm((p) => ({ ...p, title: e.target.value }))
@@ -1347,6 +1359,7 @@ const CoverageTrackerPage = () => {
         <InputField
           label="Description"
           placeholder="Brief description (optional)"
+          maxLength={255}
           value={topicForm.description}
           onChange={(e) =>
             setTopicForm((p) => ({ ...p, description: e.target.value }))
@@ -1399,6 +1412,7 @@ const CoverageTrackerPage = () => {
           label="Exam Name"
           required
           placeholder="e.g. Quantum Mechanics Midterm"
+          maxLength={200}
           value={examForm.name}
           onChange={(e) =>
             setExamForm((p) => ({ ...p, name: e.target.value }))

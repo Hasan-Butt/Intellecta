@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/dashboard/Navbar";
 import Sidebar from "../../components/dashboard/StudentSidebar";
-import { getReviewQueue, flagForReview } from "../../services/notesService";
+import { getReviewQueue, recordReview } from "../../services/reviewService";
 
 /* ─── Inline styles for 3-D flip ──────────────────────────────────── */
 const styles = `
@@ -112,16 +112,22 @@ export default function LightReview() {
   const [reviewQueue, setReviewQueue] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [removingId, setRemovingId] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [nextDueOn, setNextDueOn] = useState(null);
   const [showConfetti, setShowConfetti] = useState(false);
 
   useEffect(() => {
     const fetchQueue = async () => {
       try {
         const res = await getReviewQueue();
-        setReviewQueue(res.data || []);
+        setReviewQueue(res.data?.due || []);
+        setNextDueOn(res.data?.nextDueOn || null);
       } catch (err) {
         console.error("Failed to load review queue:", err);
+        setError("Could not load your review queue. Please try again later.");
+        setLoadFailed(true);
       } finally {
         setLoading(false);
       }
@@ -138,18 +144,23 @@ export default function LightReview() {
     setTimeout(() => setCurrentIndex(prev => prev + 1), 150);
   };
 
-  const handleGotIt = async () => {
+  const handleAnswer = async (remembered) => {
     const item = reviewQueue[currentIndex];
-    if (!item) return;
-    setRemovingId(item.id);
+    if (!item || saving) return;
+    setSaving(true);
+    setError(null);
     try {
-      await flagForReview(item.id);
+      const res = await recordReview(item, remembered);
+      const due = res.data?.nextDueOn;
+      if (due) setNextDueOn((prev) => (prev && prev < due ? prev : due));
     } catch (err) {
-      console.error("Failed to mark item as reviewed:", err);
+      console.error("Failed to save review:", err);
+      setError("Your answer was not saved. Please try again.");
+      return;
     } finally {
-      setRemovingId(null);
+      setSaving(false);
     }
-    const newQueue = reviewQueue.filter(i => i.id !== item.id);
+    const newQueue = reviewQueue.filter(i => i !== item);
     setIsFlipped(false);
     setTimeout(() => {
       setReviewQueue(newQueue);
@@ -158,6 +169,7 @@ export default function LightReview() {
   };
 
   const currentItem = reviewQueue[currentIndex];
+  const skipped = reviewQueue.length; // only shown once the queue is finished
   const isFinished = !loading && (reviewQueue.length === 0 || currentIndex >= reviewQueue.length);
   const accent = ACCENT_COLORS[currentIndex % ACCENT_COLORS.length];
   const progressPct = reviewQueue.length > 0 ? (currentIndex / reviewQueue.length) * 100 : 0;
@@ -201,7 +213,7 @@ export default function LightReview() {
                 Light Review
               </h1>
               <p style={{ color: "var(--text-secondary)", fontSize: 13, marginTop: 4 }}>
-                Flip each card · mark <strong>Got It</strong> to clear it from your queue
+                Flip each card and try to recall it. Cards you remember come back after 1, 3, 7 and 14 days.
               </p>
             </div>
             <button
@@ -223,6 +235,12 @@ export default function LightReview() {
               ← Dashboard
             </button>
           </div>
+
+          {error && (
+            <p role="alert" style={{ width: "100%", maxWidth: 680, color: "#ba1a1a", fontWeight: 600, fontSize: 13 }}>
+              {error}
+            </p>
+          )}
 
           {/* ── Loading ─────────────────────────────────────────── */}
           {loading ? (
@@ -253,7 +271,7 @@ export default function LightReview() {
               <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
             </div>
 
-          ) : isFinished ? (
+          ) : loadFailed ? null : isFinished ? (
             /* ── All done ────────────────────────────────────────── */
             <div
               className="neu"
@@ -297,11 +315,12 @@ export default function LightReview() {
                     marginBottom: 8,
                   }}
                 >
-                  All caught up!
+                  {skipped > 0 ? "Done for now" : "All caught up!"}
                 </h2>
                 <p style={{ color: "#6b7280", fontSize: 15, lineHeight: 1.6 }}>
-                  You've reviewed all your flagged items.<br />
-                  Come back after your next study session.
+                  {nextDueOn
+                    ? `Your next review is on ${new Date(`${nextDueOn}T00:00`).toLocaleDateString()}.`
+                    : "Flag a note, or mark a coverage topic as Reviewed, to plan its reviews."}
                 </p>
               </div>
               <button
@@ -468,6 +487,10 @@ export default function LightReview() {
                       {currentItem?.title}
                     </h2>
 
+                    <p style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, fontWeight: 600, marginBottom: 20, position: "relative", zIndex: 1 }}>
+                      {currentItem?.subtitle}
+                    </p>
+
                     {/* Click hint */}
                     <div
                       style={{
@@ -540,7 +563,11 @@ export default function LightReview() {
                         padding: "1.5rem 2rem",
                       }}
                     >
-                      {currentItem?.content && currentItem.content.trim() ? (
+                      {currentItem?.type === "TOPIC" ? (
+                        <p style={{ color: "var(--text-primary)", fontSize: 15, lineHeight: 1.75, whiteSpace: "pre-wrap" }}>
+                          {currentItem.content || "Explain this topic in your own words. Could you answer an exam question on it?"}
+                        </p>
+                      ) : currentItem?.content && currentItem.content.trim() ? (
                         <div
                           className="lr-content"
                           style={{
@@ -631,10 +658,30 @@ export default function LightReview() {
                   <span style={{ fontSize: 16 }}>↩</span> Review Later
                 </button>
 
+                {/* Forgot */}
+                <button
+                  onClick={() => handleAnswer(false)}
+                  disabled={saving}
+                  style={{
+                    flex: 1,
+                    padding: "16px 0",
+                    background: "var(--bg-surface)",
+                    border: "2px solid rgba(186,26,26,0.35)",
+                    borderRadius: 18,
+                    color: "#ba1a1a",
+                    fontWeight: 700,
+                    fontSize: 14,
+                    cursor: saving ? "not-allowed" : "pointer",
+                    opacity: saving ? 0.7 : 1,
+                  }}
+                >
+                  Forgot
+                </button>
+
                 {/* Got It */}
                 <button
-                  onClick={handleGotIt}
-                  disabled={removingId === currentItem?.id}
+                  onClick={() => handleAnswer(true)}
+                  disabled={saving}
                   style={{
                     flex: 1,
                     padding: "16px 0",
@@ -644,17 +691,17 @@ export default function LightReview() {
                     color: "white",
                     fontWeight: 700,
                     fontSize: 14,
-                    cursor: removingId === currentItem?.id ? "not-allowed" : "pointer",
+                    cursor: saving ? "not-allowed" : "pointer",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 8,
                     transition: "all 0.2s ease",
                     boxShadow: `0 8px 24px ${accent.from}44`,
-                    opacity: removingId === currentItem?.id ? 0.7 : 1,
+                    opacity: saving ? 0.7 : 1,
                   }}
                   onMouseEnter={e => {
-                    if (removingId !== currentItem?.id) {
+                    if (!saving) {
                       e.currentTarget.style.transform = "translateY(-2px)";
                       e.currentTarget.style.boxShadow = `0 12px 32px ${accent.from}55`;
                     }
@@ -664,7 +711,7 @@ export default function LightReview() {
                     e.currentTarget.style.boxShadow = `0 8px 24px ${accent.from}44`;
                   }}
                 >
-                  {removingId === currentItem?.id ? (
+                  {saving ? (
                     <>⏳ Saving…</>
                   ) : (
                     <><span style={{ fontSize: 16 }}>✓</span> Got It!</>
@@ -684,7 +731,7 @@ export default function LightReview() {
                     animation: "lr-float 2.5s ease-in-out infinite",
                   }}
                 >
-                  Click the card to reveal your notes
+                  Click the card to reveal the other side
                 </p>
               )}
             </div>
