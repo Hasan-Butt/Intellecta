@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Trash2 } from "lucide-react";
+import StudySuggestion from "./StudySuggestion";
 import api from "../../services/api";
 import Avatar from "../../components/common/Avatar";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
@@ -639,6 +640,8 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
+                <StudySuggestion />
+
                 {/* ── Focus Chart — driven by API focusWeek ── */}
                 <div className="neu p-5 sm:p-8 flex flex-col gap-8 sm:gap-10">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -738,7 +741,7 @@ export default function DashboardPage() {
                       {reviewQueue.length > 0 ? (
                         reviewQueue.map((item) => (
                           <div
-                            key={item.id}
+                            key={`${item.type}-${item.id}`}
                             className="flex items-center gap-3 pl-3 pr-2 py-2 rounded-2xl border-l-4 bg-[var(--bg-pill)] border border-[var(--border-subtle)] min-w-0"
                             style={{
                               borderLeftColor: item.urgent ? "#ba1a1a" : "#451ebb",
@@ -761,7 +764,7 @@ export default function DashboardPage() {
                         ))
                       ) : (
                         <p className="text-gray-400 text-xs text-center py-4">
-                          No items flagged for review
+                          Nothing is due for review
                         </p>
                       )}
                     </div>
