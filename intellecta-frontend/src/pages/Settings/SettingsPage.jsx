@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import StudentSidebar from '../../components/dashboard/StudentSidebar';
 import Navbar from '../../components/dashboard/Navbar';
 import { getUserId } from '../../utils/auth';
@@ -12,17 +13,28 @@ import {
   Check,
   Loader2,
   Sun,
-  Moon
+  Moon,
+  Plug,
+  Bell
 } from 'lucide-react';
 import api from '../../services/api';
 import Swal from 'sweetalert2';
 import Avatar from '../../components/common/Avatar';
 import { uploadFile, validateImageFile } from '../../utils/uploadthing';
 import { useTheme } from '../../context/ThemeContext';
+import ClassroomCard from './ClassroomCard';
+import InstallCard from './InstallCard';
+import RemindersCard from './RemindersCard';
+
+// These tabs save themselves, so they need no footer actions.
+const SELF_SAVING_TABS = ['reminders', 'integrations'];
 
 const SettingsPage = () => {
   const { theme, setTheme } = useTheme();
-  const [activeTab, setActiveTab] = useState('profile');
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(
+    SELF_SAVING_TABS.includes(searchParams.get('tab')) ? searchParams.get('tab') : 'profile'
+  );
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -193,6 +205,8 @@ const SettingsPage = () => {
     { id: 'profile', label: 'Profile', icon: User },
     { id: 'security', label: 'Security', icon: Lock },
     { id: 'preferences', label: 'Preferences', icon: Monitor },
+    { id: 'reminders', label: 'Reminders', icon: Bell },
+    { id: 'integrations', label: 'Integrations', icon: Plug },
   ];
 
   if (loading) {
@@ -463,7 +477,23 @@ const SettingsPage = () => {
                   </div>
                 )}
 
+                {/* Reminders Tab */}
+                {activeTab === 'reminders' && (
+                  <div className="animate-in fade-in duration-500 flex-1 flex flex-col gap-6">
+                    <InstallCard />
+                    <RemindersCard />
+                  </div>
+                )}
+
+                {/* Integrations Tab */}
+                {activeTab === 'integrations' && (
+                  <div className="animate-in fade-in duration-500 flex-1">
+                    <ClassroomCard />
+                  </div>
+                )}
+
                 {/* Footer Actions */}
+                {!SELF_SAVING_TABS.includes(activeTab) && (
                 <div className="mt-auto pt-8 border-t border-[var(--border-subtle)] flex flex-col md:flex-row items-center justify-between gap-4 md:gap-0 text-center md:text-left">
                   <p className="text-[10px] font-black text-[var(--text-muted)] uppercase tracking-[0.2em]">
                     {saving ? 'Syncing with Intellecta Cloud...' : 'Intellecta Cloud Sync Active'}
@@ -505,6 +535,7 @@ const SettingsPage = () => {
                     </button>
                   )}
                 </div>
+                )}
               </div>
             </div>
           </div>
