@@ -8,4 +8,5 @@ public interface TopicRepository extends JpaRepository<Topic, Long> {
     List<Topic> findBySubjectIdOrderByIdAsc(Long subjectId);
     List<Topic> findByExamIdOrderByIdAsc(Long examId);
     List<Topic> findBySubjectIdAndExamIsNullOrderByIdAsc(Long subjectId);
+    boolean existsByExamId(Long examId);
 }
