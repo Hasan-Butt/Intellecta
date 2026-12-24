@@ -35,6 +35,7 @@ jest.mock("./pages/StudentAchievements/AchievementsPage", () => () => "StudentAc
 jest.mock("./pages/Lectures/AdminLecturesPage", () => () => "Lectures/AdminLecturesPage");
 jest.mock("./pages/Lectures/StudentLecturesPage", () => () => "Lectures/StudentLecturesPage");
 jest.mock("./pages/Settings/SettingsPage", () => () => "Settings/SettingsPage");
+jest.mock("./pages/Settings/ClassroomCallback", () => () => "Settings/ClassroomCallback");
 
 const publicPages = [
   ["/", "HomePage"],
@@ -61,6 +62,7 @@ const studentPages = [
   ["/achievements", "StudentAchievements/AchievementsPage"],
   ["/lectures", "Lectures/StudentLecturesPage"],
   ["/settings", "Settings/SettingsPage"],
+  ["/classroom/callback", "Settings/ClassroomCallback"],
 ];
 
 const adminPages = [
