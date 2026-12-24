@@ -7,23 +7,19 @@ const ThemeContext = createContext({
   toggleTheme: () => {},
 });
 
-export const ThemeProvider = ({ children }) => {
-  const [theme, setThemeState] = useState(() => {
-    // 1. Check localStorage first
-    try {
-      const savedTheme = localStorage.getItem('intellecta_theme');
-      if (savedTheme === 'dark' || savedTheme === 'light') {
-        return savedTheme;
-      }
-      // 2. Check system preference
-      if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        return 'dark';
-      }
-    } catch (e) {
-      console.warn('Failed to read theme from localStorage', e);
-    }
+// Light unless the user picked dark. The device's dark mode is deliberately ignored.
+// public/index.html applies the same rule before React loads; keep the two in step.
+const readSavedTheme = () => {
+  try {
+    return localStorage.getItem('intellecta_theme') === 'dark' ? 'dark' : 'light';
+  } catch (e) {
+    console.warn('Failed to read theme from localStorage', e);
     return 'light';
-  });
+  }
+};
+
+export const ThemeProvider = ({ children }) => {
+  const [theme, setThemeState] = useState(readSavedTheme);
 
   const isDark = theme === 'dark';
 
@@ -58,22 +54,6 @@ export const ThemeProvider = ({ children }) => {
     // Dispatch window event so non-React scripts or external listeners can react
     window.dispatchEvent(new CustomEvent('intellecta_theme_changed', { detail: { theme } }));
   }, [theme]);
-
-  // Listen for OS theme changes if user hasn't explicitly set a preference
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (e) => {
-      const saved = localStorage.getItem('intellecta_theme');
-      if (!saved) {
-        setThemeState(e.matches ? 'dark' : 'light');
-      }
-    };
-
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
 
   const setTheme = (newTheme) => {
     if (newTheme === 'dark' || newTheme === 'light') {

@@ -10,7 +10,6 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^13.5.0",
-    "@uploadthing/react": "^7.3.3",
     "axios": "^1.15.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -24,7 +23,6 @@
     "recharts": "^3.8.1",
     "sweetalert2": "^11.26.25",
     "tailwind-merge": "^3.5.0",
-    "uploadthing": "^7.7.4",
     "validator": "^13.15.35",
     "web-vitals": "^2.1.4"
   },
@@ -33,7 +31,13 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
+    "test:ci": "react-scripts test --watchAll=false",
     "sitemap": "node scripts/generate-sitemap.js"
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js"
+    }
   },
   "eslintConfig": {
     "extends": [
