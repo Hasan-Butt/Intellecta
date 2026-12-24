@@ -11,4 +11,8 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
 
     List<Course> findByUserIdAndExamDateAfterOrderByExamDateAsc(
         Long userId, LocalDate after);
+
+    List<Course> findBySubjectIsNull();
+
+    boolean existsBySubjectId(Long subjectId);
 }
