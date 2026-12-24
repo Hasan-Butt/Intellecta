@@ -56,7 +56,6 @@ public class QuizController {
         if (request != null && request.getUserId() != null) {
             SecurityUtils.validateUser(request.getUserId());
         }
-        System.out.println("Received quiz submission request for quizId: " + request.getQuizId());
         return ResponseEntity.ok(quizService.submitQuiz(request));
     }
     @GetMapping("/attempts/user/{userId}")
