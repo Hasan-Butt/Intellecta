@@ -132,6 +132,13 @@
 			<artifactId>anthropic-java</artifactId>
 			<version>3.24.0</version>
 		</dependency>
+
+		<!-- Encrypts and signs browser push messages (see the reminder package) -->
+		<dependency>
+			<groupId>com.interaso</groupId>
+			<artifactId>webpush</artifactId>
+			<version>1.3.0</version>
+		</dependency>
 	</dependencies>
 
 	<build>

@@ -1,13 +1,16 @@
 import api from "../services/api";
+import { unsubscribeFromPush } from "./pwa";
 import { clearAuthData, getRole, getToken, getUserId, logout, setAuthData } from "./auth";
 
 jest.mock("../services/api");
+jest.mock("./pwa", () => ({ unsubscribeFromPush: jest.fn() }));
 
 const { location } = window;
 
 beforeEach(() => {
   delete window.location;
   window.location = { href: "/notes" };
+  unsubscribeFromPush.mockResolvedValue();
 });
 
 afterEach(() => { window.location = location; });
@@ -45,6 +48,19 @@ test("logout tells the server before dropping the token, then opens the login pa
 
   expect(api.post).toHaveBeenCalledWith("/auth/logout");
   expect(tokenDuringRequest).toBe("abc");
+  expect(getToken()).toBeNull();
+  expect(window.location.href).toBe("/login");
+});
+
+test("logout stops reminders on this device, and works even when that fails", async () => {
+  jest.spyOn(console, "error").mockImplementation(() => {});
+  unsubscribeFromPush.mockRejectedValue(new Error("push service unreachable"));
+  setAuthData("7", "STUDENT", "abc");
+  api.post.mockResolvedValue({});
+
+  await logout();
+
+  expect(unsubscribeFromPush).toHaveBeenCalledTimes(1);
   expect(getToken()).toBeNull();
   expect(window.location.href).toBe("/login");
 });

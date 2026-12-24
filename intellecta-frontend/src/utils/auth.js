@@ -1,4 +1,5 @@
 import api from "../services/api";
+import { unsubscribeFromPush } from "./pwa";
 
 const USER_ID_KEY = "intellecta_userId";
 const ROLE_KEY = "intellecta_role";
@@ -29,6 +30,9 @@ export function clearAuthData() {
 }
 
 export async function logout() {
+  // The next person to use this browser must not get this student's reminders. The server
+  // forgets the device when its next reminder cannot be delivered.
+  await unsubscribeFromPush().catch((e) => console.error("Could not turn off reminders:", e));
   try {
     await api.post("/auth/logout");
   } catch (e) {
