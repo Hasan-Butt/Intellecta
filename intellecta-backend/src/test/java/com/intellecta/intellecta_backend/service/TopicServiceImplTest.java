@@ -123,12 +123,13 @@ class TopicServiceImplTest {
     }
 
     @Test
-    void createWithUnknownExamMakesAGeneralTopic() {
+    void createFailsForUnknownExam() {
         when(subjectRepository.findById(5L)).thenReturn(Optional.of(subjectOwnedBy(1L)));
         when(examRepository.findById(8L)).thenReturn(Optional.empty());
-        when(topicRepository.save(any(Topic.class))).thenAnswer(call -> call.getArgument(0));
 
-        assertThat(service.createTopic(5L, request("Waves", null, 8L)).getExamId()).isNull();
+        assertThatThrownBy(() -> service.createTopic(5L, request("Waves", null, 8L)))
+            .hasMessage("That exam no longer exists.");
+        verify(topicRepository, never()).save(any());
     }
 
     @Test

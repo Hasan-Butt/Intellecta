@@ -102,6 +102,19 @@ test("deleting a category needs confirmation", async () => {
   expect(screen.queryByRole("heading", { name: "Are you sure?" })).not.toBeInTheDocument();
 });
 
+// /topics/{id} would delete the coverage topic of a student that happens to have the same id.
+test("deleting a topic deletes the content topic, not a student's coverage topic", async () => {
+  mockApi(api, routes({ "DELETE /content/topics/30": {} }));
+  renderPage(<ContentPage />);
+  await screen.findByText("Memory");
+
+  userEvent.click(iconButton(2));
+  userEvent.click(screen.getByRole("button", { name: "Confirm Delete" }));
+
+  await waitFor(() => expect(screen.queryByRole("heading", { name: "Are you sure?" })).not.toBeInTheDocument());
+  expect(api.delete.mock.calls).toEqual([["/content/topics/30"]]);
+});
+
 test("cancelling a topic deletion deletes nothing", async () => {
   mockApi(api, routes());
   renderPage(<ContentPage />);

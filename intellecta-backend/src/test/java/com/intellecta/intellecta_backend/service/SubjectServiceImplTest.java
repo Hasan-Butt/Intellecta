@@ -4,6 +4,7 @@ import com.intellecta.intellecta_backend.dto.request.SubjectRequest;
 import com.intellecta.intellecta_backend.dto.response.SubjectResponse;
 import com.intellecta.intellecta_backend.model.Document;
 import com.intellecta.intellecta_backend.model.Subject;
+import com.intellecta.intellecta_backend.repository.CourseRepository;
 import com.intellecta.intellecta_backend.repository.DocumentRepository;
 import com.intellecta.intellecta_backend.repository.SubjectRepository;
 import com.intellecta.intellecta_backend.repository.UserRepository;
@@ -30,6 +31,7 @@ class SubjectServiceImplTest {
     @Mock private SubjectRepository subjectRepository;
     @Mock private UserRepository userRepository;
     @Mock private DocumentRepository documentRepository;
+    @Mock private CourseRepository courseRepository;
     @InjectMocks private SubjectServiceImpl service;
 
     private Subject physicsOwnedBy(long userId) {
@@ -78,6 +80,18 @@ class SubjectServiceImplTest {
 
         verify(documentRepository).deleteByUserIdAndSubject(1L, "Physics");
         verify(subjectRepository).delete(physics);
+    }
+
+    @Test
+    void deleteRefusesASubjectThatIsStillScheduled() {
+        when(subjectRepository.findById(5L)).thenReturn(Optional.of(physicsOwnedBy(1L)));
+        when(courseRepository.existsBySubjectId(5L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.deleteSubject(1L, 5L))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("study schedule");
+        verify(subjectRepository, never()).delete(any());
+        verify(documentRepository, never()).deleteByUserIdAndSubject(any(), any());
     }
 
     @Test

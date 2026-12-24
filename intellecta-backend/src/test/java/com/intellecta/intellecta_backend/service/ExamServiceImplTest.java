@@ -6,6 +6,7 @@ import com.intellecta.intellecta_backend.model.Exam;
 import com.intellecta.intellecta_backend.model.Subject;
 import com.intellecta.intellecta_backend.repository.ExamRepository;
 import com.intellecta.intellecta_backend.repository.SubjectRepository;
+import com.intellecta.intellecta_backend.repository.TopicRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,6 +39,7 @@ class ExamServiceImplTest {
 
     @Mock private ExamRepository examRepository;
     @Mock private SubjectRepository subjectRepository;
+    @Mock private TopicRepository topicRepository;
     @InjectMocks private ExamServiceImpl service;
 
     @BeforeEach
@@ -172,6 +174,15 @@ class ExamServiceImplTest {
         service.deleteExam(7L);
 
         verify(examRepository).delete(exam);
+    }
+
+    @Test
+    void deleteRefusesAnExamThatStillHasTopics() {
+        when(examRepository.findById(7L)).thenReturn(Optional.of(examOwnedBy(1L)));
+        when(topicRepository.existsByExamId(7L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.deleteExam(7L)).isInstanceOf(IllegalStateException.class);
+        verify(examRepository, never()).delete(any());
     }
 
     @Test
