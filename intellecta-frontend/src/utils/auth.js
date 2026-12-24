@@ -29,10 +29,16 @@ export function clearAuthData() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
+/** For the logout buttons. */
 export async function logout() {
   // The next person to use this browser must not get this student's reminders. The server
   // forgets the device when its next reminder cannot be delivered.
   await unsubscribeFromPush().catch((e) => console.error("Could not turn off reminders:", e));
+  await endSession();
+}
+
+/** For a session that expired or could not be checked. The student did not ask to leave, so reminders stay on. */
+export async function endSession() {
   try {
     await api.post("/auth/logout");
   } catch (e) {

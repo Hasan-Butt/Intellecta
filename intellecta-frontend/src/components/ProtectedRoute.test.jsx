@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
+import * as pwa from "../utils/pwa";
 import api from "../services/api";
 import { httpError, mockApi, renderPage } from "../test-utils/renderPage";
 
@@ -71,4 +72,14 @@ test("an expired session is cleared and sent to the login page", async () => {
 
   expect(await screen.findByText("Login page")).toBeInTheDocument();
   await waitFor(() => expect(localStorage.getItem("intellecta_token")).toBeNull());
+});
+
+test("a failed check keeps this device's reminders on", async () => {
+  const unsubscribe = jest.spyOn(pwa, "unsubscribeFromPush");
+  mockApi(api, { "GET /auth/me": new Error("timeout"), "POST /auth/logout": {} });
+  renderGuarded(["STUDENT"]);
+
+  expect(await screen.findByText("Login page")).toBeInTheDocument();
+  await waitFor(() => expect(api.post).toHaveBeenCalledWith("/auth/logout"));
+  expect(unsubscribe).not.toHaveBeenCalled();
 });
