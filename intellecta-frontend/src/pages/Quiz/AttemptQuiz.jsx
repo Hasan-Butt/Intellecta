@@ -4,6 +4,7 @@ import { Timer, Info, ArrowLeft, ArrowRight, Bookmark, CheckCircle2, XCircle } f
 
 import Sidebar from '../../components/dashboard/StudentSidebar';
 import Navbar from '../../components/dashboard/Navbar';
+import { announceProgress } from "../../utils/celebrations";
 import api from '../../services/api';
 import Swal from 'sweetalert2';
 
@@ -120,6 +121,7 @@ const FullAssessmentInterface = () => {
         textAnswers: textAnswersRef.current,
         startedAt: startedAtRef.current
       });
+      announceProgress({ onNextPage: true });
       const hasDescriptive = (quiz.questions || []).some(q => q.questionType === 'DESCRIPTIVE');
       const redirectPath = options.redirectPath || RESULTS_PATH;
       if (options.auto) {

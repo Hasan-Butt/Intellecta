@@ -31,6 +31,7 @@ import StudentLecturesPage from "./pages/Lectures/StudentLecturesPage";
 import SettingsPage from "./pages/Settings/SettingsPage";
 import ClassroomCallback from "./pages/Settings/ClassroomCallback";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Celebrations from "./components/celebrations/Celebrations";
 
 export default function AppRoutes() {
   return (
@@ -42,26 +43,28 @@ export default function AppRoutes() {
 
       {/* Protected Routes (Student Only) */}
       <Route element={<ProtectedRoute allowedRoles={["STUDENT"]} />}>
-        <Route path="/studentDashboard" element={<StudentDashboardPage />} />
-        <Route path="/notes" element={<NotesPage />} />
-        <Route path="/quiz" element={<QuizList />} />
-        <Route path="/AttemptQuiz" element={<AttemptQuiz />} />
-        <Route path="/practice-quizzes" element={<PracticeQuizzesPage />} />
-        <Route path="/Result" element={<Result />} />
-        <Route path="/results" element={<Result />} />
-        <Route path="/leaderboard" element={<Leaderboard />} />
-        <Route path="/peers" element={<PeerComparison />} />
-        <Route path="/distractions" element={<DistractionLog />} />
-        <Route path="/focusSession" element={<FocusSession />} />
-        <Route path="/folders" element={<SubjectFolderPage />} />
-        <Route path="/coverage" element={<CoverageTrackerPage />} />
-        <Route path="/focus" element={<StudySessionPage/>}/>
-        <Route path="/schedule" element={<StudySchedulePage/>}/>
-        <Route path="/light-review" element={<LightReview />} />
-        <Route path="/achievements" element={<AchievementsPage />} />
-        <Route path="/lectures" element={<StudentLecturesPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/classroom/callback" element={<ClassroomCallback />} />
+        <Route element={<Celebrations />}>
+          <Route path="/studentDashboard" element={<StudentDashboardPage />} />
+          <Route path="/notes" element={<NotesPage />} />
+          <Route path="/quiz" element={<QuizList />} />
+          <Route path="/AttemptQuiz" element={<AttemptQuiz />} />
+          <Route path="/practice-quizzes" element={<PracticeQuizzesPage />} />
+          <Route path="/Result" element={<Result />} />
+          <Route path="/results" element={<Result />} />
+          <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route path="/peers" element={<PeerComparison />} />
+          <Route path="/distractions" element={<DistractionLog />} />
+          <Route path="/focusSession" element={<FocusSession />} />
+          <Route path="/folders" element={<SubjectFolderPage />} />
+          <Route path="/coverage" element={<CoverageTrackerPage />} />
+          <Route path="/focus" element={<StudySessionPage/>}/>
+          <Route path="/schedule" element={<StudySchedulePage/>}/>
+          <Route path="/light-review" element={<LightReview />} />
+          <Route path="/achievements" element={<AchievementsPage />} />
+          <Route path="/lectures" element={<StudentLecturesPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/classroom/callback" element={<ClassroomCallback />} />
+        </Route>
       </Route>
 
       {/* Protected Routes (Admin Only) */}
