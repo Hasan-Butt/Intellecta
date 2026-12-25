@@ -106,7 +106,7 @@ const FileIcon = ({ type, size = 16 }) => {
 };
 
 const TagPill = ({ label, onRemove }) => (
-  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f0eeff] text-[#7c3aed] text-[10px] font-bold border border-[#ddd6fe]">
+  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-30 text-brand-420 text-[10px] font-bold border border-brand-85">
     {label}
     {onRemove && (
       <button onClick={onRemove} className="hover:text-red-500 transition-colors">
@@ -117,18 +117,18 @@ const TagPill = ({ label, onRemove }) => (
 );
 
 const SmartCategorizationBanner = ({ onDismiss, onAccept, suggestion }) => (
-  <div className="flex items-center justify-between px-4 py-3 bg-[#f5f3ff] border border-[#ddd6fe] rounded-2xl">
+  <div className="flex items-center justify-between px-4 py-3 bg-brand-20 border border-brand-85 rounded-2xl">
     <div className="flex items-center gap-3">
-      <div className="w-8 h-8 bg-[#7c3aed] rounded-lg flex items-center justify-center flex-shrink-0">
+      <div className="w-8 h-8 bg-brand-420 rounded-lg flex items-center justify-center flex-shrink-0">
         <Sparkles size={14} className="text-white" />
       </div>
       <div>
-        <p className="text-[11px] font-black text-[#7c3aed] uppercase tracking-wider">
+        <p className="text-[11px] font-black text-brand-420 uppercase tracking-wider">
           Smart Categorization
         </p>
         <p className="text-xs text-[#6b7280]">
           Suggested tag:{" "}
-          <span className="font-semibold text-[#7c3aed]">{suggestion}</span> based on filename
+          <span className="font-semibold text-brand-420">{suggestion}</span> based on filename
         </p>
       </div>
     </div>
@@ -141,7 +141,7 @@ const SmartCategorizationBanner = ({ onDismiss, onAccept, suggestion }) => (
       </button>
       <button
         onClick={onAccept}
-        className="px-4 py-1.5 text-[11px] font-bold text-white bg-[#7c3aed] rounded-xl hover:bg-[#6d28d9] transition-colors flex items-center gap-1.5"
+        className="px-4 py-1.5 text-[11px] font-bold text-white bg-brand-420 rounded-xl hover:bg-brand-505 transition-colors flex items-center gap-1.5"
       >
         <Check size={12} /> Accept
       </button>
@@ -169,8 +169,8 @@ const DropZone = ({ onFileSelect }) => {
       className={cn(
         "neu-inset py-10 flex flex-col items-center justify-center cursor-pointer transition-all border-2",
         isDragging
-          ? "border-[#7c3aed] bg-[#f5f3ff]"
-          : "border-transparent hover:border-[#c4b5fd]"
+          ? "border-brand-420 bg-brand-20"
+          : "border-transparent hover:border-brand-150"
       )}
     >
       <input
@@ -182,7 +182,7 @@ const DropZone = ({ onFileSelect }) => {
         onChange={(e) => onFileSelect(Array.from(e.target.files))}
       />
       <div className="w-12 h-12 bg-white border border-gray-100 rounded-2xl shadow-sm flex items-center justify-center mb-4">
-        <Upload size={22} className="text-[#7c3aed]" />
+        <Upload size={22} className="text-brand-420" />
       </div>
       <p className="text-sm font-semibold text-gray-700 mb-1">
         Drag &amp; drop files here or click to browse
@@ -268,7 +268,7 @@ const FileRow = ({ file, onTagAdded, onDeleted, openConfirm }) => {
             onKeyDown={handleAddTag}
             onBlur={() => setShowTagInput(false)}
             onClick={(e) => e.stopPropagation()}
-            className="border border-[#c4b5fd] rounded-full px-2 py-0.5 text-[10px] w-20 outline-none text-[#7c3aed]"
+            className="border border-brand-150 rounded-full px-2 py-0.5 text-[10px] w-20 outline-none text-brand-420"
             placeholder="tag…"
           />
         ) : (
@@ -277,7 +277,7 @@ const FileRow = ({ file, onTagAdded, onDeleted, openConfirm }) => {
               e.stopPropagation();
               setShowTagInput(true);
             }}
-            className="opacity-0 group-hover:opacity-100 transition-opacity w-5 h-5 rounded-full bg-[#f0eeff] flex items-center justify-center text-[#7c3aed] hover:bg-[#ddd6fe]"
+            className="opacity-0 group-hover:opacity-100 transition-opacity w-5 h-5 rounded-full bg-brand-30 flex items-center justify-center text-brand-420 hover:bg-brand-85"
           >
             <Plus size={10} />
           </button>
@@ -381,7 +381,7 @@ const NewFolderModal = ({ isOpen, onClose, onCreate }) => {
             onChange={(e) => setSubjectName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleCreate()}
             placeholder="e.g. Physics, Mathematics..."
-            className="w-full px-5 py-3.5 neu-inset bg-transparent border-none text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#ede9fe] transition-all placeholder:text-gray-400 font-medium"
+            className="w-full px-5 py-3.5 neu-inset bg-transparent border-none text-sm text-gray-800 outline-none focus:ring-2 focus:ring-brand-50 transition-all placeholder:text-gray-400 font-medium"
           />
         </div>
 
@@ -393,7 +393,7 @@ const NewFolderModal = ({ isOpen, onClose, onCreate }) => {
             <select
               value={semester}
               onChange={(e) => setSemester(e.target.value)}
-              className="w-full px-5 py-3.5 neu-inset bg-transparent border-none text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#ede9fe] transition-all appearance-none font-medium cursor-pointer"
+              className="w-full px-5 py-3.5 neu-inset bg-transparent border-none text-sm text-gray-800 outline-none focus:ring-2 focus:ring-brand-50 transition-all appearance-none font-medium cursor-pointer"
             >
               <option value="Semester 1">Semester 1</option>
               <option value="Semester 2">Semester 2</option>
@@ -600,6 +600,11 @@ const SubjectFolderpage = () => {
           await fetchSubjects();
         } catch (err) {
           console.error("Failed to delete subject:", err);
+          Swal.fire({
+            icon: 'error',
+            title: 'Could not delete',
+            text: err.response?.data?.message || 'Failed to delete the subject. Please try again.',
+          });
         }
       }
     );
@@ -657,15 +662,15 @@ const SubjectFolderpage = () => {
                       >
                         <div className="flex items-center gap-2">
                           {isOpen ? (
-                            <FolderOpen size={15} className="text-[#7c3aed]" />
+                            <FolderOpen size={15} className="text-brand-420" />
                           ) : (
-                            <Folder size={15} className="text-gray-400 group-hover:text-[#7c3aed]" />
+                            <Folder size={15} className="text-gray-400 group-hover:text-brand-420" />
                           )}
                           <span
                             className={cn(
                               "text-xs font-bold transition-colors",
                               isOpen
-                                ? "text-[#7c3aed]"
+                                ? "text-brand-420"
                                 : "text-gray-600 group-hover:text-gray-800"
                             )}
                           >
@@ -702,14 +707,14 @@ const SubjectFolderpage = () => {
                                     className={cn(
                                       "w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-all pr-8",
                                       isActive
-                                        ? "bg-[#f5f3ff] text-[#7c3aed]"
+                                        ? "bg-brand-20 text-brand-420"
                                         : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
                                     )}
                                   >
                                     <span
                                       className={cn(
                                         "text-xs font-bold",
-                                        isActive ? "text-[#7c3aed]" : ""
+                                        isActive ? "text-brand-420" : ""
                                       )}
                                     >
                                       {sub.name}
@@ -718,7 +723,7 @@ const SubjectFolderpage = () => {
                                       className={cn(
                                         "text-[10px] font-black px-1.5 py-0.5 rounded-md",
                                         isActive
-                                          ? "bg-[#ede9fe] text-[#7c3aed]"
+                                          ? "bg-brand-50 text-brand-420"
                                           : "bg-gray-100 text-gray-400"
                                       )}
                                     >
@@ -767,7 +772,7 @@ const SubjectFolderpage = () => {
               </button>
               <button
                 onClick={() => setShowFolderModal(true)}
-                className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl border border-[#7c3aed] text-[#7c3aed] text-xs font-bold hover:bg-[#f5f3ff] transition-colors flex-1 sm:flex-none"
+                className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl border border-brand-420 text-brand-420 text-xs font-bold hover:bg-brand-20 transition-colors flex-1 sm:flex-none"
               >
                 <FolderPlus size={14} /> New Folder
               </button>
@@ -775,7 +780,7 @@ const SubjectFolderpage = () => {
                 onClick={() =>
                   document.getElementById("file-input-hidden")?.click()
                 }
-                className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-[#7c3aed] text-white text-xs font-bold hover:bg-[#6d28d9] transition-colors shadow-lg shadow-indigo-200 flex-1 sm:flex-none"
+                className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-brand-420 text-white text-xs font-bold hover:bg-brand-505 transition-colors shadow-lg shadow-indigo-200 flex-1 sm:flex-none"
               >
                 <Upload size={14} /> Upload
               </button>
@@ -830,7 +835,7 @@ const SubjectFolderpage = () => {
                   placeholder="Search by Filename or tag..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 bg-white border border-gray-200 rounded-2xl text-sm text-gray-700 outline-none focus:border-[#c4b5fd] focus:ring-2 focus:ring-[#ede9fe] transition-all placeholder:text-gray-400"
+                  className="w-full pl-9 pr-4 py-2.5 bg-white border border-gray-200 rounded-2xl text-sm text-gray-700 outline-none focus:border-brand-150 focus:ring-2 focus:ring-brand-50 transition-all placeholder:text-gray-400"
                 />
               </div>
               <div className="relative w-full sm:w-auto">
@@ -862,7 +867,7 @@ const SubjectFolderpage = () => {
                         className={cn(
                           "w-full text-left px-4 py-2 text-xs font-bold transition-colors",
                           activeSort === opt
-                            ? "text-[#7c3aed] bg-[#f5f3ff]"
+                            ? "text-brand-420 bg-brand-20"
                             : "text-gray-600 hover:bg-gray-50"
                         )}
                       >
@@ -877,8 +882,8 @@ const SubjectFolderpage = () => {
             {/* File Table */}
             <div className="bg-white rounded-3xl border border-gray-100 shadow-sm mb-10 overflow-hidden">
               <div className="px-6 pt-5 pb-2 flex items-center gap-2">
-                <FolderOpen size={16} className="text-[#7c3aed]" />
-                <span className="text-sm font-black text-[#7c3aed]">
+                <FolderOpen size={16} className="text-brand-420" />
+                <span className="text-sm font-black text-brand-420">
                   {activeSubject || "Select a folder"}
                 </span>
                 <span className="text-[10px] text-gray-400 font-bold">

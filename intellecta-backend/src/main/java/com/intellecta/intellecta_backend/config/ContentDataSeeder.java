@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.config;
 
+import lombok.extern.slf4j.Slf4j;
 import com.intellecta.intellecta_backend.model.SubjectCategory;
 import com.intellecta.intellecta_backend.model.SubjectTopic;
 import com.intellecta.intellecta_backend.repository.SubjectCategoryRepository;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class ContentDataSeeder implements CommandLineRunner {
@@ -47,7 +49,7 @@ public class ContentDataSeeder implements CommandLineRunner {
                 SubjectTopic.builder().name("Intro to ML Algorithms").category(dataScience).build()
             ));
 
-            System.out.println("Content Repository data seeded successfully.");
+            log.info("Content Repository data seeded successfully.");
         }
     }
 }

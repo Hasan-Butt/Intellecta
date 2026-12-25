@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.config;
 
+import lombok.extern.slf4j.Slf4j;
 import com.intellecta.intellecta_backend.enums.BadgeType;
 import com.intellecta.intellecta_backend.enums.QuestionType;
 import com.intellecta.intellecta_backend.enums.UserRoles;
@@ -17,6 +18,7 @@ import java.time.YearMonth;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Component
 @Profile("dev")
 @RequiredArgsConstructor
@@ -44,10 +46,9 @@ public class DataSeeder implements CommandLineRunner {
                     seedSystemConfig();
                     seedAppGovernanceRules();
                     repairBuggySeededDistractionTimestamps();
-                    System.out.println("[DataSeeder] All seeding tasks completed.");
+                    log.info("All seeding tasks completed.");
                 } catch (Exception ex) {
-                    System.err.println("[DataSeeder] Background seeding failed: " + ex.getMessage());
-                    ex.printStackTrace();
+                    log.error("Background seeding failed", ex);
                 }
             });
     }
@@ -82,7 +83,7 @@ public class DataSeeder implements CommandLineRunner {
                     .deepWork(minutesAgo[i] >= 60)
                     .build());
         }
-        System.out.println("[DataSeeder] Seeded " + pool.size() + " active sessions.");
+        log.info("Seeded {} active sessions.", pool.size());
     }
 
     // ── System Config ─────────────────────────────────────────────────────────
@@ -99,7 +100,7 @@ public class DataSeeder implements CommandLineRunner {
                 .lastDeployedAt(LocalDateTime.now().minusDays(3))
                 .deployedBy("Dr. Ayesha Khan")
                 .build());
-        System.out.println("[DataSeeder] Seeded system config.");
+        log.info("Seeded system config.");
     }
 
     // ── App Governance Rules ──────────────────────────────────────────────────
@@ -142,7 +143,7 @@ public class DataSeeder implements CommandLineRunner {
             AppGovernanceRule.builder().appName("Discord (gaming servers)")
                     .type("BLACKLIST").createdAt(LocalDateTime.now().minusDays(2)).build()
         ));
-        System.out.println("[DataSeeder] Seeded app governance rules.");
+        log.info("Seeded app governance rules.");
     }
 
     // ── Rich test data ────────────────────────────────────────────────────────
@@ -181,7 +182,7 @@ public class DataSeeder implements CommandLineRunner {
             seedStudySessions(students, studentSubjects);
             if (distractionRepository.count() == 0) seedDistractions(students);
             if (achievementRepository.count() == 0) seedAchievements(students);
-            System.out.println("[DataSeeder] Seeded sessions + activities for " + students.size() + " students.");
+            log.info("Seeded sessions + activities for {} students.", students.size());
         }
 
         // Ensure quizzes exist — Bug 1.2.5: without them no attempts get
@@ -332,7 +333,7 @@ public class DataSeeder implements CommandLineRunner {
             }
         }
         studySessionRepository.saveAll(batch);
-        System.out.println("[DataSeeder] Seeded " + batch.size() + " study sessions (90 days).");
+        log.info("Seeded {} study sessions (90 days).", batch.size());
     }
 
     // ── Quizzes — objective-only so seeded attempts stay gradable ─────────────
@@ -374,7 +375,7 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         quizRepository.saveAll(quizzes);
-        System.out.println("[DataSeeder] Seeded " + quizzes.size() + " quizzes (no quizzes existed).");
+        log.info("Seeded {} quizzes (no quizzes existed).", quizzes.size());
     }
 
     // ── Quiz attempts — 7-month programmatic generation ──────────────────────
@@ -389,7 +390,7 @@ public class DataSeeder implements CommandLineRunner {
     private void seedQuizAttempts(List<User> students) {
         List<Quiz> quizzes = quizRepository.findAllWithQuestions();
         if (quizzes.isEmpty()) {
-            System.out.println("[DataSeeder] No quizzes found — skipping quiz attempts.");
+            log.info("No quizzes found — skipping quiz attempts.");
             return;
         }
 
@@ -438,7 +439,7 @@ public class DataSeeder implements CommandLineRunner {
             }
         }
         quizAttemptRepository.saveAll(batch);
-        System.out.println("[DataSeeder] Seeded " + batch.size() + " quiz attempts (7 months).");
+        log.info("Seeded {} quiz attempts (7 months).", batch.size());
     }
 
     // ── Distractions ──────────────────────────────────────────────────────────
@@ -542,7 +543,7 @@ public class DataSeeder implements CommandLineRunner {
             repairedAny = true;
         }
         if (repairedAny) {
-            System.out.println("[DataSeeder] Repaired batch-stamped seeded distractions into session windows.");
+            log.info("Repaired batch-stamped seeded distractions into session windows.");
         }
     }
 
