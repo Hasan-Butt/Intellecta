@@ -221,7 +221,7 @@ public class LeaderboardServiceImpl implements LeaderboardService {
             .globalRank(globalRank)
             .xp(xp)
             .level(level)
-            .levelTitle(resolveLevelTitle(level))
+            .levelTitle(LevelUtils.levelTitle(level))
             .xpProgressPct(xpPct)
             .focusHours(focusHours)
             .focusMinutes(totalMinutes)
@@ -243,11 +243,4 @@ public class LeaderboardServiceImpl implements LeaderboardService {
         return 4;
     }
 
-    private String resolveLevelTitle(int level) {
-        if (level <= 3)  return "Beginner";
-        if (level <= 6)  return "Apprentice";
-        if (level <= 10) return "Scholar";
-        if (level <= 15) return "Expert";
-        return "Master";
-    }
 }

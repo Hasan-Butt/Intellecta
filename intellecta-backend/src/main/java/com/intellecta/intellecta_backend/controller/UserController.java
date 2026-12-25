@@ -5,6 +5,7 @@ import com.intellecta.intellecta_backend.dto.request.ProfileUpdateDto;
 import com.intellecta.intellecta_backend.dto.response.UserResponseDto;
 import com.intellecta.intellecta_backend.security.SecurityUtils;
 import com.intellecta.intellecta_backend.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,7 +27,7 @@ public class UserController {
 
     @PutMapping("/{id}/profile")
     public ResponseEntity<UserResponseDto> updateProfile(@PathVariable Long id,
-                                                         @RequestBody ProfileUpdateDto dto) {
+                                                         @Valid @RequestBody ProfileUpdateDto dto) {
         SecurityUtils.validateUser(id);
         return ResponseEntity.ok(userService.updateProfile(id, dto));
     }

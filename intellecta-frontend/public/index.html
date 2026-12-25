@@ -13,18 +13,18 @@
 
 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#F9F9FF" />
+    <!-- Sets the theme before first paint so the wrong one never flashes.
+         Same rule as src/context/ThemeContext.jsx. -->
     <script>
       (function() {
         try {
           var saved = localStorage.getItem('intellecta_theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
-            document.documentElement.classList.add('dark');
-            document.documentElement.setAttribute('data-theme', 'dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-            document.documentElement.setAttribute('data-theme', 'light');
+          var addressBar = { dark: '#121118', playful: '#FFF9F0' }[saved];
+          document.documentElement.setAttribute('data-theme', addressBar ? saved : 'light');
+          if (addressBar) {
+            document.documentElement.classList.add(saved);
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', addressBar);
           }
         } catch (e) {}
       })();

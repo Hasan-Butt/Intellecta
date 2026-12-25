@@ -1,0 +1,236 @@
+/* ==========================================================================
+   PLAYFUL THEME
+   Taken from our own logo: tomato and leaf colours, thick navy lines, rounded
+   letters. Everything here is under .playful, so light and dark are untouched.
+
+   1. Tokens      the same names global.css defines, with playful values.
+                  The brand scales (--brand-*, --indigo-*, ...) are in brand-colors.js.
+   2. Type
+   3. Surfaces    cards sit on a thick bottom edge
+   4. Buttons     the same edge, and they sink into it when pressed
+   5. Details
+
+   Edges are box-shadows, not borders, so no page changes size or layout.
+   ========================================================================== */
+
+@import "@fontsource-variable/fredoka/index.css";
+
+.playful {
+  /* ---- shadcn/ui (HSL) ---- */
+  --background: 36 100% 97%;
+  --foreground: 225 41% 18%;
+  --card: 0 0% 100%;
+  --card-foreground: 225 41% 18%;
+  --primary: 30 100% 56%;
+  --primary-foreground: 225 41% 18%;
+  --secondary: 98 71% 44%;
+  --secondary-foreground: 225 41% 18%;
+  --muted: 36 100% 94%;
+  --muted-foreground: 270 9% 38%;
+  --accent: 33 100% 89%;
+  --accent-foreground: 225 41% 18%;
+  --border: 33 58% 80%;
+  --input: 33 58% 80%;
+  --ring: 22 100% 38%;
+  --radius: 1.5rem;
+
+  /* ---- Surfaces ---- */
+  --bg-page:        #FFF9F0;
+  --bg-surface:     #FFFFFF;
+  --bg-card:        #FFFFFF;
+  --bg-sidebar:     #FFFFFF;
+  --bg-navbar:      #FFFFFF;
+  --bg-subtle:      #FFF3E2;
+  --bg-elevated:    #FFF3E2;
+  --bg-input:       #FFFBF5;
+  --bg-search:      #FFF3E2;
+  --bg-pill:        #FFF8EE;
+  --bg-pill-active: #FFE6C7;
+  --bg-hover:       #FFF3E2;
+
+  /* ---- Text ---- */
+  --text-primary:   #1B2440;
+  --text-secondary: #474A60;
+  --text-muted:     #67606F;
+  --text-subtle:    #746B7A;
+  --text-inverted:  #FFFFFF;
+
+  /* ---- Lines and edges ---- */
+  --border-subtle:  #F5E4CC;
+  --border-default: #EBD3AF;
+  --border-divider: #F5E4CC;
+  --edge:           #E8CFA8;   /* under white cards and buttons */
+  --edge-brand:     #C25700;   /* under orange */
+  --edge-green:     #2F7A0B;   /* under green */
+  --edge-red:       #B3261E;   /* under red */
+
+  /* ---- Accent ---- */
+  --primary-accent:        #FF7F0A;
+  --primary-accent-hover:  #F57200;
+  --primary-accent-soft:   #FFE6C7;
+  --primary-accent-subtle: #FFF3E2;
+  --primary-accent-glow:   rgba(255, 127, 10, 0.28);
+  --primary-accent-text:   #B93F00;
+  --primary-badge-bg:      #FFE6C7;
+  --primary-badge-text:    #A83800;
+  --on-brand:              #1B2440;
+  --on-brand-soft:         #1B2440;
+  --accent-on-dark:        #FFB963;
+  --chart-label:           #746B7A;
+  --primary-accent-ink:    #B93F00;
+  --amber-ink:             #8A4B00;
+  --amber-on-fill:         #1B2440;
+
+  --color-base:          #FFF9F0;
+  --color-base-shadow-d: #E8CFA8;
+  --color-base-shadow-l: #FFFFFF;
+  --color-ink:           #1B2440;
+  --color-primary:       #FF7F0A;
+  --color-primary-soft:  #FFE6C7;
+  --color-teal:          #5CBF21;
+  --color-flame:         #FF7F0A;
+  --color-flame-hot:     #FFA13D;
+
+  /* ---- Depth ---- */
+  --neu-raised:    0 0 0 2px var(--border-default), 0 7px 0 2px var(--edge);
+  --neu-raised-sm: 0 0 0 2px var(--border-default), 0 5px 0 1px var(--edge);
+  --neu-pressed:   inset 0 0 0 2px var(--border-default), inset 0 3px 0 0 rgba(235, 211, 175, 0.45);
+  --glass-bg:      #FFFFFF;
+  --glass-border:  var(--border-default);
+  --glass-blur:    0px;
+  --glass-shadow:  var(--neu-raised);
+  --panel-shadow:  var(--neu-raised);
+
+  --bounce: cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+
+/* ==========================================================================
+   2. TYPE
+   ========================================================================== */
+
+.playful :is(h1, h2, h3, h4, .font-display),
+.playful :is(main, form, .neu, .glass-card, .swal2-container) :is(button, .btn-primary, .neu-btn) {
+  font-family: 'Fredoka Variable', 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* ==========================================================================
+   3. SURFACES
+   ========================================================================== */
+
+/* White cards that pages build from utilities. */
+.playful .bg-white:is(.rounded-2xl, .rounded-3xl, [class*="rounded-["]):not(button, a, input, textarea, select, label, img, span) {
+  box-shadow: var(--neu-raised);
+}
+
+.playful :is(.neu, .neu-sm, .glass-card, .glass-neu, .bg-white)[class*="cursor-pointer"] {
+  transition: translate 0.25s var(--bounce), box-shadow 0.15s ease;
+}
+.playful :is(.neu, .neu-sm, .glass-card, .glass-neu, .bg-white)[class*="cursor-pointer"]:hover {
+  translate: 0 -3px;
+}
+
+/* ==========================================================================
+   4. BUTTONS
+   Orange, green and red buttons get their edge in tailwind.config.js, from the
+   same table that gives them their colour.
+   ========================================================================== */
+
+/* Bright fills carry navy text: white on bright orange or green is too pale to read. */
+.playful :is(.text-white, [class*="text-white/"], .text-indigo-50, .text-indigo-100, .text-indigo-200, .text-purple-100) {
+  color: var(--on-fill, #FFFFFF);
+}
+.playful :is(.bg-brand-570, .bg-brand-400, .bg-indigo-600) :is(.bg-black, .bg-gray-900) {
+  --on-fill: #FFFFFF;
+}
+.playful :is([class*="hover:bg-brand-"], [class*="hover:bg-indigo-6"])[class*="hover:text-white"]:hover,
+.playful .group:hover [class*="group-hover:bg-brand-"][class*="group-hover:text-white"] {
+  color: var(--on-brand);
+}
+
+.playful :is(.bg-emerald-500, .bg-green-500, .bg-gray-400, .bg-amber-500) { --on-fill: var(--on-brand); }
+.playful :is([class^="bg-brand-"], [class*=" bg-brand-"], [class*=" from-brand-"]) :is(.opacity-60, .opacity-70, .opacity-80) { opacity: 0.92; }
+
+.playful .btn-primary {
+  background: var(--primary-accent);
+  color: var(--on-brand);
+  box-shadow: 0 5px 0 0 var(--edge-brand);
+}
+.playful .btn-primary:hover {
+  transform: none;
+  background: var(--primary-accent-hover);
+}
+
+.playful :is(button, a):is(.bg-red-500, .bg-red-600) { box-shadow: 0 5px 0 0 var(--edge-red); }
+.playful :is(button, a):is(.bg-emerald-500, .bg-emerald-600, .bg-green-500, .bg-green-600) { box-shadow: 0 5px 0 0 var(--edge-green); }
+
+/* The few blue main buttons, such as the one on the "page not found" page. */
+.playful :is(button, a):is(.bg-blue-600, .bg-blue-700) {
+  --on-fill: var(--on-brand);
+  background-color: var(--primary-accent);
+  box-shadow: 0 5px 0 0 var(--edge-brand);
+}
+
+/* White and outlined buttons. */
+.playful :is(button, a):is(.neu-btn, .neu, .neu-sm, .btn-ghost-glass, .bg-white:not(.text-white)):not(.fixed) {
+  box-shadow: 0 0 0 2px var(--border-default), 0 5px 0 1px var(--edge);
+}
+
+.playful button[aria-pressed].rounded-2xl { box-shadow: 0 5px 0 0 var(--edge); }
+.playful button[aria-pressed="true"].rounded-2xl { box-shadow: 0 5px 0 0 var(--edge-brand); }
+
+/* The press: a button drops onto its own edge, then springs back up.
+   `translate` is separate from `transform`, so it adds to any hover effect a page already has. */
+.playful :is(button, .btn-primary, .neu-btn, .btn-ghost-glass, .swal2-styled) {
+  transition: translate 0.22s var(--bounce), box-shadow 0.12s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.22s var(--bounce);
+}
+.playful :is(button, .btn-primary, .neu-btn, .btn-ghost-glass, .swal2-styled):active:not(:disabled) {
+  translate: 0 4px;
+  transition-duration: 0.05s;
+}
+.playful :is(button, a, .btn-primary):is(.btn-primary, [class*="bg-brand-"], [class*="bg-indigo-"], .bg-red-500, .bg-red-600, .bg-emerald-500, .bg-emerald-600, .swal2-styled):active:not(:disabled) {
+  box-shadow: 0 1px 0 0 var(--fill-edge, var(--edge-brand)) !important;
+}
+.playful :is(button, a):is(.neu-btn, .neu, .neu-sm, .btn-ghost-glass, .bg-white):active:not(:disabled) {
+  box-shadow: 0 0 0 2px var(--border-default), 0 1px 0 1px var(--edge) !important;
+}
+
+/* ==========================================================================
+   5. DETAILS
+   ========================================================================== */
+
+/* --primary-accent is a fill colour here, so where a page uses it for text use the text shade. */
+.playful .text-\[var\(--primary-accent\)\] { color: var(--primary-accent-text); }
+
+.playful .bg-\[\#F1F3FF\],
+.playful .hover\:bg-\[\#F1F3FF\]:hover { background-color: var(--bg-pill); }
+.playful .bg-\[\#d8dfff\] { background-color: var(--border-default); }
+
+.playful .xp-track { height: 14px; box-shadow: inset 0 0 0 2px var(--border-default); background: var(--bg-subtle); }
+.playful .xp-fill { background: linear-gradient(90deg, #5CBF21, #74CC38); }
+
+.playful .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border-default); }
+.playful .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--edge); }
+
+/* Status colours, one step darker so small labels read on their pale badges. */
+.playful :is(.text-red-400, .text-red-500, .text-red-600, .text-rose-500) { color: #B91C1C; }
+.playful :is(.text-emerald-400, .text-emerald-500, .text-emerald-600, .text-green-500, .text-green-600, .text-teal-500, .text-teal-600) { color: #046C4E; }
+.playful :is(.text-amber-500, .text-amber-600, .text-yellow-500, .text-yellow-600, .text-orange-400, .text-orange-500, .text-orange-600) { color: #9A3B06; }
+.playful :is(.text-blue-400, .text-blue-500, .text-blue-600, .text-sky-500) { color: #1D4ED8; }
+
+/* The softest greys are too pale on cream. */
+.playful :is(.text-gray-400, .text-zinc-400, .text-slate-400, .text-gray-300, .text-zinc-300, .text-slate-300, [class*=":text-slate-400"], .text-\[\#9CA3AF\], .text-\[\#C4C9D1\]) { color: var(--text-subtle); }
+.playful :is(.text-gray-500, .text-zinc-500, .text-slate-500, .text-\[\#6F767E\]) { color: var(--text-muted); }
+
+.playful .swal2-popup {
+  border-radius: 2rem;
+  color: var(--text-primary);
+  box-shadow: var(--neu-raised);
+}
+.playful .swal2-confirm.swal2-styled { color: var(--on-brand); border-radius: 1rem; box-shadow: 0 5px 0 0 var(--edge-brand); }
+.playful .swal2-cancel.swal2-styled { border-radius: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .playful :is(.neu, .neu-sm, .glass-card, .glass-neu, .bg-white)[class*="cursor-pointer"]:hover { translate: none; }
+}

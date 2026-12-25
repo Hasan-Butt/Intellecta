@@ -4,6 +4,7 @@ import { Timer, Info, ArrowLeft, ArrowRight, Bookmark, CheckCircle2, XCircle } f
 
 import Sidebar from '../../components/dashboard/StudentSidebar';
 import Navbar from '../../components/dashboard/Navbar';
+import { announceProgress } from "../../utils/celebrations";
 import api from '../../services/api';
 import Swal from 'sweetalert2';
 
@@ -37,7 +38,7 @@ const FullAssessmentInterface = () => {
             title: 'Already Attempted',
             text: 'You have already completed this quiz.',
             icon: 'info',
-            confirmButtonColor: '#6C5DD3'
+            confirmButtonColor: 'rgb(var(--brand-400))'
           }).then(() => navigate('/quiz'));
           return;
         }
@@ -120,6 +121,7 @@ const FullAssessmentInterface = () => {
         textAnswers: textAnswersRef.current,
         startedAt: startedAtRef.current
       });
+      announceProgress({ onNextPage: true });
       const hasDescriptive = (quiz.questions || []).some(q => q.questionType === 'DESCRIPTIVE');
       const redirectPath = options.redirectPath || RESULTS_PATH;
       if (options.auto) {
@@ -133,7 +135,7 @@ const FullAssessmentInterface = () => {
           ? 'Your answers have been recorded. Results will appear once grading is complete.'
           : 'Your answers have been recorded and your result is ready now.',
         icon: 'success',
-        confirmButtonColor: '#6C5DD3'
+        confirmButtonColor: 'rgb(var(--brand-400))'
       }).then(() => {
         navigate(redirectPath);
       });
@@ -146,7 +148,7 @@ const FullAssessmentInterface = () => {
         title: 'Submission Error',
         text: message,
         icon: 'error',
-        confirmButtonColor: '#6C5DD3'
+        confirmButtonColor: 'rgb(var(--brand-400))'
       });
     }
   }, [quiz, navigate]);

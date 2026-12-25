@@ -64,7 +64,7 @@ const ManageQuizzes = () => {
         title: "Graded!",
         text: "Submission graded and results published to the student.",
         icon: "success",
-        confirmButtonColor: "#6C5DD3"
+        confirmButtonColor: "rgb(var(--brand-400))"
       });
       setSelected(null);
       setGrades({});
@@ -75,7 +75,7 @@ const ManageQuizzes = () => {
         title: "Error",
         text: "Could not save the grading. Please try again.",
         icon: "error",
-        confirmButtonColor: "#6C5DD3"
+        confirmButtonColor: "rgb(var(--brand-400))"
       });
     } finally {
       setSaving(false);
@@ -92,21 +92,21 @@ const ManageQuizzes = () => {
             <header className="mb-8 flex justify-between items-end">
               <div>
                 <h2 className="text-4xl font-black tracking-tight text-[#111827] flex items-center gap-3">
-                  <PenSquare className="text-[#6C5DD3]" /> Quiz Submissions
+                  <PenSquare className="text-brand-400" /> Quiz Submissions
                 </h2>
                 <p className="text-gray-400 font-bold mt-2">
                   Review and grade descriptive answers submitted by students.
                 </p>
               </div>
-              <button onClick={fetchPending} className="text-sm font-bold text-gray-500 hover:text-[#6C5DD3] transition-colors">
+              <button onClick={fetchPending} className="text-sm font-bold text-gray-500 hover:text-brand-400 transition-colors">
                 ↻ Refresh
               </button>
             </header>
 
             {loading ? (
               <div className="flex flex-col items-center justify-center py-24 gap-4">
-                <div className="w-12 h-12 border-4 border-[#6C5DD3] border-t-transparent rounded-full animate-spin"></div>
-                <p className="text-[#6C5DD3] font-bold">Loading submissions...</p>
+                <div className="w-12 h-12 border-4 border-brand-400 border-t-transparent rounded-full animate-spin"></div>
+                <p className="text-brand-400 font-bold">Loading submissions...</p>
               </div>
             ) : selected ? (
               <div className="bg-white rounded-[40px] p-10 border border-gray-100 shadow-sm space-y-6">
@@ -154,7 +154,7 @@ const ManageQuizzes = () => {
                             max={q.maxMarks || 1}
                             value={grades[q.id] ?? 0}
                             onChange={(e) => setGrade(q.id, e.target.value)}
-                            className="w-24 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2 font-bold text-sm outline-none focus:border-[#6C5DD3]"
+                            className="w-24 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2 font-bold text-sm outline-none focus:border-brand-400"
                           />
                         </div>
                       </div>
@@ -180,7 +180,7 @@ const ManageQuizzes = () => {
                   <button
                     onClick={handleSave}
                     disabled={saving}
-                    className="bg-[#6C5DD3] text-white px-8 py-4 rounded-2xl font-bold flex items-center gap-2 shadow-xl shadow-indigo-100 hover:scale-105 transition-transform disabled:opacity-50"
+                    className="bg-brand-400 text-white px-8 py-4 rounded-2xl font-bold flex items-center gap-2 shadow-xl shadow-indigo-100 hover:scale-105 transition-transform disabled:opacity-50"
                   >
                     <CheckCircle2 size={20} /> {saving ? "Saving..." : "Save & Publish Grade"}
                   </button>
@@ -201,7 +201,7 @@ const ManageQuizzes = () => {
                       <button
                         key={p.id}
                         onClick={() => openDetail(p.id)}
-                        className="w-full text-left bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-lg hover:border-[#6C5DD3]/30 transition-all p-6 flex items-center justify-between gap-4 group"
+                        className="w-full text-left bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-lg hover:border-brand-400/30 transition-all p-6 flex items-center justify-between gap-4 group"
                       >
                         <div className="flex items-center gap-4 min-w-0">
                           <div className="p-3 bg-amber-50 text-amber-600 rounded-2xl shrink-0"><FileText size={22} /></div>

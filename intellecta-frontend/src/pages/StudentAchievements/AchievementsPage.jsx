@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import StudentSidebar from '../../components/dashboard/StudentSidebar';
 import Navbar from '../../components/dashboard/Navbar';
 import badgeService from '../../services/badgeService';
+import { announceProgress } from '../../utils/celebrations';
 import { 
   Trophy, 
   Award, 
@@ -20,6 +21,7 @@ const AchievementsPage = () => {
       try {
         const data = await badgeService.getMyAchievements();
         setBadges(data);
+        announceProgress(); // Loading this list awards any badge that is due.
       } catch (error) {
         console.error("Failed to fetch achievements", error);
       } finally {
@@ -40,7 +42,7 @@ const AchievementsPage = () => {
         <div className="bg-[#f8f9fc] min-h-screen flex w-full">
           <StudentSidebar />
           <div className="flex-1 flex items-center justify-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#451ebb]"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-570"></div>
           </div>
         </div>
       </div>
@@ -58,28 +60,28 @@ const AchievementsPage = () => {
         <div className="neu p-6 md:p-10 mb-8 md:mb-12 flex flex-col md:flex-row items-center justify-between gap-8 md:gap-0 overflow-hidden relative text-center md:text-left">
           <div className="relative z-10">
             <h2 className="text-4xl font-black text-zinc-900 mb-4 uppercase tracking-tight">Hall of Fame</h2>
-            <p className="text-gray-500 font-medium mb-8">You've unlocked <span className="text-[#451ebb] font-black">{earnedCount}</span> out of <span className="font-bold">{totalCount}</span> collectible milestones.</p>
+            <p className="text-gray-500 font-medium mb-8">You've unlocked <span className="text-brand-570 font-black">{earnedCount}</span> out of <span className="font-bold">{totalCount}</span> collectible milestones.</p>
             
             <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4 md:gap-6 w-full max-w-sm mx-auto md:mx-0">
               <div className="flex-1 w-full sm:w-80 h-3 bg-gray-100 rounded-full overflow-hidden">
                 <div 
-                  className="h-full bg-gradient-to-r from-[#451ebb] to-[#6c5dd3] rounded-full transition-all duration-1000"
+                  className="h-full bg-gradient-to-r from-brand-570 to-brand-400 rounded-full transition-all duration-1000"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
-              <span className="text-lg font-black text-[#451ebb]">{Math.round(progressPct)}%</span>
+              <span className="text-lg font-black text-brand-570">{Math.round(progressPct)}%</span>
             </div>
           </div>
 
           <div className="w-48 h-48 bg-indigo-50 rounded-full flex items-center justify-center relative shrink-0">
-            <Trophy className="text-[#451ebb]" size={80} strokeWidth={1.5} />
+            <Trophy className="text-brand-570" size={80} strokeWidth={1.5} />
             <div className="absolute top-4 right-4 animate-bounce">
               <Star className="text-amber-400 fill-amber-400" size={24} />
             </div>
           </div>
           
           {/* Decorative elements */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[#451ebb]/5 rounded-bl-full" />
+          <div className="absolute top-0 right-0 w-32 h-32 bg-brand-570/5 rounded-bl-full" />
         </div>
 
         {/* Categories Section */}
@@ -104,7 +106,7 @@ const AchievementsPage = () => {
           {/* Collection Grid */}
           <div>
             <div className="flex items-center justify-center md:justify-start gap-3 mb-8">
-              <div className="w-1.5 h-6 bg-[#451ebb] rounded-full" />
+              <div className="w-1.5 h-6 bg-brand-570 rounded-full" />
               <h3 className="text-xl font-black text-zinc-900 tracking-tight uppercase">Milestone Collection</h3>
             </div>
             
@@ -125,7 +127,7 @@ const AchievementsPage = () => {
                     {badge.imageUrl ? (
                       <img src={badge.imageUrl} alt={badge.displayName} className="w-full h-full object-cover" />
                     ) : (
-                      <Award className={badge.earned ? 'text-[#451ebb]' : 'text-gray-400'} size={32} />
+                      <Award className={badge.earned ? 'text-brand-570' : 'text-gray-400'} size={32} />
                     )}
                   </div>
 
@@ -163,7 +165,7 @@ const AchievementsPage = () => {
           <div className="neu w-full max-w-lg overflow-hidden relative z-10 shadow-2xl animate-in fade-in zoom-in-95 duration-300">
             <div className="p-12 text-center">
               <div className={`w-32 h-32 rounded-full mx-auto mb-8 flex items-center justify-center overflow-hidden border-4 border-white shadow-2xl ${
-                selectedBadge.earned ? 'bg-gradient-to-br from-[#451ebb] to-[#6c5dd3]' : 'bg-gray-100'
+                selectedBadge.earned ? 'bg-gradient-to-br from-brand-570 to-brand-400' : 'bg-gray-100'
               }`}>
                 {selectedBadge.imageUrl ? (
                   <img src={selectedBadge.imageUrl} alt="Badge" className={`w-full h-full object-cover ${!selectedBadge.earned && 'grayscale opacity-40'}`} />
@@ -233,7 +235,7 @@ const AchievementCard = ({ badge, onClick }) => (
       {badge.imageUrl ? (
         <img src={badge.imageUrl} alt={badge.displayName} className="w-full h-full object-cover" />
       ) : (
-        <Award className="text-[#451ebb]" size={40} />
+        <Award className="text-brand-570" size={40} />
       )}
     </div>
     
@@ -250,7 +252,7 @@ const AchievementCard = ({ badge, onClick }) => (
       <p className="text-xs text-gray-500 leading-relaxed line-clamp-2 italic">{badge.description}</p>
     </div>
     
-    <div className="bg-gray-50 rounded-full p-2 group-hover:bg-[#451ebb] group-hover:text-white transition-colors">
+    <div className="bg-gray-50 rounded-full p-2 group-hover:bg-brand-570 group-hover:text-white transition-colors">
       <ChevronRight size={20} />
     </div>
   </div>
