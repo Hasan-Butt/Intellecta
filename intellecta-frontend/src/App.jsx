@@ -1,4 +1,5 @@
 import "./styles/global.css";
+import "./styles/playful.css";
 import { BrowserRouter as Router } from "react-router-dom";
 import AppRoutes from "./AppRoutes";
 import { ThemeProvider } from "./context/ThemeContext";

@@ -8,6 +8,7 @@ import api from '../../services/api';
 import Avatar from '../../components/common/Avatar';
 import { getUserId } from '../../utils/auth';
 import { calculateLevel } from '../../utils/levels';
+import { onProgressChanged } from '../../utils/celebrations';
 
 const GlobalLeaderboard = () => {
   const [isAnonymous, setIsAnonymous] = useState(false);
@@ -101,6 +102,7 @@ const GlobalLeaderboard = () => {
 
   useEffect(() => {
     fetchGlobal();
+    return onProgressChanged(fetchGlobal);
   }, []);
 
   useEffect(() => {
@@ -290,26 +292,27 @@ const GlobalLeaderboard = () => {
                             <td className={`px-2 sm:px-4 py-3 sm:py-4 first:rounded-l-2xl font-mono text-sm sm:text-lg font-black ${row.currentUser ? 'text-indigo-600' : 'text-slate-300'}`}>
                               {(row.rank || i + 1).toString().padStart(2, '0')}
                             </td>
-                            <td className="px-2 sm:px-4 py-3 sm:py-4 min-w-0 max-w-[140px] sm:max-w-none">
+                            {/* max-w-0 keeps a long name from widening the table, w-full gives it the space that is left */}
+                            <td className="px-2 sm:px-4 py-3 sm:py-4 w-full min-w-[140px] max-w-0">
                               <div className="flex items-center gap-2 sm:gap-3">
                                 {/* Wrap Avatar in div for sizing if Avatar component doesn't take size properly, but let's assume it scales or we scale its container */}
                                 <div className="shrink-0 scale-75 sm:scale-100 origin-left">
                                   <Avatar src={row.avatarUrl} name={getDisplayName(row)} />
                                 </div>
                                 <div className="min-w-0">
-                                  <p className={`font-black text-xs sm:text-sm truncate ${row.currentUser ? 'text-indigo-800' : 'text-slate-900'}`}>{getDisplayName(row)}</p>
+                                  <p title={getDisplayName(row)} className={`font-black text-xs sm:text-sm truncate ${row.currentUser ? 'text-indigo-800' : 'text-slate-900'}`}>{getDisplayName(row)}</p>
                                   <p className="text-[9px] sm:text-[11px] text-slate-400 font-semibold truncate">{row.xp} XP</p>
                                 </div>
                               </div>
                             </td>
                             {viewMode !== 'global' && (
                               <td className="px-2 sm:px-4 py-3 sm:py-4 whitespace-nowrap hidden md:table-cell">
-                                <span className="text-[9px] sm:text-[10px] font-black px-2 sm:px-3 py-1 rounded-full border bg-white text-indigo-600 border-indigo-100 uppercase">
+                                <span title={row.discipline || 'General'} className="block w-fit max-w-[110px] truncate text-[9px] sm:text-[10px] font-black px-2 sm:px-3 py-1 rounded-full border bg-white text-indigo-600 border-indigo-100 uppercase">
                                   {row.discipline || 'General'}
                                 </span>
                               </td>
                             )}
-                            <td className="px-2 sm:px-4 py-3 sm:py-4 w-16 sm:w-40 lg:w-48 last:rounded-r-2xl">
+                            <td className={`px-2 sm:px-4 py-3 sm:py-4 w-16 ${viewMode === 'global' ? 'sm:min-w-40 lg:min-w-48' : 'sm:min-w-36'} last:rounded-r-2xl`}>
                               <div className="flex items-center justify-end sm:justify-start gap-2 sm:gap-3">
                                 <div className="hidden sm:block flex-1 xp-track">
                                     <div className="xp-fill" style={{width: `${row.xpProgressPct || 0}%`}} />
@@ -340,24 +343,24 @@ const GlobalLeaderboard = () => {
                     <>
                       <div className="flex justify-between items-center bg-slate-50 p-4 rounded-2xl mb-4 relative border border-slate-100">
                         {/* Current user */}
-                        <div className="text-center z-10">
+                        <div className="text-center z-10 max-w-[42%]">
                           <Avatar src={currentUser.avatarUrl} name={isAnonymous ? 'You' : currentUser.username} size="w-11 h-11 mx-auto mb-2" />
-                          <p className="text-[9px] font-black uppercase text-slate-400">{isAnonymous ? 'You' : currentUser.username}</p>
+                          <p title={isAnonymous ? undefined : currentUser.username} className="text-[9px] font-black uppercase text-slate-400 truncate">{isAnonymous ? 'You' : currentUser.username}</p>
                           <p className="text-[10px] font-black text-indigo-600">{currentUser.xp} XP</p>
                         </div>
 
                         <div className="absolute left-1/2 -translate-x-1/2 opacity-20 text-slate-400 font-black italic text-lg">VS</div>
 
                         {/* Peer — clickable to switch */}
-                        <div className="text-center z-10 relative">
+                        <div className="text-center z-10 relative max-w-[42%]">
                           <button
                             onClick={() => { setShowPeerDropdown(v => !v); setPeerSearch(""); }}
-                            className="group flex flex-col items-center focus:outline-none"
-                            title="Click to change peer"
+                            className="group flex flex-col items-center max-w-full focus:outline-none"
+                            title={`${selectedPeer.username} (click to change peer)`}
                           >
                             <Avatar src={selectedPeer.avatarUrl} name={selectedPeer.username} size="w-11 h-11 mx-auto mb-2" />
-                            <p className="text-[9px] font-black uppercase text-indigo-600 flex items-center gap-1">
-                              {selectedPeer.username}
+                            <p className="text-[9px] font-black uppercase text-indigo-600 flex items-center gap-1 max-w-full">
+                              <span className="truncate">{selectedPeer.username}</span>
                               <span className="text-[7px] opacity-60">▼</span>
                             </p>
                             <p className="text-[10px] font-black text-indigo-600">{selectedPeer.xp} XP</p>
@@ -389,8 +392,8 @@ const GlobalLeaderboard = () => {
                                       }`}
                                     >
                                       <Avatar src={peer.avatarUrl} name={peer.username} size="w-6 h-6" />
-                                      <div>
-                                        <p className="text-[11px] font-bold leading-none">{peer.username}</p>
+                                      <div className="min-w-0">
+                                        <p title={peer.username} className="text-[11px] font-bold leading-tight truncate">{peer.username}</p>
                                         <p className="text-[9px] text-slate-400">Rank #{peer.rank} · {peer.xp} XP</p>
                                       </div>
                                     </button>
@@ -493,16 +496,16 @@ const GlobalLeaderboard = () => {
                 )}
 
                 {currentUser && selectedPeer && (
-                  <div className="bg-gradient-to-br from-[#512de3] to-[#3b1cb8] text-white p-5 rounded-2xl shadow-lg shadow-indigo-500/10">
+                  <div className="bg-gradient-to-br from-brand-470 to-brand-580 text-white p-5 rounded-2xl shadow-lg shadow-indigo-500/10">
                     <div className="flex items-center gap-2 mb-2">
                       <div className="p-1.5 bg-white/10 rounded-lg">
-                        <Award size={14} className="text-amber-300" />
+                        <Award size={14} className="text-[var(--amber-on-fill)]" />
                       </div>
                       <p className="text-[10px] font-black uppercase tracking-wider text-indigo-100">Performance Insight</p>
                     </div>
                     {currentUser.xp >= selectedPeer.xp
-                      ? <p className="text-[12px] font-semibold leading-relaxed">You're ahead of <span className="font-bold text-amber-300">{selectedPeer.username}</span> by <strong>{(currentUser.xp - selectedPeer.xp).toLocaleString()} XP</strong>! Keep the streak going!</p>
-                      : <p className="text-[12px] font-semibold leading-relaxed"><span className="font-bold text-amber-300">{selectedPeer.username}</span> leads by <strong>{xpGap.toLocaleString()} XP</strong>. Attempt a quiz to close the gap!</p>
+                      ? <p className="text-[12px] font-semibold leading-relaxed break-words">You're ahead of <span className="font-bold text-[var(--amber-on-fill)]">{selectedPeer.username}</span> by <strong>{(currentUser.xp - selectedPeer.xp).toLocaleString()} XP</strong>! Keep the streak going!</p>
+                      : <p className="text-[12px] font-semibold leading-relaxed break-words"><span className="font-bold text-[var(--amber-on-fill)]">{selectedPeer.username}</span> leads by <strong>{xpGap.toLocaleString()} XP</strong>. Attempt a quiz to close the gap!</p>
                     }
                   </div>
                 )}
@@ -537,7 +540,7 @@ const GlobalLeaderboard = () => {
 const PodiumCard = ({ rank, name, univ, pts, active, avatarUrl }) => (
   <div className={`p-5 text-center flex flex-col items-center transition-all duration-500 ${
     active 
-      ? 'glass-card text-[#512de3] pt-10 pb-8 relative z-10 scale-105 border-2 border-indigo-200' 
+      ? 'glass-card text-brand-470 pt-10 pb-8 relative z-10 scale-105 border-2 border-indigo-200' 
       : 'neu text-[var(--text-primary)]'
   }`}>    
     <div className="relative mb-4">
@@ -546,9 +549,9 @@ const PodiumCard = ({ rank, name, univ, pts, active, avatarUrl }) => (
         {rank}
       </div>
     </div>
-    <h3 className="font-black text-lg leading-tight mb-1 tracking-tight">{name}</h3>
+    <h3 title={name} className="font-black text-lg leading-tight mb-1 tracking-tight max-w-full line-clamp-2 break-words">{name}</h3>
     <p className={`text-[12px] font-semibold mb-6 ${active ? 'text-slate-500' : 'text-slate-400'}`}>{univ}</p>
-    <div className={`px-6 py-2 rounded-xl font-black text-[13px] ${active ? 'bg-indigo-100 text-indigo-700' : 'bg-indigo-50 text-[#512de3]'}`}>
+    <div className={`px-6 py-2 rounded-xl font-black text-[13px] ${active ? 'bg-indigo-100 text-indigo-700' : 'bg-indigo-50 text-brand-470'}`}>
       {pts} pts
     </div>
   </div>

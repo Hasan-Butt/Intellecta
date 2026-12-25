@@ -1,17 +1,17 @@
 package com.intellecta.intellecta_backend.service;
 
+import com.intellecta.intellecta_backend.util.TimeZones;
+import java.time.ZoneId;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -22,7 +22,6 @@ import com.intellecta.intellecta_backend.dto.response.FocusDayDTO;
 import com.intellecta.intellecta_backend.dto.response.LeaderboardEntryDTO;
 import com.intellecta.intellecta_backend.dto.response.ReviewItemDTO;
 import com.intellecta.intellecta_backend.dto.response.ScheduleBlockDTO;
-import com.intellecta.intellecta_backend.model.Achievement;
 import com.intellecta.intellecta_backend.model.Course;
 import com.intellecta.intellecta_backend.model.DistractionEntry;
 import com.intellecta.intellecta_backend.model.StudySession;
@@ -52,6 +51,8 @@ public class DashboardServiceImpl implements DashboardService {
     private final AchievementRepository   achievementRepository;
     private final DistractionRepository   distractionRepository;
     private final GamificationService     gamificationService;
+    private final ReviewService           reviewService;
+    private final UserCalendar            userCalendar;
     private final com.intellecta.intellecta_backend.repository.BadgeDefinitionRepository badgeDefinitionRepository;
 
     @org.springframework.beans.factory.annotation.Value("${badge.serve.base-url:http://localhost:8080/api/badges}")
@@ -65,9 +66,12 @@ public class DashboardServiceImpl implements DashboardService {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new RuntimeException("User not found: " + userId));
 
+        // Days and weeks follow the student's clock, not the server's.
+        ZoneId zone = userCalendar.zone(user);
+        LocalDate today = userCalendar.today(zone);
+
         // ── Check/Reset Streak ──
         if (user.getStreakDays() > 0 && user.getLastStudyDate() != null) {
-            LocalDate today = LocalDate.now();
             if (user.getLastStudyDate().isBefore(today.minusDays(1))) {
                 user.setStreakDays(0);
                 userRepository.save(user);
@@ -75,12 +79,12 @@ public class DashboardServiceImpl implements DashboardService {
         }
 
         // ── Time boundaries ───────────────────────────────────────────────────
-        LocalDateTime startOfToday = LocalDate.now().atStartOfDay();
-        LocalDateTime sevenDaysAgo = LocalDate.now().minusDays(6).atStartOfDay();
+        LocalDateTime startOfToday = TimeZones.startOfDay(today, zone);
 
         // ── Study sessions ────────────────────────────────────────────────────
         List<StudySession> allSessions   = sessionRepository.findByUserIdOrderByStartTimeDesc(userId);
-        List<StudySession> todaySessions = sessionRepository.findByUserIdAndStartTimeAfter(userId, startOfToday);
+        List<StudySession> todaySessions = allSessions.stream()
+            .filter(s -> s.getStartTime() != null && !s.getStartTime().isBefore(startOfToday)).toList();
 
         double todayHours = todaySessions.stream()
             .mapToLong(StudySession::getDurationMinutes).sum() / 60.0;
@@ -98,7 +102,7 @@ public class DashboardServiceImpl implements DashboardService {
         long nextLevelXp  = LevelUtils.nextLevelXp(level);
         long prevLevelXp  = LevelUtils.prevLevelXp(level);
         int  xpPct        = LevelUtils.xpProgressPct(currentXp, level);
-        String levelTitle = resolveLevelTitle(level);
+        String levelTitle = LevelUtils.levelTitle(level);
 
         // ── Recent badges ─────────────────────────────────────────────────────
         List<DashboardResponse.BadgeDTO> recentBadges = achievementRepository
@@ -116,26 +120,17 @@ public class DashboardServiceImpl implements DashboardService {
             .collect(Collectors.toList());
 
         // ── Focus week chart ──────────────────────────────────────────────────
-        List<FocusDayDTO> focusWeek = buildFocusWeek(userId, sevenDaysAgo);
+        Map<LocalDate, Long> distractionsByDay = distractionsByDay(userId, today.minusDays(6), zone);
+        List<FocusDayDTO> focusWeek = buildFocusWeek(userId, today, zone, distractionsByDay);
 
         // ── Today's schedule (upcoming courses as blocks) ─────────────────────
-        List<ScheduleBlockDTO> todaySchedule = buildTodaySchedule(userId);
+        List<ScheduleBlockDTO> todaySchedule = buildTodaySchedule(userId, today);
 
         // ── Review queue ──────────────────────────────────────────────────────
-        List<ReviewItemDTO> reviewQueue = notesRepository
-            .findByUserIdAndFlaggedForReviewTrue(userId)
-            .stream().limit(5).map(n -> ReviewItemDTO.builder()
-                .id(n.getId())
-                .title(n.getTitle())
-                .content(n.getContent())
-                .subtitle(n.getUpdatedAt() != null
-                    ? formatTimeAgo(n.getUpdatedAt()) : "")
-                .urgent(ChronoUnit.DAYS.between(n.getUpdatedAt(), LocalDateTime.now()) >= 2)
-                .build())
-            .collect(Collectors.toList());
+        List<ReviewItemDTO> dueReviews = reviewService.getQueue(userId).due();
 
         // ── Distraction summary ───────────────────────────────────────────────
-        DistractionSummaryDTO distractionSummary = buildDistractionSummary(userId, sevenDaysAgo);
+        DistractionSummaryDTO distractionSummary = buildDistractionSummary(userId, today, distractionsByDay);
 
         // ── Leaderboard ───────────────────────────────────────────────────────
         List<User> allUsers = userRepository.findAll();
@@ -184,7 +179,6 @@ public class DashboardServiceImpl implements DashboardService {
 
         // ── Quick counts ──────────────────────────────────────────────────────
         long noteCount    = notesRepository.countByUserId(userId);
-        long reviewCount  = notesRepository.countByUserIdAndFlaggedForReviewTrue(userId);
         long docCount     = documentRepository.countByUserId(userId);
         long subjectCount = subjectRepository.countByUserId(userId);
 
@@ -195,7 +189,7 @@ public class DashboardServiceImpl implements DashboardService {
             .todayStudyHours(Math.round(todayHours * 10.0) / 10.0)
             .streakDays(user.getStreakDays())
             .totalNotes(noteCount)
-            .reviewQueueCount(reviewCount)
+            .reviewQueueCount(dueReviews.size())
             .totalDocuments(docCount)
             .totalSubjects(subjectCount)
             .totalSessions(allSessions.size())
@@ -210,7 +204,7 @@ public class DashboardServiceImpl implements DashboardService {
             .recentBadges(recentBadges)
             .focusWeek(focusWeek)
             .todaySchedule(todaySchedule)
-            .reviewQueue(reviewQueue)
+            .reviewQueue(dueReviews.stream().limit(5).toList())
             .distractionSummary(distractionSummary)
             .leaderboard(leaderboard)
             .currentUserRank(currentUserRank)
@@ -220,54 +214,42 @@ public class DashboardServiceImpl implements DashboardService {
 
     // ── Private helpers ───────────────────────────────────────────────────────
 
-    private List<FocusDayDTO> buildFocusWeek(Long userId, LocalDateTime from) {
-        // Build a map of date → minutes from DB
-        List<Object[]> rows = sessionRepository.dailyFocusMinutes(userId, from);
-        Map<LocalDate, Long> minuteMap = new LinkedHashMap<>();
-       for (Object[] row : rows) {
-        LocalDate date;
-        if (row[0] instanceof java.sql.Date) {
-            date = ((java.sql.Date) row[0]).toLocalDate();
-        } else {
-            date = (LocalDate) row[0];
-        }
-        minuteMap.put(date, ((Number) row[1]).longValue());
-    }
+    /** The last seven days of the student's own calendar, ending today. */
+    private List<FocusDayDTO> buildFocusWeek(Long userId, LocalDate today, ZoneId zone, Map<LocalDate, Long> distractionsByDay) {
+        Map<LocalDate, Long> minutesByDay = sessionRepository.dailyFocusMinutes(userId, today.minusDays(6), zone);
 
-        // Distraction dates
-        List<DistractionEntry> recentDistractions =
-            distractionRepository.findByUserIdAndLoggedAtAfterOrderByLoggedAtDesc(
-                userId, from);
-        Set<LocalDate> distractionDates = recentDistractions.stream()
-            .map(d -> d.getLoggedAt().toLocalDate())
-            .collect(Collectors.toSet());
-
-        // Build 7-day list starting from 6 days ago
         List<FocusDayDTO> result = new ArrayList<>();
         for (int i = 6; i >= 0; i--) {
-            LocalDate date = LocalDate.now().minusDays(i);
+            LocalDate date = today.minusDays(i);
             String label = date.getDayOfWeek()
                 .getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
                 .substring(0, 3); // "Mon", "Tue"…
+
             result.add(FocusDayDTO.builder()
                 .dayLabel(label)
-                .focusMinutes(minuteMap.getOrDefault(date, 0L))
-                .hadDistraction(distractionDates.contains(date))
+                .focusMinutes(minutesByDay.getOrDefault(date, 0L))
+                .hadDistraction(distractionsByDay.containsKey(date))
                 .build());
         }
         return result;
     }
 
-    private List<ScheduleBlockDTO> buildTodaySchedule(Long userId) {
+    private Map<LocalDate, Long> distractionsByDay(Long userId, LocalDate from, ZoneId zone) {
+        return distractionRepository
+            .findByUserIdAndLoggedAtGreaterThanEqual(userId, TimeZones.startOfDay(from, zone)).stream()
+            .collect(Collectors.groupingBy(d -> TimeZones.toLocal(d.getLoggedAt(), zone).toLocalDate(), Collectors.counting()));
+    }
+
+    private List<ScheduleBlockDTO> buildTodaySchedule(Long userId, LocalDate today) {
         // Show upcoming exams as schedule blocks (nearest 3)
         List<Course> upcoming = courseRepository
-            .findByUserIdAndExamDateAfterOrderByExamDateAsc(userId, LocalDate.now());
+            .findByUserIdAndExamDateAfterOrderByExamDateAsc(userId, today);
 
         String[] colors = { "#6bfe9c", "#e6deff", "#ffdfa0" };
         List<ScheduleBlockDTO> blocks = new ArrayList<>();
         for (int i = 0; i < upcoming.size(); i++) {
         Course c = upcoming.get(i);
-            long daysLeft = ChronoUnit.DAYS.between(LocalDate.now(), c.getExamDate());
+            long daysLeft = ChronoUnit.DAYS.between(today, c.getExamDate());
            blocks.add(ScheduleBlockDTO.builder()  // was ScheduleBlockResponse.builder()
         .id(c.getId())
         .subject(c.getCourseName())
@@ -280,25 +262,17 @@ public class DashboardServiceImpl implements DashboardService {
         return blocks;
     }
 
-    private DistractionSummaryDTO buildDistractionSummary(Long userId, LocalDateTime from) {
+    private DistractionSummaryDTO buildDistractionSummary(Long userId, LocalDate today, Map<LocalDate, Long> distractionsByDay) {
         DistractionEntry latest =
             distractionRepository.findTopByUserIdOrderByLoggedAtDesc(userId);
 
         String recentReason  = latest != null ? latest.getReason() : "None logged";
         String recentTimeAgo = latest != null ? formatTimeAgo(latest.getLoggedAt()) : "";
 
-        // Per-day counts for mini chart
-        List<Object[]> rows = distractionRepository.dailyDistractionCounts(userId, from);
-        Map<LocalDate, Long> countMap = new LinkedHashMap<>();
-        for (Object[] row : rows) {
-            LocalDate d = (row[0] instanceof java.sql.Date)
-            ? ((java.sql.Date) row[0]).toLocalDate()
-            : (LocalDate) row[0];
-            countMap.put(d, ((Number) row[1]).longValue());
-        }
+        // Per-day counts for the mini chart, the last one is today
         List<Long> dailyCounts = new ArrayList<>();
         for (int i = 6; i >= 0; i--) {
-            dailyCounts.add(countMap.getOrDefault(LocalDate.now().minusDays(i), 0L));
+            dailyCounts.add(distractionsByDay.getOrDefault(today.minusDays(i), 0L));
         }
 
         return DistractionSummaryDTO.builder()
@@ -309,13 +283,6 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
 
-    private String resolveLevelTitle(int level) {
-        if (level <= 3)  return "Beginner";
-        if (level <= 6)  return "Apprentice";
-        if (level <= 10) return "Scholar";
-        if (level <= 15) return "Expert";
-        return "Master";
-    }
 
     private String formatTimeAgo(LocalDateTime time) {
         long minutes = ChronoUnit.MINUTES.between(time, LocalDateTime.now());

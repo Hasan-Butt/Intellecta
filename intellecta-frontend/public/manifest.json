@@ -1,6 +1,8 @@
 {
+  "id": "/",
   "short_name": "Intellecta",
-  "name": "Intellecta - Advanced Agentic Learning Platform",
+  "name": "Intellecta - Smart Study Planner",
+  "description": "Plan, focus, review and track your study sessions.",
   "icons": [
     {
       "src": "favicon-192x192.png",
@@ -21,9 +23,9 @@
       "purpose": "maskable"
     }
   ],
-  "start_url": ".",
+  "start_url": "/studentDashboard",
+  "scope": "/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#F9F9FF",
+  "background_color": "#F9F9FF"
 }
-

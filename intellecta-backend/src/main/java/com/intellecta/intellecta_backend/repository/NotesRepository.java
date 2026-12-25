@@ -34,6 +34,4 @@ public interface NotesRepository extends JpaRepository<Notes, Long> {
     List<Notes> findByTag(@Param("userId") Long userId, @Param("tag") String tag);
 
     long countByUserId(Long userId);
-
-    long countByUserIdAndFlaggedForReviewTrue(Long userId);
 }

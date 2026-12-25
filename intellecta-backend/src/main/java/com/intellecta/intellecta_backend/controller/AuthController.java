@@ -16,6 +16,7 @@ import com.intellecta.intellecta_backend.dto.request.GoogleLoginRequest;
 import com.intellecta.intellecta_backend.dto.request.RegisterRequest;
 import com.intellecta.intellecta_backend.dto.response.LoginResponse;
 import com.intellecta.intellecta_backend.service.AuthService;
+import com.intellecta.intellecta_backend.service.UserService;
 import com.intellecta.intellecta_backend.security.SecurityUtils;
 import com.intellecta.intellecta_backend.security.UserPrincipal;
 import com.intellecta.intellecta_backend.security.TokenBlacklistService;
@@ -24,6 +25,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -34,29 +36,32 @@ public class AuthController {
     private AuthService authService;
 
     @Autowired
+    private UserService userService;
+
+    @Autowired
     private TokenBlacklistService tokenBlacklistService;
 
     @Value("${app.security.cookie-secure:false}")
     private boolean cookieSecure;
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest, HttpServletResponse response) {
         LoginResponse loginResponse = authService.login(request);
-        setTokenCookie(response, loginResponse.getToken());
+        setTokenCookie(httpRequest, response, loginResponse.getToken());
         return ResponseEntity.ok(loginResponse);
     }
 
     @PostMapping("/google")
-    public ResponseEntity<?> googleLogin(@Valid @RequestBody GoogleLoginRequest request, HttpServletResponse response) {
+    public ResponseEntity<?> googleLogin(@Valid @RequestBody GoogleLoginRequest request, HttpServletRequest httpRequest, HttpServletResponse response) {
         LoginResponse loginResponse = authService.googleLogin(request);
-        setTokenCookie(response, loginResponse.getToken());
+        setTokenCookie(httpRequest, response, loginResponse.getToken());
         return ResponseEntity.ok(loginResponse);
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, HttpServletRequest httpRequest, HttpServletResponse response) {
         LoginResponse loginResponse = authService.register(request);
-        setTokenCookie(response, loginResponse.getToken());
+        setTokenCookie(httpRequest, response, loginResponse.getToken());
         return ResponseEntity.ok(loginResponse);
     }
 
@@ -67,7 +72,7 @@ public class AuthController {
 
         ResponseCookie cookie = ResponseCookie.from("token", "")
                 .httpOnly(true)
-                .secure(cookieSecure)
+                .secure(isSecure(request))
                 .path("/")
                 .maxAge(0) // Immediately clear cookie
                 .sameSite("Lax")
@@ -79,11 +84,15 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<?> getMe() {
         UserPrincipal principal = SecurityUtils.getAuthenticatedUser();
-        return ResponseEntity.ok(Map.of(
+        Map<String, Object> me = new HashMap<>(Map.of(
             "userId", principal.getId(),
             "email", principal.getUsername(),
             "role", principal.getRole()
         ));
+        // Sent here because every page waits for this answer, so the right theme and days are there from the start.
+        me.put("theme", userService.getTheme(principal.getId()));
+        me.put("timeZone", userService.getTimeZone(principal.getId()));
+        return ResponseEntity.ok(me);
     }
 
     private String extractToken(HttpServletRequest request) {
@@ -102,10 +111,15 @@ public class AuthController {
         return null;
     }
 
-    private void setTokenCookie(HttpServletResponse response, String token) {
+    /** Always secure over HTTPS. Only local development on http://localhost gets a cookie without the flag. */
+    private boolean isSecure(HttpServletRequest request) {
+        return cookieSecure || request.isSecure();
+    }
+
+    private void setTokenCookie(HttpServletRequest request, HttpServletResponse response, String token) {
         ResponseCookie cookie = ResponseCookie.from("token", token)
                 .httpOnly(true)
-                .secure(cookieSecure)
+                .secure(isSecure(request))
                 .path("/")
                 .maxAge(7 * 24 * 60 * 60) // 7 days
                 .sameSite("Lax")

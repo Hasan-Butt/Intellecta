@@ -1,11 +1,13 @@
 package com.intellecta.intellecta_backend.service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -25,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Map;
 
+@Slf4j
 @Service
 public class AuthServiceImpl implements AuthService {
 
@@ -44,22 +47,22 @@ public class AuthServiceImpl implements AuthService {
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
         if (request.getPassword().length() > 128) {
-            throw new RuntimeException("Invalid email or password.");
+            throw new BadCredentialsException("Invalid email or password.");
         }
 
         User user = userRepository.findByEmail(request.getEmail());
 
         if (user == null) {
-            throw new RuntimeException("Invalid email or password.");
+            throw new BadCredentialsException("Invalid email or password.");
         }
 
         // Handle Google users who haven't set a password
         if (user.getPassword() == null) {
-            throw new RuntimeException("Invalid email or password.");
+            throw new BadCredentialsException("Invalid email or password.");
         }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid email or password.");
+            throw new BadCredentialsException("Invalid email or password.");
         }
 
         String token = jwtUtil.generateToken(user.getEmail(), user.getId(), user.getRole().name());
@@ -101,8 +104,6 @@ public class AuthServiceImpl implements AuthService {
                 throw new RuntimeException("Could not retrieve email from Google.");
             }
 
-            System.out.println("Google Login: email=" + email + ", name=" + name);
-
             User user = userRepository.findByEmail(email);
 
             if (user == null) {
@@ -112,9 +113,7 @@ public class AuthServiceImpl implements AuthService {
                 user.setUsername(name != null ? name : email.split("@")[0]);
                 user.setRole(UserRoles.STUDENT);
                 user = userRepository.save(user);
-                System.out.println("Google Login: new user created with id=" + user.getId());
-            } else {
-                System.out.println("Google Login: existing user found with id=" + user.getId());
+                log.info("Google login: created user {}", user.getId());
             }
 
             String token = jwtUtil.generateToken(user.getEmail(), user.getId(), user.getRole().name());
@@ -122,8 +121,8 @@ public class AuthServiceImpl implements AuthService {
             return new LoginResponse(token, user.getId(), user.getEmail(), user.getRole());
 
         } catch (Exception e) {
-            System.out.println("Google Login Exception: " + e.getClass().getName() + " - " + e.getMessage());
-            throw new RuntimeException("Google authentication failed: " + e.getMessage(), e);
+            log.warn("Google login failed", e);
+            throw new BadCredentialsException("Google authentication failed. Please try again.", e);
         }
     }
 
@@ -131,16 +130,16 @@ public class AuthServiceImpl implements AuthService {
     public LoginResponse register(RegisterRequest request) {
         // Validate passwords match
         if (!request.getPassword().equals(request.getConfirmPassword())) {
-            throw new RuntimeException("Passwords do not match.");
+            throw new IllegalArgumentException("Passwords do not match.");
         }
 
         // Validate email not already taken
         if (userRepository.findByEmail(request.getEmail()) != null) {
-            throw new RuntimeException("An account with this email already exists.");
+            throw new IllegalArgumentException("An account with this email already exists.");
         }
 
         if (request.getPassword().length() > 128) {
-            throw new RuntimeException("Password exceeds maximum length.");
+            throw new IllegalArgumentException("Password exceeds maximum length.");
         }
 
         // Create new student user
@@ -151,7 +150,7 @@ public class AuthServiceImpl implements AuthService {
         user.setRole(UserRoles.STUDENT);
         user = userRepository.save(user);
 
-        System.out.println("Register: new student created - " + user.getEmail());
+        log.info("Registered student {}", user.getId());
 
         String token = jwtUtil.generateToken(user.getEmail(), user.getId(), user.getRole().name());
         return new LoginResponse(token, user.getId(), user.getEmail(), user.getRole());
