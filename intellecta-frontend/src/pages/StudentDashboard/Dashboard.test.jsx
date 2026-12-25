@@ -49,6 +49,15 @@ test("shows the student's progress, review queue, schedule and standing", async 
   expect(screen.getByText("Omar")).toBeInTheDocument();
 });
 
+test("the distraction chart ends with today", async () => {
+  mockApi(api, { "GET /dashboard/user/7": dashboard });
+  renderPage(<DashboardPage />);
+
+  const letters = (await screen.findByTestId("distraction-days")).textContent;
+  const week = "SMTWTFSSMTWTFS";
+  expect(letters).toBe(week.slice(new Date().getDay() + 1, new Date().getDay() + 8));
+});
+
 test("logging a distraction saves it and refreshes the summary", async () => {
   let recent = "None logged";
   mockApi(api, {

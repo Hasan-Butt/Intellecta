@@ -10,10 +10,11 @@ import Navbar from "../../components/dashboard/Navbar";
 import intellectaLogo from "../../assets/intellectaLogo.jpeg";
 import { themeColor } from "../../utils/themeColor";
 import api from "../../services/api";
+import { localToday } from "../../utils/calendar";
 import "../../styles/global.css";
 
-const today = new Date().toISOString().split("T")[0];
-const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+const today = localToday();
+const thirtyDaysAgo = localToday(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000));
 
 
 export default function PerformanceTrends() {

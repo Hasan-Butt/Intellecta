@@ -1,4 +1,5 @@
 import api from "./api";
+import { browserTimeZone } from "../utils/timeZone";
 
 /** Resolves to { publicKey }, which is null while reminders are not set up on the server. */
 export const getReminderStatus = () => api.get("/reminders");
@@ -12,7 +13,7 @@ export function saveReminderDevice(subscription, settings) {
     endpoint,
     p256dh: keys.p256dh,
     auth: keys.auth,
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    timeZone: browserTimeZone(),
     settings,
   });
 }

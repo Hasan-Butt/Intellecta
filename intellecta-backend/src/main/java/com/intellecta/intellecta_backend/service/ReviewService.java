@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
@@ -30,11 +29,11 @@ public class ReviewService {
 
     private final NotesRepository notesRepository;
     private final TopicRepository topicRepository;
-    private final Clock clock;
+    private final UserCalendar userCalendar;
 
     @Transactional(readOnly = true)
     public ReviewQueueResponse getQueue(Long userId) {
-        LocalDate today = LocalDate.now(clock);
+        LocalDate today = userCalendar.today(userId);
         List<ReviewItemDTO> planned = Stream.concat(
                 notesRepository.findByUserIdAndFlaggedForReviewTrue(userId).stream().map(n -> toItem(n, today)),
                 topicRepository.findBySubjectUserIdAndReviewDueOnIsNotNull(userId).stream().map(t -> toItem(t, today)))
@@ -54,11 +53,11 @@ public class ReviewService {
     /** Answering an item that is not due changes nothing, so a repeated request cannot skip an interval. */
     @Transactional
     public ReviewResultResponse record(ReviewItemType type, Long id, boolean remembered) {
-        LocalDate today = LocalDate.now(clock);
         ReviewSchedule schedule = switch (type) {
             case NOTE -> {
                 Notes note = notesRepository.findById(id).orElseThrow(ReviewService::gone);
                 SecurityUtils.validateUser(note.getUser().getId());
+                LocalDate today = userCalendar.today(note.getUser());
                 if (note.isFlaggedForReview() && isDue(note.getReview(), today)) {
                     note.setReview(answer(note.getReview(), remembered, today));
                     note.setFlaggedForReview(note.getReview() != null);
@@ -68,6 +67,7 @@ public class ReviewService {
             case TOPIC -> {
                 Topic topic = topicRepository.findById(id).orElseThrow(ReviewService::gone);
                 SecurityUtils.validateUser(topic.getSubject().getUser().getId());
+                LocalDate today = userCalendar.today(topic.getSubject().getUser());
                 if (topic.getReview() != null && isDue(topic.getReview(), today)) {
                     topic.setReview(answer(topic.getReview(), remembered, today));
                 }

@@ -1,5 +1,7 @@
 package com.intellecta.intellecta_backend.service;
 
+import com.intellecta.intellecta_backend.util.TimeZones;
+import java.time.ZoneId;
 import com.intellecta.intellecta_backend.dto.request.GeneratesSchedulerRequest;
 import com.intellecta.intellecta_backend.dto.response.BehindCourse;
 import com.intellecta.intellecta_backend.dto.response.GeneratesSchedulerResponse;
@@ -33,18 +35,19 @@ public class ScheduleServiceImpl implements ScheduleService {
     private final CourseRepository courseRepository;
     private final StudyPlanRepository studyPlanRepository;
     private final StudySessionRepository studySessionRepository;
+    private final UserCalendar userCalendar;
 
     @Override
     @Transactional
     public GeneratesSchedulerResponse generate(Long userId, GeneratesSchedulerRequest req) {
         List<Course> courses = courseRepository.findByUserIdOrderByExamDateAsc(userId);
-        return planAndSave(userId, courses, req.getAvailableHoursPerDay(), Map.of(), LocalDate.now());
+        return planAndSave(userId, courses, req.getAvailableHoursPerDay(), Map.of(), userCalendar.today(userId));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<GeneratesSchedulerResponse> getPlan(Long userId) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = userCalendar.today(userId);
         return studyPlanRepository.findByUserId(userId).filter(plan -> !isOutdated(plan, today)).map(plan -> {
             List<Course> courses = courseRepository.findByUserIdOrderByExamDateAsc(userId);
             boolean ended = !today.isBefore(plan.getStartDate().plusDays(SchedulePlanner.DAYS));
@@ -58,7 +61,7 @@ public class ScheduleServiceImpl implements ScheduleService {
     @Override
     @Transactional
     public GeneratesSchedulerResponse reschedule(Long userId, GeneratesSchedulerRequest req) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = userCalendar.today(userId);
         List<Course> courses = courseRepository.findByUserIdOrderByExamDateAsc(userId);
         Map<Long, Integer> missed = studyPlanRepository.findByUserId(userId)
             .filter(plan -> !isOutdated(plan, today))
@@ -98,8 +101,9 @@ public class ScheduleServiceImpl implements ScheduleService {
      * time on any day of the plan makes up for it. Empty when the student is on track.
      */
     private Map<Long, Integer> missedMinutes(StudyPlan plan, List<Course> courses, LocalDate today) {
+        ZoneId zone = userCalendar.zone(plan.getUserId());
         List<StudySession> sessions = studySessionRepository
-            .findCompletedByUserSince(plan.getUserId(), plan.getStartDate().atStartOfDay());
+            .findCompletedByUserSince(plan.getUserId(), TimeZones.startOfDay(plan.getStartDate(), zone));
         Map<Long, Integer> missed = new LinkedHashMap<>();
         for (Course course : courses) {
             if (SchedulePlanner.isExamBefore(course, today)) continue;
@@ -115,7 +119,7 @@ public class ScheduleServiceImpl implements ScheduleService {
             for (StudySession session : sessions) {
                 if (!isAbout(session, course)) continue;
                 long minutes = Math.max(0, session.getDurationMinutes());
-                if (session.getStartTime().toLocalDate().isBefore(today)) studiedBefore += minutes;
+                if (TimeZones.toLocal(session.getStartTime(), zone).toLocalDate().isBefore(today)) studiedBefore += minutes;
                 else studiedToday += minutes;
             }
             long open = plannedBefore - studiedBefore - Math.max(0, studiedToday - plannedToday);

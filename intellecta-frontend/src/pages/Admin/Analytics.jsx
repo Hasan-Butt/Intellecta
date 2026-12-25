@@ -14,15 +14,14 @@ import Sidebar from "../../components/dashboard/Sidebar";
 import Navbar from "../../components/dashboard/Navbar";
 import intellectaLogo from "../../assets/intellectaLogo.jpeg";
 import api from "../../services/api";
+import { localToday } from "../../utils/calendar";
 import "../../styles/global.css";
 
 const AnalyticsPage = () => {
   const [activeTab, setActiveTab] = useState("Analytics");
 
-  const today = new Date().toISOString().split("T")[0];
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0];
+  const today = localToday();
+  const thirtyDaysAgo = localToday(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000));
 
   const [fromDate, setFromDate] = useState(thirtyDaysAgo);
   const [toDate, setToDate] = useState(today);

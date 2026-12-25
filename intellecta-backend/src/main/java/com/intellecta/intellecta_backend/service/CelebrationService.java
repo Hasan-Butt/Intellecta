@@ -17,7 +17,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +35,7 @@ public class CelebrationService {
     private final BadgeDefinitionRepository badgeRepository;
     private final CelebrationProgressRepository progressRepository;
     private final TransactionTemplate transaction;
-    private final Clock clock;
+    private final UserCalendar userCalendar;
 
     public CelebrationsResponse claim(Long userId) {
         try {
@@ -83,7 +82,7 @@ public class CelebrationService {
         if (studied == null || user.getStreakDays() < 1) return false;
         if (progress.getStreakDate() != null && !studied.isAfter(progress.getStreakDate())) return false;
         // After a missed day the stored streak is over, so there is nothing to celebrate.
-        return !studied.isBefore(LocalDate.now(clock).minusDays(1));
+        return !studied.isBefore(userCalendar.today(user).minusDays(1));
     }
 
     private BadgeDefinitionResponse describe(Achievement achievement) {

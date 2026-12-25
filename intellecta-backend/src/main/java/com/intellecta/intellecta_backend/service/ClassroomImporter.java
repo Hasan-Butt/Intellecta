@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -170,14 +169,6 @@ public class ClassroomImporter {
             LocalDateTime utc = date.atTime(
                 Objects.requireNonNullElse(time.hours(), 0), Objects.requireNonNullElse(time.minutes(), 0));
             return utc.atOffset(ZoneOffset.UTC).atZoneSameInstant(zone).toLocalDate();
-        }
-    }
-
-    static ZoneId zoneOrUtc(String timeZone) {
-        try {
-            return timeZone == null ? ZoneOffset.UTC : ZoneId.of(timeZone);
-        } catch (DateTimeException e) {
-            return ZoneOffset.UTC;
         }
     }
 

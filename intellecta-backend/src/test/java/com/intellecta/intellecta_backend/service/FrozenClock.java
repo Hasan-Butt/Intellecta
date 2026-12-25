@@ -1,5 +1,7 @@
 package com.intellecta.intellecta_backend.service;
 
+import com.intellecta.intellecta_backend.support.TestClock;
+import com.intellecta.intellecta_backend.repository.UserRepository;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -43,6 +45,11 @@ class FrozenClock implements BeforeEachCallback, AfterEachCallback {
         months.close();
         dates.close();
         dateTimes.close();
+    }
+
+    /** For the services that ask which day it is for a user. Users without a time zone are in UTC. */
+    static UserCalendar calendar() {
+        return new UserCalendar(Mockito.mock(UserRepository.class), new TestClock(NOW));
     }
 
     private static MockSettings realUnlessStubbed() {

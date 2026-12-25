@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import * as pwa from "../utils/pwa";
+import { browserTimeZone } from "../utils/timeZone";
 import api from "../services/api";
 import { httpError, mockApi, renderPage } from "../test-utils/renderPage";
 
@@ -48,6 +49,29 @@ test("opens the page in the theme saved to the account", async () => {
 
   expect(await screen.findByText("Secret page")).toBeInTheDocument();
   expect(document.documentElement).toHaveClass("playful");
+});
+
+test("reports the browser's time zone before the page asks for its numbers", async () => {
+  let saved;
+  mockApi(api, { "GET /auth/me": { userId: 7, role: "STUDENT", timeZone: null } });
+  api.put.mockReturnValue(new Promise((resolve) => { saved = resolve; }));
+  renderGuarded(["STUDENT"]);
+
+  await waitFor(() => expect(api.put).toHaveBeenCalledWith("/users/7/profile", { timeZone: browserTimeZone() }));
+  expect(screen.queryByText("Secret page")).not.toBeInTheDocument();
+  saved({});
+  expect(await screen.findByText("Secret page")).toBeInTheDocument();
+});
+
+test("opens the page even if the time zone cannot be saved", async () => {
+  jest.spyOn(console, "error").mockImplementation(() => {});
+  mockApi(api, {
+    "GET /auth/me": { userId: 7, role: "STUDENT", timeZone: null },
+    "PUT /users/7/profile": httpError(500),
+  });
+  renderGuarded(["STUDENT"]);
+
+  expect(await screen.findByText("Secret page")).toBeInTheDocument();
 });
 
 test("trusts the server's role, not the one in localStorage", async () => {

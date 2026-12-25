@@ -9,6 +9,7 @@ import Navbar from "../../components/dashboard/Navbar";
 import Sidebar from "../../components/dashboard/StudentSidebar";
 import api from "../../services/api";
 import { getUserId } from "../../utils/auth";
+import { localToday } from "../../utils/calendar";
 import {
   getTopicsBySubject, getTopicsByExam, createTopic,
   bulkUpdateTopicStatuses, deleteTopic,
@@ -63,9 +64,10 @@ const calcRecommendedHours = (topics, daysLeft, progressPct, panicLevel) => {
   return rounded.toFixed(1);
 };
 
-const formatDate = (isoString) => {
-  if (!isoString) return "";
-  const d = new Date(isoString);
+const formatDate = (isoDate) => {
+  if (!isoDate) return "";
+  // Without a time the browser would read the date as midnight in London, which is the day before in America.
+  const d = new Date(`${isoDate}T00:00`);
   return d.toLocaleDateString("en-US", {
     month: "long", day: "numeric", year: "numeric",
   });
@@ -1449,7 +1451,7 @@ const CoverageTrackerPage = () => {
   type="date"
   value={examForm.examDate}
   onChange={(e) => setExamForm((p) => ({ ...p, examDate: e.target.value }))}
-  min={new Date().toISOString().split('T')[0]}
+  min={localToday()}
 />
         <p className="text-[10px] text-gray-400">Subject: <strong>{activeSubject?.name || "—"}</strong></p>
         <div className="flex gap-3">

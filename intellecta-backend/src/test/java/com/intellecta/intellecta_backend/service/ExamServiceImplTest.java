@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.service;
 
+import org.mockito.Spy;
 import com.intellecta.intellecta_backend.dto.request.ExamRequest;
 import com.intellecta.intellecta_backend.dto.response.ExamResponse;
 import com.intellecta.intellecta_backend.model.Exam;
@@ -40,6 +41,7 @@ class ExamServiceImplTest {
     @Mock private ExamRepository examRepository;
     @Mock private SubjectRepository subjectRepository;
     @Mock private TopicRepository topicRepository;
+    @Spy private UserCalendar userCalendar = FrozenClock.calendar();
     @InjectMocks private ExamServiceImpl service;
 
     @BeforeEach

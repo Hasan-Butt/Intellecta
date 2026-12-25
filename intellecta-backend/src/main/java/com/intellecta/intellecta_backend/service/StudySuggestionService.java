@@ -10,7 +10,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -31,13 +30,13 @@ public class StudySuggestionService {
 
     private final TopicRepository topicRepository;
     private final UpcomingExams upcomingExams;
-    private final Clock clock;
+    private final UserCalendar userCalendar;
 
     private record Candidate(Topic topic, UpcomingExam exam, double score) {}
 
     @Transactional(readOnly = true)
     public StudySuggestionResponse suggest(Long userId) {
-        LocalDate today = LocalDate.now(clock);
+        LocalDate today = userCalendar.today(userId);
         List<Topic> topics = topicRepository.findBySubjectUserId(userId);
         if (topics.isEmpty()) {
             return new StudySuggestionResponse(null, "Add topics in the coverage tracker to get a suggestion.");

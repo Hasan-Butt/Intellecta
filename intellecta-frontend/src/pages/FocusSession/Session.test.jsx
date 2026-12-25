@@ -13,7 +13,7 @@ jest.mock("sweetalert2", () => ({ __esModule: true, default: { fire: jest.fn() }
 const pastSession = {
   id: 1,
   subject: "Chemistry",
-  startTime: "2026-01-05T10:00:00",
+  startTime: "2026-01-05T10:00:00Z",
   durationMinutes: 25,
   pomodorosCompleted: 1,
   deepWork: true,
@@ -82,10 +82,8 @@ test("starts a session for the chosen subject and counts down", async () => {
   passSeconds(3);
 
   expect(screen.getByText("24:57")).toBeInTheDocument();
-  expect(api.post).toHaveBeenCalledWith(
-    "/sessions/user/7/start",
-    expect.objectContaining({ subject: "Linear Algebra", deepWork: false })
-  );
+  // No start time: the server's clock decides, because this one can be wrong.
+  expect(api.post).toHaveBeenCalledWith("/sessions/user/7/start", { subject: "Linear Algebra", deepWork: false });
 });
 
 test("a finished work period counts a pomodoro and starts the break", async () => {
@@ -131,7 +129,7 @@ test("stopping ends the session, shows the summary and resets the timer", async 
 
   expect(await screen.findByRole("heading", { name: "Session Complete!" })).toBeInTheDocument();
   expect(screen.getByText("Great work on your Physics session.")).toBeInTheDocument();
-  expect(api.patch).toHaveBeenCalledWith("/sessions/55/end", expect.objectContaining({ pomodorosCompleted: 0 }));
+  expect(api.patch).toHaveBeenCalledWith("/sessions/55/end", { pomodorosCompleted: 0 });
   expect(screen.getByText("Work Session Paused")).toBeInTheDocument();
   expect(screen.getByText("25:00")).toBeInTheDocument();
 });

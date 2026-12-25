@@ -1,5 +1,8 @@
 package com.intellecta.intellecta_backend.repository;
 
+import java.util.Map;
+import java.time.ZoneOffset;
+import java.time.ZoneId;
 import com.intellecta.intellecta_backend.enums.NoteCategory;
 import com.intellecta.intellecta_backend.enums.QuestionType;
 import com.intellecta.intellecta_backend.enums.UserRoles;
@@ -30,6 +33,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -140,18 +144,15 @@ class CustomQueriesTest {
     }
 
     @Test
-    void distractionsAreCountedPerDayFromTheGivenMoment() {
-        distraction(ada, NOON.plusDays(2));
+    void distractionsAreFoundFromTheGivenMoment() {
         distraction(ada, NOON.plusHours(5));
         distraction(ada, NOON);
         distraction(ada, NOON.minusSeconds(1));
         distraction(bob, NOON);
         flushAndClear();
 
-        List<Object[]> counts = distractionRepository.dailyDistractionCounts(ada.getId(), NOON);
-
-        assertThat(counts).extracting(row -> row[0].toString()).containsExactly("2026-03-10", "2026-03-12");
-        assertThat(counts).extracting(row -> ((Number) row[1]).longValue()).containsExactly(2L, 1L);
+        assertThat(distractionRepository.findByUserIdAndLoggedAtGreaterThanEqual(ada.getId(), NOON))
+            .extracting(DistractionEntry::getLoggedAt).containsExactlyInAnyOrder(NOON, NOON.plusHours(5));
     }
 
     @Test
@@ -354,18 +355,43 @@ class CustomQueriesTest {
     }
 
     @Test
-    void focusMinutesAreTotalledPerDayInOrder() {
-        session(ada, NOON.plusDays(2), NOON.plusDays(2).plusMinutes(20), 0);
-        session(ada, NOON, NOON.plusMinutes(30), 0);
-        session(ada, NOON.plusHours(3), NOON.plusHours(3).plusMinutes(15), 0);
-        session(ada, NOON.minusDays(1), NOON.minusDays(1).plusMinutes(50), 0);
-        session(bob, NOON, NOON.plusMinutes(10), 0);
+    void focusMinutesAreTotalledPerDayOfTheGivenTimeZone() {
+        ZoneId karachi = ZoneId.of("Asia/Karachi");
+        LocalDateTime midnight = LocalDateTime.of(2026, 3, 9, 19, 0); // 00:00 on the 10th in Karachi
+        session(ada, midnight.minusMinutes(1), midnight.plusMinutes(49), 0);
+        session(ada, midnight, midnight.plusMinutes(30), 0);
+        session(ada, midnight.plusHours(23), midnight.plusHours(23).plusMinutes(15), 0);
+        session(ada, midnight.plusHours(24), midnight.plusHours(24).plusMinutes(20), 0);
+        session(ada, midnight, null, 0);
+        session(bob, midnight, midnight.plusMinutes(10), 0);
         flushAndClear();
 
-        List<Object[]> daily = studySessionRepository.dailyFocusMinutes(ada.getId(), NOON);
+        assertThat(studySessionRepository.dailyFocusMinutes(ada.getId(), DAY, karachi))
+            .containsExactlyInAnyOrderEntriesOf(Map.of(DAY, 45L, DAY.plusDays(1), 20L));
+        assertThat(studySessionRepository.dailyFocusMinutes(ada.getId(), DAY.minusDays(1), ZoneOffset.UTC))
+            .containsExactlyInAnyOrderEntriesOf(Map.of(DAY.minusDays(1), 80L, DAY, 35L));
+    }
 
-        assertThat(daily).containsExactly(
-            new Object[]{java.sql.Date.valueOf(DAY), 45L},
-            new Object[]{java.sql.Date.valueOf(DAY.plusDays(2)), 20L});
+    @Test
+    void sessionsWithTheOldColumnsAreReadInTheTimeZoneOfTheirUser() {
+        ada.setTimeZone("Asia/Karachi");
+        StudySession older = entityManager.persist(StudySession.builder().user(ada).subject("Physics")
+            .legacyStartTime(NOON).legacyEndTime(NOON.plusMinutes(25)).build());
+        StudySession newer = session(ada, NOON.minusHours(4), NOON.minusHours(3), 0);
+        flushAndClear();
+
+        assertThat(studySessionRepository.findByUserIdOrderByStartTimeDesc(ada.getId()))
+            .extracting(StudySession::getId, StudySession::getStartTime, StudySession::getDurationMinutes)
+            .containsExactly(tuple(newer.getId(), NOON.minusHours(4), 60L), tuple(older.getId(), NOON.minusHours(5), 25L));
+    }
+
+    @Test
+    void newSessionsLeaveTheOldColumnsEmpty() {
+        Long id = session(ada, NOON, NOON.plusMinutes(30), 0).getId();
+        flushAndClear();
+
+        assertThat(entityManager.getEntityManager().createNativeQuery(
+                "SELECT start_time, end_time, started_at FROM study_sessions WHERE id = " + id).getSingleResult())
+            .isEqualTo(new Object[]{null, null, NOON});
     }
 }

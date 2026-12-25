@@ -2,6 +2,7 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import { endSession, setAuthData } from "../utils/auth";
+import { reportTimeZone } from "../utils/timeZone";
 import { useTheme } from "../context/ThemeContext";
 
 export default function ProtectedRoute({ allowedRoles }) {
@@ -17,6 +18,8 @@ export default function ProtectedRoute({ allowedRoles }) {
         // Sync memory state
         setAuthData(response.data.userId.toString(), response.data.role);
         applyAccountTheme(response.data.userId, response.data.theme);
+        // Before the page loads, so its first numbers are already for the right days.
+        await reportTimeZone(response.data.userId, response.data.timeZone);
       } catch (err) {
         endSession();
       } finally {

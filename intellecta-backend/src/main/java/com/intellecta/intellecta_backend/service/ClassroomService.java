@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.service;
 
+import com.intellecta.intellecta_backend.util.TimeZones;
 import com.intellecta.intellecta_backend.config.ClassroomProperties;
 import com.intellecta.intellecta_backend.dto.response.ClassroomStatusResponse;
 import com.intellecta.intellecta_backend.dto.response.ClassroomSyncResponse;
@@ -91,7 +92,7 @@ public class ClassroomService {
             }
             throw e;
         }
-        return importer.importAll(userId, fetched, ClassroomImporter.zoneOrUtc(timeZone));
+        return importer.importAll(userId, fetched, TimeZones.orUtc(timeZone));
     }
 
     /** Forgets the token and the links. Imported courses and deadlines stay with the student. */

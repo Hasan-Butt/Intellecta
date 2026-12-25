@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend;
 
+import java.time.ZoneOffset;
 import com.intellecta.intellecta_backend.enums.UserRoles;
 import com.intellecta.intellecta_backend.model.*;
 import com.intellecta.intellecta_backend.repository.*;
@@ -44,7 +45,7 @@ class RescheduleFlowTest {
     @Autowired private StudySessionRepository studySessionRepository;
     @Autowired private JwtUtil jwtUtil;
 
-    private final LocalDate today = LocalDate.now();
+    private final LocalDate today = LocalDate.now(ZoneOffset.UTC);
     private User sara;
     private Course physics;
     private Course history;

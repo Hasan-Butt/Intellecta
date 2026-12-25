@@ -13,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
@@ -31,12 +30,12 @@ public class MascotService {
     private final TopicRepository topicRepository;
     private final UpcomingExams upcomingExams;
     private final ReviewService reviewService;
-    private final Clock clock;
+    private final UserCalendar userCalendar;
 
     @Transactional(readOnly = true)
     public MascotResponse facts(Long userId) {
-        LocalDate today = LocalDate.now(clock);
         User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        LocalDate today = userCalendar.today(user);
         List<Topic> topics = topicRepository.findBySubjectUserId(userId);
         int level = LevelUtils.calculateLevel(user.getXp());
         LocalDate studied = user.getLastStudyDate();

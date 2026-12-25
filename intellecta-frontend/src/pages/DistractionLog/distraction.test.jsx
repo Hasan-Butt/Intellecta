@@ -56,6 +56,29 @@ test("sums up the last seven days, newest first", async () => {
   expect(screen.getByText("mostly high impact")).toBeInTheDocument();
 });
 
+test("entries around midnight show the day and time of the student's own clock", async () => {
+  const lateYesterday = daysAgo(1);
+  lateYesterday.setHours(23, 50);
+  const earlyToday = daysAgo(0);
+  earlyToday.setHours(0, 10);
+  mockApi(api, {
+    "GET /distractions/user/7/logs": [
+      { ...logs[0], id: 1, reason: "Early", loggedAt: earlyToday.toISOString() },
+      { ...logs[0], id: 2, reason: "Late", loggedAt: lateYesterday.toISOString() },
+    ],
+  });
+  renderPage(<AnalyticsDashboard />);
+
+  const day = (date) => date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  expect(await screen.findByRole("row", { name: /Early/ })).toHaveTextContent("12:10 AM");
+  expect(screen.getByRole("row", { name: /Early/ })).toHaveTextContent(day(earlyToday));
+  expect(screen.getByRole("row", { name: /Late/ })).toHaveTextContent("11:50 PM");
+  expect(screen.getByRole("row", { name: /Late/ })).toHaveTextContent(day(lateYesterday));
+
+  pickRange("Last 7 Days", "Today");
+  expect(loggedReasons()).toEqual(["Early"]);
+});
+
 test("entries without a duration show a dash and are left out of the average", async () => {
   mockApi(api, { "GET /distractions/user/7/logs": logs });
   renderPage(<AnalyticsDashboard />);

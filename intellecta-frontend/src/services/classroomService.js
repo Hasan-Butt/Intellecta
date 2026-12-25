@@ -1,4 +1,5 @@
 import api from "./api";
+import { browserTimeZone } from "../utils/timeZone";
 
 // A sync reads every class from Google, which can take longer than the default timeout.
 const SYNC_TIMEOUT_MS = 90000;
@@ -13,7 +14,7 @@ export const finishClassroomConnect = (code, state) =>
 export const syncClassroom = () =>
   api.post(
     "/classroom/sync",
-    { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+    { timeZone: browserTimeZone() },
     { timeout: SYNC_TIMEOUT_MS }
   );
 

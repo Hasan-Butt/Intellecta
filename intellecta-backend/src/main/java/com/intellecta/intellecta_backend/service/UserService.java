@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.service;
 
+import com.intellecta.intellecta_backend.util.TimeZones;
 import com.intellecta.intellecta_backend.dto.request.PasswordUpdateDto;
 import com.intellecta.intellecta_backend.dto.request.ProfileUpdateDto;
 import com.intellecta.intellecta_backend.dto.response.UserResponseDto;
@@ -28,6 +29,11 @@ public class UserService {
         return userRepository.findById(userId).map(User::getTheme).orElse(null);
     }
 
+    /** Null until the user's browser has reported one. */
+    public String getTimeZone(Long userId) {
+        return userRepository.findById(userId).map(User::getTimeZone).orElse(null);
+    }
+
     public UserResponseDto updateProfile(Long userId, ProfileUpdateDto dto) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -41,6 +47,7 @@ public class UserService {
         if (dto.anonymousMode() != null) user.setAnonymousMode(dto.anonymousMode());
         if (dto.theme() != null) user.setTheme(dto.theme());
         if (dto.mascot() != null) user.setMascot(dto.mascot());
+        if (dto.timeZone() != null) user.setTimeZone(TimeZones.valid(dto.timeZone()));
 
         return toDto(userRepository.save(user));
     }
