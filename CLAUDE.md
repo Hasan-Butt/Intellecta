@@ -54,7 +54,7 @@ The backend requires a SQL Server instance. Dev DB config is in `src/main/resour
 
 **Service layer:** Each feature has a service file under `src/services/` (e.g. `quizService.js`, `notesService.js`) that wraps the central `api` instance.
 
-**Themes** (`light`, `dark`, `playful`): `ThemeContext` puts the theme on `<html>` and `<body>` and saves it to the user's account; `public/index.html` applies it before React loads. When adding or changing a page:
+**Themes** (`light`, `dark`, `playful`): `ThemeContext` puts the theme on `<html>` and `<body>` and saves it to the user's account; `public/theme.js` applies it before React loads. When adding or changing a page:
 - Never write a purple as a hex value. Use a `brand-*` class (`bg-brand-570`, `text-brand-570`), `rgb(var(--brand-570))` in inline styles, or a semantic token from `src/styles/global.css` such as `var(--primary-accent-text)`. Every shade is in `brand-colors.js`; `src/styles/theme.test.js` fails on new hardcoded purples.
 - Text on a solid accent fill is `text-white` or `var(--on-brand)`. Playful turns both navy, because white on bright orange is hard to read.
 - Playful's own look (thick edges, press effect, font) is all in `src/styles/playful.css`.
@@ -75,6 +75,7 @@ The backend requires a SQL Server instance. Dev DB config is in `src/main/resour
 - `util/` — `JwtUtil`, `LevelUtils`, `ResourceLinkConverter`
 
 **Security:**
+- `intellecta-frontend/vercel.json` sets the site's security headers. Its Content-Security-Policy blocks everything it does not list: when a page needs a new outside script, frame, font, stylesheet or API, or the backend's address changes, add the host there. Scripts must be files, never inline in `public/*.html`.
 - JWT is stored in an HttpOnly cookie (not Authorization header), so `withCredentials: true` is mandatory on the frontend.
 - Sessions are stateless (`SessionCreationPolicy.STATELESS`).
 - Public endpoints: see `SecurityConfig`.

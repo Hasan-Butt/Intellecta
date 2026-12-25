@@ -79,6 +79,18 @@ class AuthControllerTest extends ControllerTestSupport {
     }
 
     @Test
+    void cookiesAreMarkedSecureOnEveryHttpsRequest() throws Exception {
+        when(authService.login(any()))
+            .thenReturn(new LoginResponse("jwt-1", 7L, "ana@example.com", UserRoles.STUDENT));
+
+        mvc.perform(post("/api/auth/login").secure(true).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"ana@example.com\",\"password\":\"secret\"}"))
+            .andExpect(cookie().secure("token", true));
+        mvc.perform(post("/api/auth/logout").secure(true))
+            .andExpect(cookie().secure("token", true));
+    }
+
+    @Test
     void loginRejectsInvalidCredentialsFormat() throws Exception {
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"not-an-email\",\"password\":\"\"}"))

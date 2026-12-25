@@ -227,7 +227,7 @@ class AuthServiceImplTest {
     void googleLoginFailsWithoutAnEmail() {
         try (var google = googleReturns(userInfo(null, "Ada"))) {
             assertThatThrownBy(() -> service.googleLogin(new GoogleLoginRequest("google-token")))
-                .hasMessage("Google authentication failed: Could not retrieve email from Google.");
+                .hasMessage("Google authentication failed. Please try again.");
         }
         verifyNoInteractions(userRepository, jwtUtil);
     }
@@ -236,7 +236,7 @@ class AuthServiceImplTest {
     void googleLoginFailsOnAnEmptyResponse() {
         try (var google = googleReturns(null)) {
             assertThatThrownBy(() -> service.googleLogin(new GoogleLoginRequest("google-token")))
-                .hasMessage("Google authentication failed: Empty response from Google.");
+                .hasMessage("Google authentication failed. Please try again.");
         }
         verifyNoInteractions(userRepository, jwtUtil);
     }
@@ -247,7 +247,7 @@ class AuthServiceImplTest {
             when(rest.exchange(eq(GOOGLE_USERINFO), eq(HttpMethod.GET), any(HttpEntity.class), eq(Map.class)))
                 .thenThrow(new ResourceAccessException("401 Unauthorized")))) {
             assertThatThrownBy(() -> service.googleLogin(new GoogleLoginRequest("bad")))
-                .hasMessageStartingWith("Google authentication failed: ")
+                .hasMessage("Google authentication failed. Please try again.")
                 .hasCauseInstanceOf(ResourceAccessException.class);
         }
         verifyNoInteractions(userRepository, jwtUtil);

@@ -37,7 +37,7 @@ const write = (key, value) => {
 };
 
 // Light unless the user picked another theme. The device's dark mode is deliberately ignored.
-// public/index.html applies the same rule before React loads; keep the two in step.
+// public/theme.js applies the same rule before React loads; keep the two in step.
 const readSavedTheme = () => {
   const saved = read(THEME_KEY);
   return isTheme(saved) ? saved : 'light';

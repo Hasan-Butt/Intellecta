@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://www.youtube.com https://snippet.maze.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://rsms.me https://accounts.google.com/gsi/style https://snippet.maze.co; font-src 'self' data: https://fonts.gstatic.com https://rsms.me https://snippet.maze.co; img-src 'self' data: blob: https:; connect-src 'self' https://intellecta-production-7412.up.railway.app https://*.uploadthing.com https://accounts.google.com/gsi/ https://snippet.maze.co https://api.maze.co https://prompts.maze.co; frame-src https://www.youtube.com https://accounts.google.com/gsi/ https://t.maze.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
+  ]
+}

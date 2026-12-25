@@ -24,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -216,12 +217,12 @@ class AdminControllerTest extends ControllerTestSupport {
     }
 
     @Test
-    void userStatsFailureIsAServerErrorWithContext() throws Exception {
-        when(adminService.getUserStats()).thenThrow(new RuntimeException("db down"));
+    void userStatsFailureIsAServerErrorWithoutDetails() throws Exception {
+        when(adminService.getUserStats()).thenThrow(new DataAccessResourceFailureException("SELECT password FROM users"));
 
         mvc.perform(get("/api/admin/users/stats"))
             .andExpect(status().isInternalServerError())
-            .andExpect(jsonPath("$.message").value("Failed to load user stats: db down"));
+            .andExpect(jsonPath("$.message").value("An unexpected error occurred"));
     }
 
     @Test
@@ -341,12 +342,12 @@ class AdminControllerTest extends ControllerTestSupport {
     }
 
     @Test
-    void auditLogFailureIsAServerErrorWithContext() throws Exception {
-        when(adminService.getAuditLogs()).thenThrow(new RuntimeException("db down"));
+    void auditLogFailureIsAServerErrorWithoutDetails() throws Exception {
+        when(adminService.getAuditLogs()).thenThrow(new DataAccessResourceFailureException("SELECT password FROM users"));
 
         mvc.perform(get("/api/admin/audit"))
             .andExpect(status().isInternalServerError())
-            .andExpect(jsonPath("$.message").value("Failed to load audit logs: db down"));
+            .andExpect(jsonPath("$.message").value("An unexpected error occurred"));
     }
 
     @Test
@@ -361,12 +362,12 @@ class AdminControllerTest extends ControllerTestSupport {
     }
 
     @Test
-    void integrityFailureIsAServerErrorWithContext() throws Exception {
-        when(adminService.getSystemIntegrity()).thenThrow(new RuntimeException("db down"));
+    void integrityFailureIsAServerErrorWithoutDetails() throws Exception {
+        when(adminService.getSystemIntegrity()).thenThrow(new DataAccessResourceFailureException("SELECT password FROM users"));
 
         mvc.perform(get("/api/admin/integrity"))
             .andExpect(status().isInternalServerError())
-            .andExpect(jsonPath("$.message").value("Failed to load integrity: db down"));
+            .andExpect(jsonPath("$.message").value("An unexpected error occurred"));
     }
 
     @Test
@@ -423,12 +424,12 @@ class AdminControllerTest extends ControllerTestSupport {
     }
 
     @Test
-    void configFailureIsAServerError() throws Exception {
-        when(adminService.getSystemConfig()).thenThrow(new RuntimeException("db down"));
+    void configFailureIsAServerErrorWithoutDetails() throws Exception {
+        when(adminService.getSystemConfig()).thenThrow(new DataAccessResourceFailureException("SELECT password FROM users"));
 
         mvc.perform(get("/api/admin/config"))
             .andExpect(status().isInternalServerError())
-            .andExpect(jsonPath("$.message").value("db down"));
+            .andExpect(jsonPath("$.message").value("An unexpected error occurred"));
     }
 
     @Test
@@ -564,11 +565,11 @@ class AdminControllerTest extends ControllerTestSupport {
     }
 
     @Test
-    void moderatorStatusFailureIsAServerError() throws Exception {
-        when(adminService.getModeratorStatus()).thenThrow(new RuntimeException("db down"));
+    void moderatorStatusFailureIsAServerErrorWithoutDetails() throws Exception {
+        when(adminService.getModeratorStatus()).thenThrow(new DataAccessResourceFailureException("SELECT password FROM users"));
 
         mvc.perform(get("/api/admin/config/moderators"))
             .andExpect(status().isInternalServerError())
-            .andExpect(jsonPath("$.message").value("db down"));
+            .andExpect(jsonPath("$.message").value("An unexpected error occurred"));
     }
 }

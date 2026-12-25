@@ -45,23 +45,23 @@ public class AuthController {
     private boolean cookieSecure;
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest, HttpServletResponse response) {
         LoginResponse loginResponse = authService.login(request);
-        setTokenCookie(response, loginResponse.getToken());
+        setTokenCookie(httpRequest, response, loginResponse.getToken());
         return ResponseEntity.ok(loginResponse);
     }
 
     @PostMapping("/google")
-    public ResponseEntity<?> googleLogin(@Valid @RequestBody GoogleLoginRequest request, HttpServletResponse response) {
+    public ResponseEntity<?> googleLogin(@Valid @RequestBody GoogleLoginRequest request, HttpServletRequest httpRequest, HttpServletResponse response) {
         LoginResponse loginResponse = authService.googleLogin(request);
-        setTokenCookie(response, loginResponse.getToken());
+        setTokenCookie(httpRequest, response, loginResponse.getToken());
         return ResponseEntity.ok(loginResponse);
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, HttpServletRequest httpRequest, HttpServletResponse response) {
         LoginResponse loginResponse = authService.register(request);
-        setTokenCookie(response, loginResponse.getToken());
+        setTokenCookie(httpRequest, response, loginResponse.getToken());
         return ResponseEntity.ok(loginResponse);
     }
 
@@ -72,7 +72,7 @@ public class AuthController {
 
         ResponseCookie cookie = ResponseCookie.from("token", "")
                 .httpOnly(true)
-                .secure(cookieSecure)
+                .secure(isSecure(request))
                 .path("/")
                 .maxAge(0) // Immediately clear cookie
                 .sameSite("Lax")
@@ -111,10 +111,15 @@ public class AuthController {
         return null;
     }
 
-    private void setTokenCookie(HttpServletResponse response, String token) {
+    /** Always secure over HTTPS. Only local development on http://localhost gets a cookie without the flag. */
+    private boolean isSecure(HttpServletRequest request) {
+        return cookieSecure || request.isSecure();
+    }
+
+    private void setTokenCookie(HttpServletRequest request, HttpServletResponse response, String token) {
         ResponseCookie cookie = ResponseCookie.from("token", token)
                 .httpOnly(true)
-                .secure(cookieSecure)
+                .secure(isSecure(request))
                 .path("/")
                 .maxAge(7 * 24 * 60 * 60) // 7 days
                 .sameSite("Lax")

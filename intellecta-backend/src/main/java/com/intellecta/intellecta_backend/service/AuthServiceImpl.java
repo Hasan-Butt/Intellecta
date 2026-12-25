@@ -7,6 +7,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -46,22 +47,22 @@ public class AuthServiceImpl implements AuthService {
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
         if (request.getPassword().length() > 128) {
-            throw new RuntimeException("Invalid email or password.");
+            throw new BadCredentialsException("Invalid email or password.");
         }
 
         User user = userRepository.findByEmail(request.getEmail());
 
         if (user == null) {
-            throw new RuntimeException("Invalid email or password.");
+            throw new BadCredentialsException("Invalid email or password.");
         }
 
         // Handle Google users who haven't set a password
         if (user.getPassword() == null) {
-            throw new RuntimeException("Invalid email or password.");
+            throw new BadCredentialsException("Invalid email or password.");
         }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid email or password.");
+            throw new BadCredentialsException("Invalid email or password.");
         }
 
         String token = jwtUtil.generateToken(user.getEmail(), user.getId(), user.getRole().name());
@@ -121,7 +122,7 @@ public class AuthServiceImpl implements AuthService {
 
         } catch (Exception e) {
             log.warn("Google login failed", e);
-            throw new RuntimeException("Google authentication failed: " + e.getMessage(), e);
+            throw new BadCredentialsException("Google authentication failed. Please try again.", e);
         }
     }
 
@@ -129,16 +130,16 @@ public class AuthServiceImpl implements AuthService {
     public LoginResponse register(RegisterRequest request) {
         // Validate passwords match
         if (!request.getPassword().equals(request.getConfirmPassword())) {
-            throw new RuntimeException("Passwords do not match.");
+            throw new IllegalArgumentException("Passwords do not match.");
         }
 
         // Validate email not already taken
         if (userRepository.findByEmail(request.getEmail()) != null) {
-            throw new RuntimeException("An account with this email already exists.");
+            throw new IllegalArgumentException("An account with this email already exists.");
         }
 
         if (request.getPassword().length() > 128) {
-            throw new RuntimeException("Password exceeds maximum length.");
+            throw new IllegalArgumentException("Password exceeds maximum length.");
         }
 
         // Create new student user

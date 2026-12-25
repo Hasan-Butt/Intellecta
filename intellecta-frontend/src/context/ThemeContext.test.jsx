@@ -158,16 +158,22 @@ describe("saved per user", () => {
   });
 });
 
-// The script in index.html runs before React, so it alone decides what is painted first.
+// theme.js runs before React, so it alone decides what is painted first.
 describe("before React loads", () => {
+  const readPublic = (file) => fs.readFileSync(path.resolve(__dirname, "../../public", file), "utf8");
   const runHeadScript = () => {
-    const html = fs.readFileSync(path.resolve(__dirname, "../../public/index.html"), "utf8");
-    const page = new DOMParser().parseFromString(html, "text/html");
-    const script = [...page.querySelectorAll("script")].find((s) => s.textContent.includes("intellecta_theme"));
     document.head.innerHTML = '<meta name="theme-color" content="#F9F9FF">';
     // eslint-disable-next-line no-new-func
-    new Function(script.textContent)();
+    new Function(readPublic("theme.js"))();
   };
+
+  test("the page waits for the theme before it paints", () => {
+    const page = new DOMParser().parseFromString(readPublic("index.html"), "text/html");
+    const script = page.head.querySelector('script[src$="/theme.js"]');
+
+    expect(script).not.toBeNull();
+    expect(script.async || script.defer).toBe(false);
+  });
 
   test("a new user on a dark device sees no dark flash", () => {
     deviceIsDark();
