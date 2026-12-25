@@ -109,7 +109,7 @@
    ========================================================================== */
 
 .playful :is(h1, h2, h3, h4, .font-display),
-.playful :is(main, form, .neu, .glass-card, .hp-body, .swal2-container) :is(button, .btn-primary, .neu-btn) {
+.playful :is(main, form, .neu, .glass-card, .swal2-container) :is(button, .btn-primary, .neu-btn) {
   font-family: 'Fredoka Variable', 'Plus Jakarta Sans', system-ui, sans-serif !important;
   font-weight: 600;
   letter-spacing: 0;
@@ -233,17 +233,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .playful :is(.neu, .neu-sm, .glass-card, .glass-neu, .bg-white)[class*="cursor-pointer"]:hover { translate: none; }
-}
-
-/* Landing page */
-.playful {
-  /* This page sets white text on its gradients, so they use the deep end of the orange. */
-  --hp-cyan:       #C24A00;
-  --hp-cyan-mid:   #B93F00;
-  --hp-cyan-dark:  #A83800;
-  --hp-cyan-light: #C75300;
-  --hp-cyan-soft:  #FFF3E2;
-  --hp-cyan-tag:   #FFD29B;
-  --hp-ink:        #1B2440;
-  --hp-page-grad:  linear-gradient(180deg, #FFF9F0 0%, #FFF3E2 45%, #ECFADF 100%);
 }
