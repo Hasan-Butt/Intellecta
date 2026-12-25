@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import StudentSidebar from '../../components/dashboard/StudentSidebar';
 import Navbar from '../../components/dashboard/Navbar';
 import { getUserId } from '../../utils/auth';
@@ -12,17 +13,35 @@ import {
   Check,
   Loader2,
   Sun,
-  Moon
+  Moon,
+  PartyPopper,
+  Plug,
+  Bell
 } from 'lucide-react';
 import api from '../../services/api';
 import Swal from 'sweetalert2';
 import Avatar from '../../components/common/Avatar';
 import { uploadFile, validateImageFile } from '../../utils/uploadthing';
 import { useTheme } from '../../context/ThemeContext';
+import ClassroomCard from './ClassroomCard';
+import InstallCard from './InstallCard';
+import RemindersCard from './RemindersCard';
+
+const THEME_CHOICES = [
+  { id: 'light', label: 'Light Mode', Icon: Sun, selected: 'bg-[var(--primary-accent-subtle)]', accent: 'text-[var(--primary-accent)]' },
+  { id: 'dark', label: 'Dark Mode', Icon: Moon, selected: 'bg-[var(--primary-accent-soft)]', accent: 'text-[var(--primary-accent-text)]' },
+  { id: 'playful', label: 'Playful Mode', Icon: PartyPopper, selected: 'bg-[var(--primary-accent-subtle)]', accent: 'text-[var(--primary-accent-text)]' },
+];
+
+// These tabs save themselves, so they need no footer actions.
+const SELF_SAVING_TABS = ['reminders', 'integrations'];
 
 const SettingsPage = () => {
   const { theme, setTheme } = useTheme();
-  const [activeTab, setActiveTab] = useState('profile');
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(
+    SELF_SAVING_TABS.includes(searchParams.get('tab')) ? searchParams.get('tab') : 'profile'
+  );
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -113,6 +132,15 @@ const SettingsPage = () => {
     }
   };
 
+  const handleThemeChange = async (choice) => {
+    setError(null);
+    try {
+      await setTheme(choice);
+    } catch (err) {
+      setError("The theme changed on this device, but could not be saved to your account.");
+    }
+  };
+
   const handleUpdatePassword = async () => {
     if (passwordData.newPassword !== passwordData.confirmPassword) {
       setError("New passwords do not match");
@@ -193,6 +221,8 @@ const SettingsPage = () => {
     { id: 'profile', label: 'Profile', icon: User },
     { id: 'security', label: 'Security', icon: Lock },
     { id: 'preferences', label: 'Preferences', icon: Monitor },
+    { id: 'reminders', label: 'Reminders', icon: Bell },
+    { id: 'integrations', label: 'Integrations', icon: Plug },
   ];
 
   if (loading) {
@@ -421,49 +451,49 @@ const SettingsPage = () => {
                     </div>
 
                     <h3 className="text-sm font-black text-[var(--text-primary)] uppercase tracking-widest pt-4">App Theme</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {/* Light Mode Button */}
-                      <button 
-                        type="button"
-                        onClick={() => setTheme('light')}
-                        className={`flex items-center justify-between p-6 rounded-2xl border-2 transition-all cursor-pointer ${
-                          theme === 'light'
-                            ? 'border-[var(--primary-accent)] bg-[var(--primary-accent-subtle)] shadow-sm'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-pill)] hover:border-[var(--border-default)]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <Sun size={20} className={theme === 'light' ? 'text-[var(--primary-accent)]' : 'text-[var(--text-muted)]'} />
-                          <span className={`text-sm font-bold ${theme === 'light' ? 'text-[var(--primary-accent)]' : 'text-[var(--text-secondary)]'}`}>
-                            Light Mode
-                          </span>
-                        </div>
-                        {theme === 'light' && <Check size={20} className="text-[var(--primary-accent)]" />}
-                      </button>
-
-                      {/* Dark Mode Button */}
-                      <button 
-                        type="button"
-                        onClick={() => setTheme('dark')}
-                        className={`flex items-center justify-between p-6 rounded-2xl border-2 transition-all cursor-pointer ${
-                          theme === 'dark'
-                            ? 'border-[var(--primary-accent)] bg-[var(--primary-accent-soft)] shadow-sm'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-pill)] hover:border-[var(--border-default)]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <Moon size={20} className={theme === 'dark' ? 'text-[var(--primary-accent-text)]' : 'text-[var(--text-muted)]'} />
-                          <span className={`text-sm font-bold ${theme === 'dark' ? 'text-[var(--primary-accent-text)]' : 'text-[var(--text-secondary)]'}`}>
-                            Dark Mode
-                          </span>
-                        </div>
-                        {theme === 'dark' && <Check size={20} className="text-[var(--primary-accent-text)]" />}
-                      </button>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {THEME_CHOICES.map(({ id, label, Icon, selected, accent }) => (
+                        <button
+                          key={id}
+                          type="button"
+                          aria-pressed={theme === id}
+                          onClick={() => handleThemeChange(id)}
+                          className={`flex items-center justify-between text-left p-6 rounded-2xl border-2 transition-all cursor-pointer ${
+                            theme === id
+                              ? `border-[var(--primary-accent)] ${selected} shadow-sm`
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-pill)] hover:border-[var(--border-default)]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <Icon size={20} className={theme === id ? accent : 'text-[var(--text-muted)]'} />
+                            <span className={`text-sm font-bold ${theme === id ? accent : 'text-[var(--text-secondary)]'}`}>
+                              {label}
+                            </span>
+                          </div>
+                          {theme === id && <Check size={20} className={accent} />}
+                        </button>
+                      ))}
                     </div>
                   </div>
                 )}
 
+                {/* Reminders Tab */}
+                {activeTab === 'reminders' && (
+                  <div className="animate-in fade-in duration-500 flex-1 flex flex-col gap-6">
+                    <InstallCard />
+                    <RemindersCard />
+                  </div>
+                )}
+
+                {/* Integrations Tab */}
+                {activeTab === 'integrations' && (
+                  <div className="animate-in fade-in duration-500 flex-1">
+                    <ClassroomCard />
+                  </div>
+                )}
+
                 {/* Footer Actions */}
+                {!SELF_SAVING_TABS.includes(activeTab) && (
                 <div className="mt-auto pt-8 border-t border-[var(--border-subtle)] flex flex-col md:flex-row items-center justify-between gap-4 md:gap-0 text-center md:text-left">
                   <p className="text-[10px] font-black text-[var(--text-muted)] uppercase tracking-[0.2em]">
                     {saving ? 'Syncing with Intellecta Cloud...' : 'Intellecta Cloud Sync Active'}
@@ -505,6 +535,7 @@ const SettingsPage = () => {
                     </button>
                   )}
                 </div>
+                )}
               </div>
             </div>
           </div>

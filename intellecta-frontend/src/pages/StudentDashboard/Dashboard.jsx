@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Trash2 } from "lucide-react";
+import StudySuggestion from "./StudySuggestion";
+import { themeColor } from "../../utils/themeColor";
 import api from "../../services/api";
 import Avatar from "../../components/common/Avatar";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
@@ -17,8 +19,8 @@ const PlayIcon = () => (
   <svg width="11" height="14" viewBox="0 0 11 14" fill="none">
     <path
       d="M1 1L10 7L1 13V1Z"
-      fill="#451ebb"
-      stroke="#451ebb"
+      fill="rgb(var(--brand-ink-570))"
+      stroke="rgb(var(--brand-ink-570))"
       strokeWidth="1.5"
       strokeLinejoin="round"
     />
@@ -26,16 +28,16 @@ const PlayIcon = () => (
 );
 const TimerIcon = () => (
   <svg width="20" height="16" viewBox="0 0 20 16" fill="none">
-    <circle cx="10" cy="9" r="6" stroke="white" strokeWidth="1.5" />
+    <circle cx="10" cy="9" r="6" stroke="currentColor" strokeWidth="1.5" />
     <path
       d="M10 3V1M7 1H13"
-      stroke="white"
+      stroke="currentColor"
       strokeWidth="1.5"
       strokeLinecap="round"
     />
     <path
       d="M10 6V9L12 11"
-      stroke="white"
+      stroke="currentColor"
       strokeWidth="1.5"
       strokeLinecap="round"
     />
@@ -45,26 +47,26 @@ const RescheduleIcon = () => (
   <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
     <path
       d="M1 7C1 3.686 3.686 1 7 1C9.21 1 11.14 2.17 12.24 3.93"
-      stroke="#451ebb"
+      stroke="rgb(var(--brand-ink-570))"
       strokeWidth="1.5"
       strokeLinecap="round"
     />
     <path
       d="M13 7C13 10.314 10.314 13 7 13C4.79 13 2.86 11.83 1.76 10.07"
-      stroke="#451ebb"
+      stroke="rgb(var(--brand-ink-570))"
       strokeWidth="1.5"
       strokeLinecap="round"
     />
     <path
       d="M12 1L12.24 3.93L9.5 4"
-      stroke="#451ebb"
+      stroke="rgb(var(--brand-ink-570))"
       strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <path
       d="M2 13L1.76 10.07L4.5 10"
-      stroke="#451ebb"
+      stroke="rgb(var(--brand-ink-570))"
       strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -75,7 +77,7 @@ const AddIcon = () => (
   <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
     <path
       d="M6 1V11M1 6H11"
-      stroke="#451ebb"
+      stroke="rgb(var(--brand-ink-570))"
       strokeWidth="1.5"
       strokeLinecap="round"
     />
@@ -114,8 +116,8 @@ const StarIcon = () => (
   <svg width="17" height="15" viewBox="0 0 17 15" fill="none">
     <path
       d="M8.5 1L10.59 5.26L15.27 5.93L11.89 9.22L12.68 13.93L8.5 11.73L4.32 13.93L5.11 9.22L1.73 5.93L6.41 5.26L8.5 1Z"
-      fill="#451ebb"
-      stroke="#451ebb"
+      fill="rgb(var(--brand-ink-570))"
+      stroke="rgb(var(--brand-ink-570))"
       strokeWidth="1"
       strokeLinejoin="round"
     />
@@ -136,14 +138,14 @@ const LeafIcon = () => (
 // ── Badge icon mapper ─────────────────────────────────────────────────────────
 const badgeIconMap = {
   STREAK_FIRE: { icon: <FireIcon />, bg: "bg-[#ffdfa0]" },
-  STAR_SCHOLAR: { icon: <StarIcon />, bg: "bg-[#e6deff]" },
+  STAR_SCHOLAR: { icon: <StarIcon />, bg: "bg-brand-60" },
   LEAF_BALANCED: { icon: <LeafIcon />, bg: "bg-[#6bfe9c]" },
   MARATHON: { icon: <FireIcon />, bg: "bg-[#ffdfa0]" },
-  EARLY_BIRD: { icon: <StarIcon />, bg: "bg-[#e6deff]" },
+  EARLY_BIRD: { icon: <StarIcon />, bg: "bg-brand-60" },
 };
 const defaultBadges = [
   { icon: <FireIcon />, bg: "bg-[#ffdfa0]" },
-  { icon: <StarIcon />, bg: "bg-[#e6deff]" },
+  { icon: <StarIcon />, bg: "bg-brand-60" },
   { icon: <LeafIcon />, bg: "bg-[#6bfe9c]" },
 ];
 
@@ -255,7 +257,7 @@ function DistractionLog({ summary, onLog }) {
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
               <path
                 d="M6 1V11M1 6H11"
-                stroke="white"
+                stroke="var(--on-brand)"
                 strokeWidth="2"
                 strokeLinecap="round"
               />
@@ -616,7 +618,7 @@ export default function DashboardPage() {
               {/* ── Left Column ── */}
               <div className="lg:col-span-7 flex flex-col gap-6 min-w-0">
                 {/* CTA Banner */}
-                <div className="rounded-3xl overflow-hidden relative min-h-[217px] bg-gradient-to-br from-[#451ebb] to-[#5d3fd3] shadow-lg">
+                <div className="rounded-3xl overflow-hidden relative min-h-[217px] bg-gradient-to-br from-brand-570 to-brand-460 shadow-lg">
                   <div className="absolute w-64 h-64 rounded-full opacity-10 bg-white blur-[32px] -bottom-14 -right-14 pointer-events-none" />
                   <div className="relative z-10 p-6 sm:p-10 flex flex-col gap-6">
                     <h2 className="font-['Manrope',sans-serif] font-bold text-white text-2xl sm:text-3xl leading-8 sm:leading-9">
@@ -639,6 +641,8 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
+                <StudySuggestion />
+
                 {/* ── Focus Chart — driven by API focusWeek ── */}
                 <div className="neu p-5 sm:p-8 flex flex-col gap-8 sm:gap-10">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -647,7 +651,7 @@ export default function DashboardPage() {
                     </span>
                     <div className="flex gap-4">
                       <span className="flex items-center gap-1.5 text-xs text-[var(--text-primary)] font-medium">
-                        <span className="w-2 h-2 rounded-full bg-[#451ebb]" />{" "}
+                        <span className="w-2 h-2 rounded-full bg-brand-570" />{" "}
                         Focus
                       </span>
                       <span className="flex items-center gap-1.5 text-xs text-[var(--text-primary)] font-medium">
@@ -738,10 +742,10 @@ export default function DashboardPage() {
                       {reviewQueue.length > 0 ? (
                         reviewQueue.map((item) => (
                           <div
-                            key={item.id}
+                            key={`${item.type}-${item.id}`}
                             className="flex items-center gap-3 pl-3 pr-2 py-2 rounded-2xl border-l-4 bg-[var(--bg-pill)] border border-[var(--border-subtle)] min-w-0"
                             style={{
-                              borderLeftColor: item.urgent ? "#ba1a1a" : "#451ebb",
+                              borderLeftColor: item.urgent ? "#ba1a1a" : "rgb(var(--brand-570))",
                             }}
                           >
                             <div className="flex-1 min-w-0">
@@ -761,7 +765,7 @@ export default function DashboardPage() {
                         ))
                       ) : (
                         <p className="text-gray-400 text-xs text-center py-4">
-                          No items flagged for review
+                          Nothing is due for review
                         </p>
                       )}
                     </div>
@@ -877,7 +881,7 @@ export default function DashboardPage() {
                           </span>
                           <div
                             className="rounded-full w-1 h-12"
-                            style={{ background: item.color }}
+                            style={{ background: themeColor(item.color) }}
                           />
                           <div className="flex-1">
                             <p className="font-bold text-[var(--text-primary)] text-base">
@@ -917,7 +921,7 @@ export default function DashboardPage() {
 
                 {/* ── XP / Level / Leaderboard panel ── */}
                 <div className="neu overflow-hidden flex flex-col h-[655px]">
-                  <div className="p-6 flex flex-col gap-6 bg-gradient-to-br from-[#451ebb] to-[#5d3fd3] min-h-[190px]">
+                  <div className="p-6 flex flex-col gap-6 bg-gradient-to-br from-brand-570 to-brand-460 min-h-[190px]">
                     <div className="flex items-start justify-between text-white">
                       <div>
                         <p className="text-xs uppercase opacity-80 mb-1 font-bold">
@@ -1185,7 +1189,7 @@ export default function DashboardPage() {
                       step="0.5"
                       value={newDailyGoal}
                       onChange={(e) => setNewDailyGoal(parseFloat(e.target.value))}
-                      className="flex-1 h-2 bg-[#d8dfff] rounded-lg appearance-none cursor-pointer accent-[#451ebb]"
+                      className="flex-1 h-2 bg-[#d8dfff] rounded-lg appearance-none cursor-pointer accent-brand-570"
                     />
                     <button
                       onClick={() => setNewDailyGoal(prev => Math.min(12, parseFloat((prev + 0.5).toFixed(1))))}

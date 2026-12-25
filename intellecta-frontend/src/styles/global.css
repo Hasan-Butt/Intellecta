@@ -73,6 +73,16 @@
     --primary-badge-bg:      #E6DEFF;
     --primary-badge-text:    #451EBB;
 
+    --chart-label:           #9CA3AF;
+    --primary-accent-ink:    var(--primary-accent);   /* the accent used for text; darker where the accent is bright */
+    --amber-ink:             #D97706;
+    --amber-on-fill:         #FCD34D;
+    --panel-shadow:          none;      /* large panels are flat, except in playful */
+    --on-brand:              #FFFFFF;   /* text on a solid accent fill */
+    --on-brand-soft:         #D8CEFF;
+    --muted-on-dark:         #CBD5E1;
+    --accent-on-dark:        #818CF8;   /* accent text on a black panel */
+
     /* ---- Raw token palette (named, for direct use) ---- */
     --color-base:        #EEF0F9;   /* neumorphic light bg */
     --color-base-shadow-d: #C7CCDE; /* neumorphic dark shadow */
@@ -148,6 +158,7 @@
     --border-default:    #312F45;
     --border-divider:    #28273B;
 
+    --primary-accent-ink:    #A855F7;
     --primary-accent:        #A855F7;   /* vibrant violet/purple */
     --primary-accent-hover:  #C084FC;
     --primary-accent-soft:   #2B2144;
@@ -580,33 +591,34 @@
   border-color: rgba(255, 255, 255, 0.25) !important;
 }
 
+/* These map fixed page colours to tokens, so they serve every theme that is not light. */
 /* Global container surfaces - handle all hex case variations */
-.dark .bg-\[\#f9f9ff\],
-.dark .bg-\[\#F9F9FF\],
-.dark .bg-\[\#faf9ff\],
-.dark .bg-\[\#FAF9FF\],
-.dark .bg-\[\#f8f9fc\],
-.dark .bg-\[\#F8F9FC\],
-.dark .bg-\[\#f8fafc\],
-.dark .bg-\[\#F8FAFC\],
-.dark .bg-\[\#f8f9fb\],
-.dark .bg-\[\#F8F9FB\],
-.dark .bg-\[\#F9FAFB\],
-.dark .bg-\[\#f9fafb\],
-.dark .bg-\[\#f9f9fb\],
-.dark .bg-\[\#F4F6F8\],
-.dark .bg-\[\#f4f6f8\],
-.dark .bg-\[\#f4f7f9\],
-.dark .bg-\[\#F4F7F9\],
-.dark .bg-\[\#f1f3f9\],
-.dark .bg-\[\#F1F3F9\] {
+:is(.dark, .playful) .bg-\[\#f9f9ff\],
+:is(.dark, .playful) .bg-\[\#F9F9FF\],
+:is(.dark, .playful) .bg-\[\#faf9ff\],
+:is(.dark, .playful) .bg-\[\#FAF9FF\],
+:is(.dark, .playful) .bg-\[\#f8f9fc\],
+:is(.dark, .playful) .bg-\[\#F8F9FC\],
+:is(.dark, .playful) .bg-\[\#f8fafc\],
+:is(.dark, .playful) .bg-\[\#F8FAFC\],
+:is(.dark, .playful) .bg-\[\#f8f9fb\],
+:is(.dark, .playful) .bg-\[\#F8F9FB\],
+:is(.dark, .playful) .bg-\[\#F9FAFB\],
+:is(.dark, .playful) .bg-\[\#f9fafb\],
+:is(.dark, .playful) .bg-\[\#f9f9fb\],
+:is(.dark, .playful) .bg-\[\#F4F6F8\],
+:is(.dark, .playful) .bg-\[\#f4f6f8\],
+:is(.dark, .playful) .bg-\[\#f4f7f9\],
+:is(.dark, .playful) .bg-\[\#F4F7F9\],
+:is(.dark, .playful) .bg-\[\#f1f3f9\],
+:is(.dark, .playful) .bg-\[\#F1F3F9\] {
   background-color: var(--bg-page) !important;
 }
 
-.dark .bg-\[\#E8EEFF\],
-.dark .bg-\[\#e8eeff\],
-.dark .bg-\[\#e3e8f9\],
-.dark .bg-\[\#E3E8F9\] {
+:is(.dark, .playful) .bg-\[\#E8EEFF\],
+:is(.dark, .playful) .bg-\[\#e8eeff\],
+:is(.dark, .playful) .bg-\[\#e3e8f9\],
+:is(.dark, .playful) .bg-\[\#E3E8F9\] {
   background-color: var(--bg-elevated) !important;
   color: var(--text-primary) !important;
 }
@@ -615,50 +627,50 @@
   background-color: var(--bg-surface) !important;
 }
 
-.dark .bg-gray-50,
-.dark .bg-gray-50\/80,
-.dark .bg-zinc-50 {
+:is(.dark, .playful) .bg-gray-50,
+:is(.dark, .playful) .bg-gray-50\/80,
+:is(.dark, .playful) .bg-zinc-50 {
   background-color: var(--bg-subtle) !important;
 }
 
-.dark .bg-\[\#F5F6FF\],
-.dark .bg-\[\#f5f6ff\],
-.dark .bg-\[\#EEF2FF\],
-.dark .bg-\[\#eef2ff\],
-.dark .bg-\[\#f1f3ff\] {
+:is(.dark, .playful) .bg-\[\#F5F6FF\],
+:is(.dark, .playful) .bg-\[\#f5f6ff\],
+:is(.dark, .playful) .bg-\[\#EEF2FF\],
+:is(.dark, .playful) .bg-\[\#eef2ff\],
+:is(.dark, .playful) .bg-\[\#f1f3ff\] {
   background-color: var(--bg-pill) !important;
 }
 
 /* Global text contrast */
-.dark .text-\[\#161c27\],
-.dark .text-\[\#111827\],
-.dark .text-zinc-900,
-.dark .text-gray-900 {
+:is(.dark, .playful) .text-\[\#161c27\],
+:is(.dark, .playful) .text-\[\#111827\],
+:is(.dark, .playful) .text-zinc-900,
+:is(.dark, .playful) .text-gray-900 {
   color: var(--text-primary) !important;
 }
 
-.dark .text-\[\#484554\],
-.dark .text-\[\#6B7280\],
-.dark .text-gray-500,
-.dark .text-zinc-500 {
+:is(.dark, .playful) .text-\[\#484554\],
+:is(.dark, .playful) .text-\[\#6B7280\],
+:is(.dark, .playful) .text-gray-500,
+:is(.dark, .playful) .text-zinc-500 {
   color: var(--text-secondary) !important;
 }
 
-.dark .text-gray-400,
-.dark .text-zinc-400 {
+:is(.dark, .playful) .text-gray-400,
+:is(.dark, .playful) .text-zinc-400 {
   color: var(--text-muted) !important;
 }
 
 /* Global borders */
-.dark .border-gray-100,
-.dark .border-gray-200,
-.dark .border-zinc-100,
-.dark .border-zinc-200 {
+:is(.dark, .playful) .border-gray-100,
+:is(.dark, .playful) .border-gray-200,
+:is(.dark, .playful) .border-zinc-100,
+:is(.dark, .playful) .border-zinc-200 {
   border-color: var(--border-subtle) !important;
 }
 
-.dark .border-gray-50,
-.dark .border-zinc-50 {
+:is(.dark, .playful) .border-gray-50,
+:is(.dark, .playful) .border-zinc-50 {
   border-color: rgba(255, 255, 255, 0.05) !important;
 }
 

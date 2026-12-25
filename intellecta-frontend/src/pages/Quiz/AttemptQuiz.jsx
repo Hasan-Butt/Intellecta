@@ -37,7 +37,7 @@ const FullAssessmentInterface = () => {
             title: 'Already Attempted',
             text: 'You have already completed this quiz.',
             icon: 'info',
-            confirmButtonColor: '#6C5DD3'
+            confirmButtonColor: 'rgb(var(--brand-400))'
           }).then(() => navigate('/quiz'));
           return;
         }
@@ -133,7 +133,7 @@ const FullAssessmentInterface = () => {
           ? 'Your answers have been recorded. Results will appear once grading is complete.'
           : 'Your answers have been recorded and your result is ready now.',
         icon: 'success',
-        confirmButtonColor: '#6C5DD3'
+        confirmButtonColor: 'rgb(var(--brand-400))'
       }).then(() => {
         navigate(redirectPath);
       });
@@ -146,7 +146,7 @@ const FullAssessmentInterface = () => {
         title: 'Submission Error',
         text: message,
         icon: 'error',
-        confirmButtonColor: '#6C5DD3'
+        confirmButtonColor: 'rgb(var(--brand-400))'
       });
     }
   }, [quiz, navigate]);

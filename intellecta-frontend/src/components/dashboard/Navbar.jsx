@@ -439,7 +439,7 @@ const Navbar = ({ className = "" }) => {
             {/* Profile Popover */}
             {showProfileMenu && (
               <div className="absolute right-0 mt-3 w-72 bg-[var(--bg-surface)] rounded-3xl shadow-2xl border border-[var(--border-subtle)] z-[100] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-                <div className="p-6 bg-gradient-to-br from-[#451ebb] to-[#5d3fd3] dark:from-[#351599] dark:to-[#4c2bb8] text-white">
+                <div className="p-6 bg-gradient-to-br from-brand-570 to-brand-460 dark:from-brand-660 dark:to-brand-555 text-white">
                   <div className="flex items-center gap-4">
                     <Avatar src={userData.avatarUrl} name={userData.username} size="w-14 h-14" />
                     <div className="flex-1 min-w-0">
