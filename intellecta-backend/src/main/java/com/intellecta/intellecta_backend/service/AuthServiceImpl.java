@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpEntity;
@@ -25,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Map;
 
+@Slf4j
 @Service
 public class AuthServiceImpl implements AuthService {
 
@@ -101,8 +103,6 @@ public class AuthServiceImpl implements AuthService {
                 throw new RuntimeException("Could not retrieve email from Google.");
             }
 
-            System.out.println("Google Login: email=" + email + ", name=" + name);
-
             User user = userRepository.findByEmail(email);
 
             if (user == null) {
@@ -112,9 +112,7 @@ public class AuthServiceImpl implements AuthService {
                 user.setUsername(name != null ? name : email.split("@")[0]);
                 user.setRole(UserRoles.STUDENT);
                 user = userRepository.save(user);
-                System.out.println("Google Login: new user created with id=" + user.getId());
-            } else {
-                System.out.println("Google Login: existing user found with id=" + user.getId());
+                log.info("Google login: created user {}", user.getId());
             }
 
             String token = jwtUtil.generateToken(user.getEmail(), user.getId(), user.getRole().name());
@@ -122,7 +120,7 @@ public class AuthServiceImpl implements AuthService {
             return new LoginResponse(token, user.getId(), user.getEmail(), user.getRole());
 
         } catch (Exception e) {
-            System.out.println("Google Login Exception: " + e.getClass().getName() + " - " + e.getMessage());
+            log.warn("Google login failed", e);
             throw new RuntimeException("Google authentication failed: " + e.getMessage(), e);
         }
     }
@@ -151,7 +149,7 @@ public class AuthServiceImpl implements AuthService {
         user.setRole(UserRoles.STUDENT);
         user = userRepository.save(user);
 
-        System.out.println("Register: new student created - " + user.getEmail());
+        log.info("Registered student {}", user.getId());
 
         String token = jwtUtil.generateToken(user.getEmail(), user.getId(), user.getRole().name());
         return new LoginResponse(token, user.getId(), user.getEmail(), user.getRole());

@@ -78,10 +78,10 @@ const QuizPlatform = () => {
 
                 <h1 className="text-4xl md:text-7xl font-extrabold text-white leading-[1.05] mb-6 md:mb-8 tracking-tighter max-w-4xl">
                   Master Your <br />
-                  <span className="text-indigo-400">Knowledge Base</span>
+                  <span className="text-[var(--accent-on-dark)]">Knowledge Base</span>
                 </h1>
 
-                <p className="text-slate-300 text-lg md:text-2xl leading-relaxed max-w-2xl mb-8 md:mb-12 font-medium">
+                <p className="text-[var(--muted-on-dark)] text-lg md:text-2xl leading-relaxed max-w-2xl mb-8 md:mb-12 font-medium">
                   Challenge yourself with curated assessments across various disciplines. Track your progress and climb the leaderboard.
                 </p>
 
@@ -97,6 +97,12 @@ const QuizPlatform = () => {
                   >
                     {loading ? "Loading Quizzes..." : "Start Latest Quiz"}
                     <ArrowRight size={20} className="transition-transform group-hover:translate-x-1" />
+                  </button>
+                  <button
+                    onClick={() => navigate("/practice-quizzes")}
+                    className="px-8 md:px-10 py-4 md:py-5 rounded-2xl font-bold text-base md:text-lg text-white border border-white/40 hover:bg-white/10 transition-colors"
+                  >
+                    My practice quizzes
                   </button>
                 </div>
               </div>

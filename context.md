@@ -139,13 +139,13 @@ hasan-butt-intellecta/
 | Repository | Key Methods |
 |---|---|
 | `UserRepository` | `findByEmail`, `findAll` |
-| `StudySessionRepository` | `findByUserIdOrderByStartTimeDesc`, `findTop5ByUserId`, `findByUserIdAndStartTimeAfter`, `countByUserId`, `sumPomodorosByUserId` (returns `Integer` not `int`), `dailyFocusMinutes` |
+| `StudySessionRepository` | `findByUserIdOrderByStartTimeDesc`, `findCompletedByUserSince` (UTC), `countByUserId`, `sumPomodorosByUserId` (returns `Integer` not `int`), `dailyFocusMinutes` (days of the given time zone) |
 | `CourseRepository` | `findByUserIdOrderByExamDateAsc`, `findByUserIdAndExamDateAfterOrderByExamDateAsc` |
 | `SubjectRepository` | `findByUserIdOrderBySemesterAscNameAsc`, `findByUserIdAndNameAndSemester`, `countByUserId` |
 | `NotesRepository` | `findByUserIdOrderByIsPinnedDescCreatedAtDesc`, `findByUserIdAndFlaggedForReviewTrue`, `searchByKeyword`, `countByUserId`, `countByUserIdAndFlaggedForReviewTrue` |
 | `DocumentRepository` | `findByUserIdOrderByUploadDateDesc`, `findByUserIdAndSubjectOrderByUploadDateDesc`, `searchByNameOrTag`, `countByUserId` |
 | `AchievementRepository` | `findTop3ByUserIdOrderByEarnedAtDesc`, `countByUserId` |
-| `DistractionRepository` | `findTopByUserIdOrderByLoggedAtDesc`, `findByUserIdAndLoggedAtAfterOrderByLoggedAtDesc`, `dailyDistractionCounts` |
+| `DistractionRepository` | `findTopByUserIdOrderByLoggedAtDesc`, `findByUserIdAndLoggedAtGreaterThanEqual` (UTC) |
 | `AnalyticsRepository` | `findByUserId` |
 
 ### Stub repositories (exist but empty)

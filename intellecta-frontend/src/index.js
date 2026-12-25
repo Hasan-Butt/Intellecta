@@ -4,6 +4,10 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import './styles/global.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
+import { registerServiceWorker, rememberInstallPrompt } from './utils/pwa';
+
+registerServiceWorker();
+rememberInstallPrompt();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

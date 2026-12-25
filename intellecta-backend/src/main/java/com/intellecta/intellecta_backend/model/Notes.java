@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import com.intellecta.intellecta_backend.enums.NoteCategory;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -57,6 +58,10 @@ public class Notes {
     @Builder.Default
     private boolean flaggedForReview = false;
 
+    /** Null until the first review, and while the note is not flagged. */
+    @Embedded
+    private ReviewSchedule review;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -75,5 +80,11 @@ public class Notes {
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
+    }
+
+    /** Unflagging a note forgets its progress, so flagging it later starts again. */
+    public void setFlaggedForReview(boolean flagged) {
+        if (!flagged) review = null;
+        flaggedForReview = flagged;
     }
 }

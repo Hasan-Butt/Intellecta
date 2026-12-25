@@ -107,12 +107,6 @@ public class NotesServiceImpl implements NotesService {
         return toResponse(notesRepository.save(note));
     }
 
-    @Override
-    public List<NoteResponse> getReviewQueue(Long userId) {
-        return notesRepository.findByUserIdAndFlaggedForReviewTrue(userId)
-            .stream().map(this::toResponse).collect(Collectors.toList());
-    }
-
     // ── Private helpers ───────────────────────────────────────────────────────
 
     private Notes findNoteForUser(Long userId, Long noteId) {
