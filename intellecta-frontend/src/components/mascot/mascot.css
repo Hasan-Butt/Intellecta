@@ -1,0 +1,35 @@
+.mascot { display: block; overflow: visible; }
+.mascot g { transform-box: fill-box; }
+
+.mascot-body { transform-origin: 50% 100%; animation: mascot-breathe 3s ease-in-out infinite; }
+.mascot-leaves { transform-origin: 50% 80%; animation: mascot-sway 3s ease-in-out infinite; }
+.mascot-blink { transform-origin: center; animation: mascot-blink 4.5s infinite; }
+.mascot-arm-left { transform-origin: 90% 0; }
+.mascot-arm-right { transform-origin: 10% 0; }
+.mascot-leg { transform-origin: 50% 0; }
+.mascot-sweat { animation: mascot-sweat 1.6s ease-in infinite; }
+
+/* The right arm waves. */
+.mascot[data-mood="happy"] .mascot-arm-right { animation: mascot-wave 0.6s ease-in-out infinite alternate; }
+
+.mascot[data-mood="cheering"] { animation: mascot-jump 0.6s cubic-bezier(0.3, 0, 0.5, 1) infinite alternate; }
+.mascot[data-mood="cheering"] .mascot-arm-left { transform: rotate(150deg); }
+.mascot[data-mood="cheering"] .mascot-arm-right { transform: rotate(-150deg); }
+
+.mascot[data-walking="true"] .mascot-body { animation: mascot-waddle 0.4s ease-in-out infinite alternate; }
+.mascot[data-walking="true"] .mascot-leg-left { animation: mascot-step 0.4s ease-in-out infinite alternate; }
+.mascot[data-walking="true"] .mascot-leg-right { animation: mascot-step 0.4s ease-in-out infinite alternate-reverse; }
+
+@keyframes mascot-breathe { 50% { transform: scale(1.02, 0.97); } }
+@keyframes mascot-sway { 50% { transform: rotate(4deg); } }
+@keyframes mascot-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes mascot-wave { from { transform: rotate(-110deg); } to { transform: rotate(-150deg); } }
+@keyframes mascot-jump { to { transform: translateY(-12%); } }
+@keyframes mascot-waddle { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes mascot-step { from { transform: translateY(-5px); } to { transform: translateY(0); } }
+@keyframes mascot-sweat { from { transform: translateY(-3px); opacity: 1; } to { transform: translateY(9px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot, .mascot * { animation: none !important; }
+  .mascot[data-mood="happy"] .mascot-arm-right { transform: rotate(-130deg); }
+}

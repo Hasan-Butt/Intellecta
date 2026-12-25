@@ -3,12 +3,9 @@ package com.intellecta.intellecta_backend.service;
 import com.intellecta.intellecta_backend.dto.response.StudySuggestionResponse;
 import com.intellecta.intellecta_backend.dto.response.StudySuggestionResponse.SuggestedTopic;
 import com.intellecta.intellecta_backend.enums.TopicStatus;
-import com.intellecta.intellecta_backend.model.Course;
-import com.intellecta.intellecta_backend.model.Exam;
 import com.intellecta.intellecta_backend.model.Topic;
-import com.intellecta.intellecta_backend.repository.CourseRepository;
-import com.intellecta.intellecta_backend.repository.ExamRepository;
 import com.intellecta.intellecta_backend.repository.TopicRepository;
+import com.intellecta.intellecta_backend.service.UpcomingExams.UpcomingExam;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,11 +30,8 @@ public class StudySuggestionService {
     private static final int MAX_OVERDUE_DAYS = 6;
 
     private final TopicRepository topicRepository;
-    private final ExamRepository examRepository;
-    private final CourseRepository courseRepository;
+    private final UpcomingExams upcomingExams;
     private final Clock clock;
-
-    private record UpcomingExam(String name, LocalDate date) {}
 
     private record Candidate(Topic topic, UpcomingExam exam, double score) {}
 
@@ -48,11 +42,11 @@ public class StudySuggestionService {
         if (topics.isEmpty()) {
             return new StudySuggestionResponse(null, "Add topics in the coverage tracker to get a suggestion.");
         }
-        Map<Long, UpcomingExam> nextExams = nextExamBySubject(userId, today);
+        Map<Long, UpcomingExam> nextExams = upcomingExams.nextBySubject(userId, today);
         return topics.stream()
             .filter(topic -> !topic.getStatus().isLearned() || isReviewDue(topic, today))
             .map(topic -> {
-                UpcomingExam exam = examFor(topic, nextExams, today);
+                UpcomingExam exam = upcomingExams.nextFor(topic, nextExams, today);
                 return new Candidate(topic, exam, need(topic, today) * urgency(exam, today));
             })
             .max(Comparator.comparingDouble(Candidate::score)
@@ -79,35 +73,6 @@ public class StudySuggestionService {
 
     private static long overdueDays(Topic topic, LocalDate today) {
         return ChronoUnit.DAYS.between(topic.getReview().getDueOn(), today);
-    }
-
-    /** A topic linked to an exam counts towards that exam; any other topic counts towards the subject's next one. */
-    private static UpcomingExam examFor(Topic topic, Map<Long, UpcomingExam> nextExams, LocalDate today) {
-        Exam own = topic.getExam();
-        if (own == null) return nextExams.get(topic.getSubject().getId());
-        return own.getExamDate().isBefore(today) ? null : toUpcoming(own);
-    }
-
-    private static UpcomingExam toUpcoming(Exam exam) {
-        return new UpcomingExam(exam.getSubject().getName() + " " + exam.getName(), exam.getExamDate());
-    }
-
-    private Map<Long, UpcomingExam> nextExamBySubject(Long userId, LocalDate today) {
-        Map<Long, UpcomingExam> next = new HashMap<>();
-        for (Exam exam : examRepository.findBySubjectUserIdAndExamDateGreaterThanEqual(userId, today)) {
-            next.merge(exam.getSubject().getId(), toUpcoming(exam), StudySuggestionService::earlier);
-        }
-        for (Course course : courseRepository.findByUserIdOrderByExamDateAsc(userId)) {
-            LocalDate date = course.getExamDate();
-            if (course.getSubject() == null || date == null || date.isBefore(today)) continue;
-            next.merge(course.getSubject().getId(), new UpcomingExam(course.getCourseName() + " exam", date),
-                StudySuggestionService::earlier);
-        }
-        return next;
-    }
-
-    private static UpcomingExam earlier(UpcomingExam a, UpcomingExam b) {
-        return b.date().isBefore(a.date()) ? b : a;
     }
 
     /** Every reason is a factor of the score, so the student sees why this topic won. */

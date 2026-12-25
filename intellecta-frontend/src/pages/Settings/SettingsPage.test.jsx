@@ -177,3 +177,25 @@ test("says so when the profile cannot be loaded", async () => {
   expect(await screen.findByText("Failed to load profile data.")).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Settings" })).toBeInTheDocument();
 });
+
+test("the study buddy can be minimized or turned off, and the choice is saved", async () => {
+  mockApi(api, { "GET /users/7/profile": { ...profile, mascot: "mini" }, "PUT /users/7/profile": {} });
+  renderPage(<SettingsPage />);
+  await openTab("Preferences");
+  expect(screen.getByRole("button", { name: "Minimized" })).toHaveAttribute("aria-pressed", "true");
+
+  userEvent.click(screen.getByRole("button", { name: "Off" }));
+
+  expect(screen.getByRole("button", { name: "Off" })).toHaveAttribute("aria-pressed", "true");
+  expect(api.put).toHaveBeenCalledWith("/users/7/profile", { mascot: "off" });
+});
+
+test("says so when the study buddy choice could not be saved", async () => {
+  mockApi(api, { "GET /users/7/profile": profile, "PUT /users/7/profile": httpError(500) });
+  renderPage(<SettingsPage />);
+  await openTab("Preferences");
+
+  userEvent.click(screen.getByRole("button", { name: "Off" }));
+
+  expect(await screen.findByText(/could not be saved to your account/)).toBeInTheDocument();
+});
