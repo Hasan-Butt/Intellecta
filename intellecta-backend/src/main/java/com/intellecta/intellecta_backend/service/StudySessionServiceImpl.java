@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.service;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,6 +27,8 @@ public class StudySessionServiceImpl implements StudySessionService {
     private final StudySessionRepository sessionRepository;
     private final UserRepository userRepository;
     private final GamificationService gamificationService;
+    private final UserCalendar userCalendar;
+    private final Clock clock;
 
     @Override
     public StudySessionResponse startSession(Long userId, StudySessionRequest req) {
@@ -35,8 +38,7 @@ public class StudySessionServiceImpl implements StudySessionService {
         StudySession session = StudySession.builder()
             .user(user)
             .subject(req.getSubject())
-            .startTime(req.getStartTime() != null
-                ? req.getStartTime() : LocalDateTime.now())
+            .startTime(LocalDateTime.now(clock))
             .deepWork(req.isDeepWork())
             .pomodorosCompleted(0)
             .build();
@@ -49,7 +51,7 @@ public class StudySessionServiceImpl implements StudySessionService {
         StudySession session = sessionRepository.findById(sessionId)
             .orElseThrow(() -> new RuntimeException("Session not found"));
         SecurityUtils.validateUser(session.getUser().getId());
-        session.setEndTime(request != null && request.getEndTime() != null ? request.getEndTime() : LocalDateTime.now());
+        session.setEndTime(LocalDateTime.now(clock));
         
         if (request != null) {
             session.setPomodorosCompleted(request.getPomodorosCompleted());
@@ -59,7 +61,7 @@ public class StudySessionServiceImpl implements StudySessionService {
             
             // If they didn't finish a full pomodoro but spent time, give partial XP
             if (xpGained == 0 && session.getStartTime() != null) {
-                long durationMinutes = java.time.Duration.between(session.getStartTime(), session.getEndTime()).toMinutes();
+                long durationMinutes = session.getDurationMinutes();
                 if (durationMinutes > 0) {
                     xpGained = (int) (durationMinutes * 2); // 2 XP per minute
                 }
@@ -70,7 +72,7 @@ public class StudySessionServiceImpl implements StudySessionService {
                 user.setXp(user.getXp() + xpGained);
                 
                 // ── Streak Logic ──
-                LocalDate today = LocalDate.now();
+                LocalDate today = userCalendar.today(user);
                 LocalDate lastStudy = user.getLastStudyDate();
                 
                 if (lastStudy == null) {

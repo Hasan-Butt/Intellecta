@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.service;
 
+import lombok.extern.slf4j.Slf4j;
 import com.intellecta.intellecta_backend.dto.request.QuizSubmissionRequest;
 import com.intellecta.intellecta_backend.enums.QuestionType;
 import com.intellecta.intellecta_backend.model.*;
@@ -13,13 +14,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import com.intellecta.intellecta_backend.security.SecurityUtils;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class QuizService {
@@ -34,16 +34,8 @@ public class QuizService {
         List<Quiz> quizzes = new java.util.ArrayList<>(quizRepository.findAllWithQuestions());
         if (userId != null) {
             SecurityUtils.validateUser(userId);
-            System.out.println("Filtering quizzes for userId: " + userId + ". Initial count: " + quizzes.size());
             // Remove quizzes already attempted by this user
-            quizzes.removeIf(quiz -> {
-                boolean attempted = quizAttemptRepository.existsByUserIdAndQuizId(userId, quiz.getId());
-                if (attempted) {
-                    System.out.println("Removing quiz: " + quiz.getTopic() + " (attempted)");
-                }
-                return attempted;
-            });
-            System.out.println("Final count: " + quizzes.size());
+            quizzes.removeIf(quiz -> quizAttemptRepository.existsByUserIdAndQuizId(userId, quiz.getId()));
         }
         return quizzes;
     }
@@ -68,7 +60,7 @@ public class QuizService {
                 null
             );
         } catch (Exception e) {
-            System.err.println("Failed to send quiz notification: " + e.getMessage());
+            log.warn("Failed to send quiz notification", e);
         }
 
         return savedQuiz;
@@ -102,9 +94,6 @@ public class QuizService {
             List<Question> questions = quiz.getQuestions();
             Map<Long, Integer> userAnswers = request.getAnswers();
             Map<Long, String> textAnswers = request.getTextAnswers();
-
-            System.out.println("Processing submission for quiz: " + quiz.getTopic() + " (Questions: "
-                    + (questions != null ? questions.size() : 0) + ")");
 
             boolean hasDescriptive = questions != null && questions.stream()
                     .anyMatch(q -> q.getQuestionType() == QuestionType.DESCRIPTIVE);
@@ -165,14 +154,11 @@ public class QuizService {
                 sectionalXPRepository.save(sectionalXP);
             }
 
-            System.out.println("Quiz submitted successfully. Score: " + objectiveScore + "/" + attempt.getTotalQuestions()
-                    + " (graded: " + graded + ")");
             return saved;
         } catch (org.springframework.dao.DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quiz already attempted by this user.");
         } catch (Exception e) {
-            System.err.println("CRITICAL ERROR IN QUIZ SUBMISSION: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Quiz submission failed", e);
             throw e;
         }
     }
@@ -196,7 +182,7 @@ public class QuizService {
     private LocalDateTime resolveStartTime(Quiz quiz, Long startedAt) {
         if (startedAt != null && startedAt > 0) {
             return java.time.Instant.ofEpochMilli(startedAt)
-                    .atZone(java.time.ZoneId.systemDefault())
+                    .atZone(java.time.ZoneOffset.UTC)
                     .toLocalDateTime();
         }
         Integer timeLimit = quiz.getTimeLimit();

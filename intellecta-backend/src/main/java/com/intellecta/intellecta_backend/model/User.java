@@ -72,6 +72,18 @@ public class User {
     @ColumnDefault("false")
     private boolean anonymousMode = false;
 
+    /** IANA name of the time zone of the browser used last, such as "Asia/Karachi". */
+    @Column(length = 50)
+    private String timeZone;
+
+    /** The app theme this user picked. Null until they pick one. */
+    @Column(length = 20)
+    private String theme;
+
+    /** "on", "mini" or "off". Null until they change it, which means on. */
+    @Column(length = 10)
+    private String mascot;
+
     // Constructors
     public User() {}
 
@@ -208,6 +220,30 @@ public class User {
 
     public void setDailyGoalHours(double dailyGoalHours) {
         this.dailyGoalHours = dailyGoalHours;
+    }
+
+    public String getTimeZone() {
+        return timeZone;
+    }
+
+    public void setTimeZone(String timeZone) {
+        this.timeZone = timeZone;
+    }
+
+    public String getTheme() {
+        return theme;
+    }
+
+    public void setTheme(String theme) {
+        this.theme = theme;
+    }
+
+    public String getMascot() {
+        return mascot;
+    }
+
+    public void setMascot(String mascot) {
+        this.mascot = mascot;
     }
 
     public boolean isAnonymousMode() {

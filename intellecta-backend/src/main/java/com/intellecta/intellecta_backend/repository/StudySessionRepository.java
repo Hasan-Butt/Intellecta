@@ -1,24 +1,33 @@
 package com.intellecta.intellecta_backend.repository;
 
-import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 import com.intellecta.intellecta_backend.model.StudySession;
+import com.intellecta.intellecta_backend.util.TimeZones;
 
+/**
+ * Sessions are filtered and sorted by time in Java, not in the query: older ones keep their time in
+ * other columns, which only {@link StudySession#getStartTime()} can turn into UTC.
+ */
 public interface StudySessionRepository extends JpaRepository<StudySession, Long> {
 
-    List<StudySession> findByUserIdOrderByStartTimeDesc(Long userId);
+    // The time of an older session depends on its user's time zone, so load both together.
+    @Override
+    @EntityGraph(attributePaths = "user")
+    List<StudySession> findAll();
 
-    List<StudySession> findTop5ByUserIdOrderByStartTimeDesc(Long userId);
-
-    List<StudySession> findByUserIdAndStartTimeAfter(Long userId, LocalDateTime after);
+    @EntityGraph(attributePaths = "user")
+    List<StudySession> findByUserId(Long userId);
 
     long countByUserId(Long userId);
 
@@ -26,38 +35,46 @@ public interface StudySessionRepository extends JpaRepository<StudySession, Long
     @Query("SELECT SUM(s.pomodorosCompleted) FROM StudySession s WHERE s.user.id = :userId")
     Integer sumPomodorosByUserId(Long userId);
 
-    // Fetch all completed sessions (non-null start+end) — used to compute focus minutes in Java
-    @Query("SELECT s FROM StudySession s WHERE s.startTime IS NOT NULL AND s.endTime IS NOT NULL")
-    List<StudySession> findAllCompletedSessions();
+    default List<StudySession> findByUserIdOrderByStartTimeDesc(Long userId) {
+        return findByUserId(userId).stream()
+            .sorted(Comparator.comparing(StudySession::getStartTime, Comparator.nullsLast(Comparator.reverseOrder())))
+            .toList();
+    }
 
-    // Fetch completed sessions for a user within a date range
-    @Query("SELECT s FROM StudySession s WHERE s.user.id = :userId AND s.startTime >= :from AND s.endTime IS NOT NULL")
-    List<StudySession> findCompletedByUserSince(@Param("userId") Long userId, @Param("from") LocalDateTime from);
+    /** All sessions with a start and an end. */
+    default List<StudySession> findAllCompletedSessions() {
+        return findAll().stream().filter(StudySessionRepository::isCompleted).toList();
+    }
 
-    // ── Database-agnostic aggregates (computed in Java) ──────────────────────
+    /** Completed sessions that started at or after the given UTC time. */
+    default List<StudySession> findCompletedByUserSince(Long userId, LocalDateTime fromUtc) {
+        return findByUserId(userId).stream()
+            .filter(s -> isCompleted(s) && !s.getStartTime().isBefore(fromUtc))
+            .toList();
+    }
 
-    // Returns Object[]{userId, totalMinutes} per user — same shape as before
+    // Returns Object[]{userId, totalMinutes} per user
     default List<Object[]> totalFocusMinutesByUser() {
         Map<Long, Long> minutesByUser = findAllCompletedSessions().stream()
             .collect(Collectors.groupingBy(
                 s -> s.getUser().getId(),
-                Collectors.summingLong(s -> Duration.between(s.getStartTime(), s.getEndTime()).toMinutes())
+                Collectors.summingLong(StudySession::getDurationMinutes)
             ));
         return minutesByUser.entrySet().stream()
             .map(e -> new Object[]{ e.getKey(), e.getValue() })
             .collect(Collectors.toList());
     }
 
-    // Returns Object[]{java.sql.Date, totalMinutes} per day — same shape as before
-    default List<Object[]> dailyFocusMinutes(@Param("userId") Long userId, @Param("from") LocalDateTime from) {
-        Map<java.time.LocalDate, Long> minutesByDay = findCompletedByUserSince(userId, from).stream()
+    /** Focus minutes per day of the given time zone, from the given day on. */
+    default Map<LocalDate, Long> dailyFocusMinutes(Long userId, LocalDate from, ZoneId zone) {
+        return findCompletedByUserSince(userId, TimeZones.startOfDay(from, zone)).stream()
             .collect(Collectors.groupingBy(
-                s -> s.getStartTime().toLocalDate(),
-                Collectors.summingLong(s -> Duration.between(s.getStartTime(), s.getEndTime()).toMinutes())
+                s -> TimeZones.toLocal(s.getStartTime(), zone).toLocalDate(),
+                Collectors.summingLong(StudySession::getDurationMinutes)
             ));
-        return minutesByDay.entrySet().stream()
-            .sorted(Map.Entry.comparingByKey())
-            .map(e -> new Object[]{ java.sql.Date.valueOf(e.getKey()), e.getValue() })
-            .collect(Collectors.toList());
+    }
+
+    private static boolean isCompleted(StudySession session) {
+        return session.getStartTime() != null && session.getEndTime() != null;
     }
 }

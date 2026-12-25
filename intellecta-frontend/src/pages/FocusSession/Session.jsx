@@ -3,6 +3,7 @@ import Navbar from "../../components/dashboard/Navbar";
 import Sidebar from "../../components/dashboard/StudentSidebar";
 import api from "../../services/api";
 import { getUserId } from "../../utils/auth";
+import { announceProgress } from "../../utils/celebrations";
 import {
   Play,
   Pause,
@@ -19,7 +20,6 @@ import {
   ListTodo,
   Plus,
   Trash2,
-  Star,
   Focus,
   Sparkles,
 } from "lucide-react";
@@ -93,14 +93,13 @@ const StudySessionDashboard = () => {
 
   const [sessionId, setSessionId] = useState(null);
   const [isBlocked, setIsBlocked] = useState(false);
-  const [earnedBadges, setEarnedBadges] = useState([]);
 
   const [subjects, setSubjects] = useState([]);
   const [selectedSubject, setSelectedSubject] = useState("");
 
   const [recentSessions, setRecentSessions] = useState([]);
   const [level, setLevel] = useState(1);
-  const [currentXp, setCurrentXp] = useState(0);
+  const [currentXp, setCurrentXp] = useState(null);
   const [nextLevelXp, setNextLevelXp] = useState(141);
   const [xpProgressPct, setXpProgressPct] = useState(0);
   const [streakDays, setStreakDays] = useState(0);
@@ -113,8 +112,6 @@ const StudySessionDashboard = () => {
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
-  const [showLevelUpModal, setShowLevelUpModal] = useState(false);
-  const [levelUpData, setLevelUpData] = useState({ level: 1, title: "Scholar" });
   const [showArchive, setShowArchive] = useState(false);
   const [lastSessionStats, setLastSessionStats] = useState(null);
   const [userAvatar, setUserAvatar] = useState("");
@@ -124,23 +121,8 @@ const StudySessionDashboard = () => {
   const [showTasks, setShowTasks] = useState(false);
   const [tasks, setTasks] = useState([]);
   const [newTask, setNewTask] = useState("");
-  const [showAchievementModal, setShowAchievementModal] = useState(false);
-  const [currentAchievementIndex, setCurrentAchievementIndex] = useState(0);
 
   const [activeThemeId, setActiveThemeId] = useState("default");
-
-  useEffect(() => {
-    let timer;
-    if (showAchievementModal && earnedBadges.length > 0) {
-      // 5 seconds delay per badge, except if we are on the last badge (then wait indefinitely or auto close, but let's wait indefinitely so they can click "Awesome!")
-      if (currentAchievementIndex < earnedBadges.length - 1) {
-        timer = setTimeout(() => {
-          setCurrentAchievementIndex(prev => prev + 1);
-        }, 5000);
-      }
-    }
-    return () => clearTimeout(timer);
-  }, [showAchievementModal, currentAchievementIndex, earnedBadges]);
 
   useEffect(() => {
     const userId = getUserId();
@@ -187,6 +169,15 @@ const StudySessionDashboard = () => {
           ];
         }
         
+        // A scheduled course has a subject of the same name, so list each name once.
+        const seenNames = new Set();
+        combinedSubjects = combinedSubjects.filter(({ name }) => {
+          const key = (name || "").trim().toLowerCase();
+          if (seenNames.has(key)) return false;
+          seenNames.add(key);
+          return true;
+        });
+
         setSubjects(combinedSubjects);
         if (combinedSubjects.length > 0) {
           setSelectedSubject(combinedSubjects[0].name);
@@ -279,12 +270,9 @@ const StudySessionDashboard = () => {
       try {
         const userId = getUserId();
         if (!userId) return;
-        const now = new Date();
-        const localStartTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
         const res = await api.post(`/sessions/user/${userId}/start`, {
           subject: selectedSubject || "General",
           deepWork: isBlocked,
-          startTime: localStartTime,
         });
         setSessionId(res.data.id);
         setIsActive(true);
@@ -336,7 +324,7 @@ const StudySessionDashboard = () => {
         text: "Are you sure you want to end your current focus session?",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#451ebb",
+        confirmButtonColor: "rgb(var(--brand-570))",
         cancelButtonColor: "#f1f5f9",
         cancelButtonText: "<span style='color:#64748b'>Cancel</span>",
         confirmButtonText: "Yes, end session",
@@ -347,24 +335,15 @@ const StudySessionDashboard = () => {
 
     if (sessionId) {
       try {
-        const now = new Date();
-        const localEndTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
-        const response = await api.patch(`/sessions/${sessionId}/end`, { 
-          pomodorosCompleted,
-          endTime: localEndTime
-        });
+        const response = await api.patch(`/sessions/${sessionId}/end`, { pomodorosCompleted });
         const userId = getUserId();
         if (!userId) return;
         const [dashRes, sessionsRes] = await Promise.all([
           api.get(`/dashboard/user/${userId}`),
           api.get(`/sessions/user/${userId}`),
         ]);
-        const newLevel = dashRes.data.level ?? 1;
-        if (newLevel > level) {
-          setLevelUpData({ level: newLevel, title: dashRes.data.levelTitle ?? "Scholar" });
-          setShowLevelUpModal(true);
-        }
-        setLevel(newLevel);
+        setLevel(dashRes.data.level ?? 1);
+        setStreakDays(dashRes.data.streakDays ?? 0);
         window.dispatchEvent(new Event("userDataUpdated"));
         setCurrentXp(dashRes.data.currentXp ?? 0);
         setNextLevelXp(dashRes.data.nextLevelXp ?? 141);
@@ -372,19 +351,17 @@ const StudySessionDashboard = () => {
         setRecentSessions(sessionsRes.data || []);
         setTodayFocusTotal(dashRes.data.todayStudyHours ?? 0);
         setFocusWeek(dashRes.data.focusWeek || []);
-        if (response.data.newBadges && response.data.newBadges.length > 0) {
-          setEarnedBadges(response.data.newBadges);
-        }
-        
         setLastSessionStats({
           pomodoros: pomodorosCompleted,
-          xp: pomodorosCompleted * 50,
+          xp: currentXp === null ? pomodorosCompleted * 50 : Math.max(0, (dashRes.data.currentXp ?? 0) - currentXp),
           subject: selectedSubject || "General",
           duration: Math.round(((workDuration * 60 - timeLeft) / 60) + (pomodorosCompleted * workDuration)),
           newBadges: response.data.newBadges || []
         });
         setAmbientMode(false);
         setShowSummary(true);
+        // Celebrated when the summary closes, or on the next page if the student leaves it open.
+        announceProgress({ onNextPage: true });
       } catch (err) {
         console.error("Error ending session:", err);
         setIsActive(false);
@@ -406,7 +383,7 @@ const StudySessionDashboard = () => {
         text: "Are you sure you want to reset the timer to the beginning?",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#451ebb",
+        confirmButtonColor: "rgb(var(--brand-570))",
         cancelButtonColor: "#f1f5f9",
         cancelButtonText: "<span style='color:#64748b'>Cancel</span>",
         confirmButtonText: "Yes, restart",
@@ -463,7 +440,7 @@ const StudySessionDashboard = () => {
           </span>
         </div>
 
-        <div className={`font-['Manrope'] text-[80px] md:text-[130px] leading-none font-black tracking-tighter transition-colors duration-1000 ${zen ? "text-white drop-shadow-[0_0_25px_rgba(255,255,255,0.4)]" : "text-[#1E1B4B]"}`}>
+        <div className={`font-['Manrope'] text-[80px] md:text-[130px] leading-none font-black tracking-tighter transition-colors duration-1000 ${zen ? "text-white drop-shadow-[0_0_25px_rgba(255,255,255,0.4)]" : "text-brand-800"}`}>
           {formatTime(timeLeft)}
         </div>
 
@@ -482,7 +459,7 @@ const StudySessionDashboard = () => {
           </button>
           <button
             onClick={isActive ? handlePause : handleStartResume}
-            className={`w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center transition-all ${zen ? "bg-white text-indigo-900 shadow-[0_0_50px_rgba(255,255,255,0.25)]" : "bg-indigo-600 text-white shadow-[0_20px_40px_rgba(69,30,187,0.4)] hover:scale-105"} ${isActive ? "focus-ring" : ""}`}
+            className={`w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center transition-all ${zen ? "bg-white text-indigo-900 shadow-[0_0_50px_rgba(255,255,255,0.25)]" : "bg-indigo-600 text-white shadow-[0_20px_40px_rgb(var(--brand-570)/0.4)] hover:scale-105"} ${isActive ? "focus-ring" : ""}`}
           >
             {isActive ? (
               <Pause size={28} className="md:w-[32px] md:h-[32px]" fill="currentColor" />
@@ -1006,55 +983,6 @@ const StudySessionDashboard = () => {
            </div>
         </div>
       )}
-      {/* Level Up Modal */}
-      {showLevelUpModal && (
-        <div className="fixed inset-0 z-[140] flex items-center justify-center bg-indigo-900/40 backdrop-blur-sm animate-in fade-in duration-300">
-          <style>{`
-            @keyframes rotate-slow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-            @keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
-            .animate-rotate-slow { animation: rotate-slow 10s linear infinite; }
-            .animate-rotate-slow-reverse { animation: rotate-slow 12s linear infinite reverse; }
-            .animate-twinkle-1 { animation: twinkle 3s ease-in-out infinite; }
-            .animate-twinkle-2 { animation: twinkle 4s ease-in-out infinite 1s; }
-            .animate-twinkle-3 { animation: twinkle 2.5s ease-in-out infinite 2s; }
-            .animate-twinkle-4 { animation: twinkle 3.5s ease-in-out infinite 0.5s; }
-          `}</style>
-          <div className="bg-white rounded-[2.5rem] p-10 max-w-sm w-full mx-4 shadow-2xl relative overflow-hidden text-center animate-in zoom-in-95 duration-500">
-            {/* Twinkling Stars Background */}
-            <div className="absolute top-8 left-8 text-yellow-400 animate-twinkle-1"><Star size={16} fill="currentColor" /></div>
-            <div className="absolute top-12 right-10 text-purple-400 animate-twinkle-2"><Star size={20} fill="currentColor" /></div>
-            <div className="absolute top-32 left-6 text-indigo-400 animate-twinkle-3"><Star size={12} fill="currentColor" /></div>
-            <div className="absolute top-28 right-8 text-pink-400 animate-twinkle-4"><Star size={14} fill="currentColor" /></div>
-            <div className="absolute bottom-24 left-12 text-emerald-400 animate-twinkle-2"><Star size={10} fill="currentColor" /></div>
-            <div className="absolute bottom-28 right-12 text-blue-400 animate-twinkle-1"><Star size={14} fill="currentColor" /></div>
-
-            <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-br from-indigo-500 to-purple-600 opacity-20 blur-3xl rounded-t-[2.5rem]" />
-            <div className="relative z-10">
-              <div className="relative w-32 h-32 mx-auto mb-6 flex items-center justify-center">
-                {/* Rotating dashed ring */}
-                <div className="absolute inset-0 rounded-full border-[3px] border-dashed border-indigo-300 opacity-60 animate-rotate-slow" />
-                {/* Rotating inner gradient ring */}
-                <div className="absolute inset-2 rounded-full border-[3px] border-dashed border-purple-300 opacity-60 animate-rotate-slow-reverse" />
-                
-                <div className="relative z-10 w-24 h-24 bg-gradient-to-tr from-indigo-600 to-purple-600 rounded-full flex items-center justify-center shadow-xl shadow-indigo-200 border-4 border-white">
-                  <span className="text-4xl font-black text-white">{levelUpData.level}</span>
-                </div>
-              </div>
-              <h2 className="text-3xl font-black text-gray-900 tracking-tight mb-2">Level Up!</h2>
-              <p className="text-gray-500 font-medium mb-1">You've reached a new milestone.</p>
-              <div className="bg-indigo-50 text-indigo-700 font-bold px-4 py-2 rounded-xl inline-block mt-2 mb-8 uppercase tracking-widest text-xs border border-indigo-100">
-                {levelUpData.title}
-              </div>
-              <button 
-                onClick={() => setShowLevelUpModal(false)}
-                className="w-full bg-gray-900 text-white font-bold py-4 rounded-2xl hover:bg-gray-800 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0"
-              >
-                Keep Going
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
       {showSummary && lastSessionStats && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md flex items-center justify-center z-[130] animate-in fade-in duration-300">
           <div className="bg-white rounded-[3rem] p-10 w-full max-w-lg shadow-2xl transform animate-in zoom-in-95 duration-300 flex flex-col items-center text-center">
@@ -1085,7 +1013,7 @@ const StudySessionDashboard = () => {
                       <div className="w-12 h-12 bg-amber-50 rounded-full flex items-center justify-center border-2 border-amber-100">
                          <span className="text-xl">🏆</span>
                       </div>
-                      <span className="text-[10px] font-bold text-slate-600">{badge.name}</span>
+                      <span className="text-[10px] font-bold text-slate-600">{badge.displayName}</span>
                     </div>
                   ))}
                 </div>
@@ -1095,12 +1023,7 @@ const StudySessionDashboard = () => {
             <button
               onClick={() => {
                 setShowSummary(false);
-                if (lastSessionStats.newBadges && lastSessionStats.newBadges.length > 0) {
-                  setShowAchievementModal(true);
-                  setCurrentAchievementIndex(0);
-                } else {
-                  setEarnedBadges([]);
-                }
+                announceProgress();
               }}
               className="w-full bg-indigo-600 text-white font-bold py-5 rounded-full hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 active:scale-95"
             >
@@ -1149,75 +1072,6 @@ const StudySessionDashboard = () => {
                 Close Archive
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {showAchievementModal && earnedBadges.length > 0 && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center z-[150] animate-in fade-in duration-300">
-          <div className="bg-white rounded-[3rem] p-12 w-full max-w-lg shadow-2xl flex flex-col items-center text-center relative overflow-hidden">
-            
-            {/* Multi-colored time progress line */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-slate-100">
-               <div className="h-full bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 ease-linear" style={{ width: '100%', transition: 'width 5000ms linear' }} key={currentAchievementIndex} />
-            </div>
-
-            {/* Twinkling Stars */}
-            <div className="absolute top-8 left-12 text-yellow-400 animate-[pulse_0.8s_ease-in-out_infinite] text-2xl">✦</div>
-            <div className="absolute bottom-24 right-10 text-yellow-400 animate-[pulse_1.2s_ease-in-out_infinite] delay-100 text-3xl">✦</div>
-            <div className="absolute top-20 right-16 text-indigo-300 animate-[pulse_0.6s_ease-in-out_infinite] delay-300 text-xl">✧</div>
-            <div className="absolute bottom-32 left-16 text-pink-300 animate-[pulse_1s_ease-in-out_infinite] delay-200 text-xl">✧</div>
-            <div className="absolute top-32 left-8 text-purple-300 animate-[pulse_0.5s_ease-in-out_infinite] delay-500 text-sm">✦</div>
-            <div className="absolute top-40 right-8 text-amber-300 animate-[pulse_1.5s_ease-in-out_infinite] delay-700 text-lg">✧</div>
-            <div className="absolute top-12 right-32 text-pink-400 animate-[pulse_0.7s_ease-in-out_infinite] delay-150 text-xl">✦</div>
-            <div className="absolute bottom-16 left-32 text-indigo-400 animate-[pulse_0.9s_ease-in-out_infinite] delay-400 text-2xl">✧</div>
-            <div className="absolute top-48 left-16 text-yellow-300 animate-[pulse_1.1s_ease-in-out_infinite] delay-250 text-xl">✦</div>
-            <div className="absolute bottom-48 right-16 text-purple-400 animate-[pulse_0.6s_ease-in-out_infinite] delay-600 text-lg">✧</div>
-            <div className="absolute top-4 right-48 text-yellow-500 animate-[pulse_0.8s_ease-in-out_infinite] delay-350 text-lg">✦</div>
-            <div className="absolute bottom-8 left-48 text-indigo-200 animate-[pulse_1.3s_ease-in-out_infinite] delay-800 text-xl">✧</div>
-
-            <button onClick={() => { setShowAchievementModal(false); setEarnedBadges([]); }} className="absolute top-6 right-6 text-slate-400 hover:text-slate-600 z-20">
-               <X size={24} />
-            </button>
-            <h2 className="text-sm font-black text-indigo-600 uppercase tracking-widest mb-6 relative z-10 animate-[pulse_1.5s_ease-in-out_infinite]">Achievement Unlocked</h2>
-            
-            {/* Revolving Outline Badge Container */}
-            <div className="relative w-40 h-40 mb-6 flex items-center justify-center rounded-full overflow-hidden p-1.5">
-              <div className="absolute w-[200%] h-[200%] bg-[conic-gradient(transparent,transparent,transparent,#633ECD,#ec4899)] animate-[spin_3s_linear_infinite]" />
-              <div className="absolute inset-1.5 bg-white rounded-full z-0" />
-              <div className="relative z-10 w-full h-full bg-indigo-50/50 rounded-full flex items-center justify-center overflow-hidden border border-indigo-100/50 backdrop-blur-sm">
-                 {earnedBadges[currentAchievementIndex].imageUrl ? (
-                   <img src={earnedBadges[currentAchievementIndex].imageUrl} alt={earnedBadges[currentAchievementIndex].displayName || earnedBadges[currentAchievementIndex].name} className="w-full h-full object-cover" />
-                 ) : (
-                   <span className="text-6xl">🏆</span>
-                 )}
-              </div>
-            </div>
-
-            <h3 className="text-3xl font-black text-slate-900 mb-4 relative z-10">{earnedBadges[currentAchievementIndex].displayName || earnedBadges[currentAchievementIndex].name}</h3>
-            <p className="text-slate-500 font-medium mb-8 leading-relaxed relative z-10">
-              {earnedBadges[currentAchievementIndex].description}
-            </p>
-            
-            <div className="flex gap-2 mb-8 relative z-10">
-              {earnedBadges.map((_, idx) => (
-                <div key={idx} className={`h-2 rounded-full transition-all duration-300 ${idx === currentAchievementIndex ? 'bg-indigo-600 w-6' : 'bg-slate-200 w-2'}`} />
-              ))}
-            </div>
-            
-            <button
-              onClick={() => {
-                if (currentAchievementIndex < earnedBadges.length - 1) {
-                  setCurrentAchievementIndex(prev => prev + 1);
-                } else {
-                  setShowAchievementModal(false);
-                  setEarnedBadges([]);
-                }
-              }}
-              className="w-full bg-indigo-600 text-white font-bold py-4 rounded-2xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 relative z-10"
-            >
-              {currentAchievementIndex < earnedBadges.length - 1 ? 'Next Achievement' : 'Awesome!'}
-            </button>
           </div>
         </div>
       )}
