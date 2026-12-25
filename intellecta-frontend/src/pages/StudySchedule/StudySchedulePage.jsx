@@ -3,6 +3,8 @@ import Navbar from "../../components/dashboard/Navbar";
 import Sidebar from "../../components/dashboard/StudentSidebar";
 import api from "../../services/api";
 import { getUserId } from "../../utils/auth";
+import BehindBanner from "./BehindBanner";
+import CalendarExport from "./CalendarExport";
 import {
   Clock,
   BarChart2,
@@ -24,6 +26,7 @@ import {
 // ─── Color constants (CSS vars for dark mode support) ─────────────────────────
 const C = {
   indigo: "var(--primary-accent)",
+  indigoInk: "var(--primary-accent-ink)",
   indigoLight: "var(--primary-accent-subtle)",
   indigoBorder: "var(--primary-accent-glow)",
   indigoSoft: "var(--primary-accent-soft)",
@@ -36,7 +39,7 @@ const C = {
   green: "#6bfe9c",
   greenDark: "#006d37",
   amber: "#ffdfa0",
-  amberDark: "#d97706",
+  amberDark: "var(--amber-ink)",
   red: "#ba1a1a",
   redBg: "rgba(255,218,214,0.5)",
 };
@@ -222,7 +225,7 @@ const EnrollForm = ({ onEnrolled }) => {
               className="flex-1 px-2 sm:px-5 py-2 rounded-full text-[11px] sm:text-[13px] font-medium transition-colors"
               style={
                 difficulty === d
-                  ? { backgroundColor: C.indigo, color: "white" }
+                  ? { backgroundColor: C.indigo, color: "var(--on-brand)" }
                   : {
                       border: `1px solid ${C.border}`,
                       color: C.text,
@@ -254,7 +257,7 @@ const EnrollForm = ({ onEnrolled }) => {
           />
           <span
             className="text-[17px] font-semibold"
-            style={{ color: C.indigo }}
+            style={{ color: C.indigoInk }}
           >
             {hours}h
           </span>
@@ -324,12 +327,12 @@ const WarningBanner = ({ schedule, onDismiss }) => {
 const DAYS_ORDER = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const BLOCK_COLORS = [
-  { bg: "rgba(93,63,211,0.12)", border: "#451ebb", text: "#451ebb" },
+  { bg: "rgb(var(--brand-460)/0.12)", border: "rgb(var(--brand-570))", text: "rgb(var(--brand-ink-570))" },
   { bg: "rgba(107,254,156,0.2)", border: "#006d37", text: "#006d37" },
   { bg: "rgba(255,223,160,0.3)", border: "#594100", text: "#594100" },
   { bg: "rgba(255,100,100,0.12)", border: "#ba1a1a", text: "#ba1a1a" },
   { bg: "rgba(0,180,200,0.12)", border: "#005f6a", text: "#005f6a" },
-  { bg: "rgba(180,100,255,0.12)", border: "#6b00b3", text: "#6b00b3" },
+  { bg: "rgb(var(--brand-300)/0.12)", border: "rgb(var(--brand-650))", text: "rgb(var(--brand-ink-650))" },
 ];
 
 const ScheduleGrid = ({ schedule, courses }) => {
@@ -366,7 +369,7 @@ const ScheduleGrid = ({ schedule, courses }) => {
   return (
     <section
       className="rounded-3xl p-5 sm:p-8 flex flex-col gap-8 w-full"
-      style={{ backgroundColor: C.panel }}
+      style={{ backgroundColor: C.panel, boxShadow: "var(--panel-shadow)" }}
     >
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
@@ -484,19 +487,19 @@ const GeneratePanel = ({ onGenerate, loading, hasCourses }) => {
   return (
     <div
       className="glass-card border-indigo-400/30 px-6 sm:px-10 py-6 sm:py-8 text-white overflow-hidden relative flex flex-col gap-6 w-full"
-      style={{
-        backgroundColor: "#5d3fd3",
+      style={{ "--on-fill": "var(--on-brand)",
+        backgroundColor: "rgb(var(--brand-460))",
       }}
     >
       <div className="absolute top-[-48px] right-[-48px] w-40 h-40 rounded-full opacity-10 blur-3xl bg-white" />
       <div className="absolute bottom-[-60px] left-[-60px] w-56 h-56 rounded-full opacity-5 bg-black blur-3xl" />
       <div className="w-14 h-14 rounded-3xl flex items-center justify-center bg-white/10 backdrop-blur-sm">
-        <Zap size={26} className="text-[#d8ceff]" fill="currentColor" />
+        <Zap size={26} className="text-[var(--on-brand-soft)]" fill="currentColor" />
       </div>
       <div>
         <h3
           className="font-extrabold text-[22px] leading-tight mb-3"
-          style={{ color: "#d8ceff", fontFamily: "Manrope, sans-serif" }}
+          style={{ color: "var(--on-brand-soft)", fontFamily: "Manrope, sans-serif" }}
         >
           Kinetic
           <br />
@@ -504,7 +507,7 @@ const GeneratePanel = ({ onGenerate, loading, hasCourses }) => {
         </h3>
         <p
           className="text-[13px] font-medium leading-relaxed opacity-80"
-          style={{ color: "#d8ceff" }}
+          style={{ color: "var(--on-brand-soft)" }}
         >
           Allocates study hours across your added subjects based on urgency,
           difficulty, and your availability.
@@ -514,7 +517,7 @@ const GeneratePanel = ({ onGenerate, loading, hasCourses }) => {
       <div>
         <label
           className="block text-[9px] font-bold uppercase tracking-widest mb-3 opacity-60"
-          style={{ color: "#d8ceff" }}
+          style={{ color: "var(--on-brand-soft)" }}
         >
           Available Hours / Day
         </label>
@@ -544,7 +547,7 @@ const GeneratePanel = ({ onGenerate, loading, hasCourses }) => {
         onClick={() => onGenerate(hours)}
         disabled={loading || !hasCourses}
         className="bg-white w-full py-2.5 rounded-xl text-[11px] font-bold tracking-widest uppercase hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-        style={{ color: C.indigo }}
+        style={{ color: C.indigoInk }}
       >
         {loading ? (
           <>
@@ -570,10 +573,10 @@ const StatsCards = ({ courses }) => {
     <div className="grid grid-cols-2 gap-4">
       <div
         className="rounded-3xl p-6 flex flex-col gap-2"
-        style={{ backgroundColor: "rgba(69,30,187,0.05)" }}
+        style={{ backgroundColor: "rgb(var(--brand-570)/0.05)" }}
       >
-        <Timer size={18} style={{ color: C.indigo }} />
-        <span className="text-[22px] font-semibold" style={{ color: C.indigo }}>
+        <Timer size={18} style={{ color: C.indigoInk }} />
+        <span className="text-[22px] font-semibold" style={{ color: C.indigoInk }}>
           {totalHours.toFixed(1)}h
         </span>
         <span
@@ -628,8 +631,19 @@ export default function StudySchedulePage() {
     }
   };
 
+  // The server keeps the last generated plan; the answer is empty when there is none.
+  const fetchSchedule = async () => {
+    try {
+      const res = await api.get(`/schedule/user/${userId}`);
+      setSchedule(res.data || null);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   useEffect(() => {
     fetchCourses();
+    fetchSchedule();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -637,7 +651,7 @@ export default function StudySchedulePage() {
     try {
       await api.delete(`/courses/user/${userId}/${courseId}`);
       setCourses((prev) => prev.filter((c) => c.id !== courseId));
-      setSchedule(null); // reset schedule when courses change
+      if (schedule) fetchSchedule(); // the plan no longer contains this course
     } catch (e) {
       console.error(e);
     }
@@ -658,11 +672,28 @@ export default function StudySchedulePage() {
     }
   };
 
+  const showSuccess = (message) => {
+    setSuccessMsg(message);
+    setTimeout(() => setSuccessMsg(""), 5000);
+  };
+
+  const handleReschedule = async (availableHoursPerDay) => {
+    const res = await api.post(`/schedule/user/${userId}/reschedule`, { availableHoursPerDay });
+    setSchedule(res.data);
+    showSuccess(
+      res.data.unplannedHours > 0
+        ? `Your week is planned again, but ${res.data.unplannedHours}h did not fit before the exams.`
+        : "Your week is planned again, including the hours you missed.",
+    );
+  };
+
   const handleEnrolled = () => {
     fetchCourses();
-    setSchedule(null); // reset schedule when new course enrolled
-    setSuccessMsg("Subject added successfully!");
-    setTimeout(() => setSuccessMsg(""), 3000);
+    showSuccess(
+      schedule
+        ? "Subject added successfully! Generate the schedule again to include it."
+        : "Subject added successfully!",
+    );
   };
 
   return (
@@ -745,6 +776,10 @@ export default function StudySchedulePage() {
               </div>
             </div>
 
+            {schedule?.behind?.length > 0 && (
+              <BehindBanner schedule={schedule} onReschedule={handleReschedule} />
+            )}
+
             {/* Warning banner */}
             {schedule && !schedule.feasible && (
               <div className="mb-8">
@@ -756,6 +791,10 @@ export default function StudySchedulePage() {
             <div className="mb-8 w-full">
               <ScheduleGrid schedule={schedule} courses={courses} />
             </div>
+
+            {courses.length > 0 && (
+              <CalendarExport userId={userId} courses={courses} schedule={schedule} />
+            )}
 
             {/* Bottom row: Generate panel + Stats */}
             <div className="flex flex-col lg:flex-row gap-6 md:gap-8 items-stretch">
@@ -782,7 +821,7 @@ export default function StudySchedulePage() {
                       </span>
                       <span
                         className="text-[12px] font-bold"
-                        style={{ color: C.indigo }}
+                        style={{ color: C.indigoInk }}
                       >
                         {schedule.totalAvailableHours}h
                       </span>

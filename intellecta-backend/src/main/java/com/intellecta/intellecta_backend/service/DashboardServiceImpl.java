@@ -22,7 +22,6 @@ import com.intellecta.intellecta_backend.dto.response.FocusDayDTO;
 import com.intellecta.intellecta_backend.dto.response.LeaderboardEntryDTO;
 import com.intellecta.intellecta_backend.dto.response.ReviewItemDTO;
 import com.intellecta.intellecta_backend.dto.response.ScheduleBlockDTO;
-import com.intellecta.intellecta_backend.model.Achievement;
 import com.intellecta.intellecta_backend.model.Course;
 import com.intellecta.intellecta_backend.model.DistractionEntry;
 import com.intellecta.intellecta_backend.model.StudySession;
@@ -52,6 +51,7 @@ public class DashboardServiceImpl implements DashboardService {
     private final AchievementRepository   achievementRepository;
     private final DistractionRepository   distractionRepository;
     private final GamificationService     gamificationService;
+    private final ReviewService           reviewService;
     private final com.intellecta.intellecta_backend.repository.BadgeDefinitionRepository badgeDefinitionRepository;
 
     @org.springframework.beans.factory.annotation.Value("${badge.serve.base-url:http://localhost:8080/api/badges}")
@@ -98,7 +98,7 @@ public class DashboardServiceImpl implements DashboardService {
         long nextLevelXp  = LevelUtils.nextLevelXp(level);
         long prevLevelXp  = LevelUtils.prevLevelXp(level);
         int  xpPct        = LevelUtils.xpProgressPct(currentXp, level);
-        String levelTitle = resolveLevelTitle(level);
+        String levelTitle = LevelUtils.levelTitle(level);
 
         // ── Recent badges ─────────────────────────────────────────────────────
         List<DashboardResponse.BadgeDTO> recentBadges = achievementRepository
@@ -122,17 +122,7 @@ public class DashboardServiceImpl implements DashboardService {
         List<ScheduleBlockDTO> todaySchedule = buildTodaySchedule(userId);
 
         // ── Review queue ──────────────────────────────────────────────────────
-        List<ReviewItemDTO> reviewQueue = notesRepository
-            .findByUserIdAndFlaggedForReviewTrue(userId)
-            .stream().limit(5).map(n -> ReviewItemDTO.builder()
-                .id(n.getId())
-                .title(n.getTitle())
-                .content(n.getContent())
-                .subtitle(n.getUpdatedAt() != null
-                    ? formatTimeAgo(n.getUpdatedAt()) : "")
-                .urgent(ChronoUnit.DAYS.between(n.getUpdatedAt(), LocalDateTime.now()) >= 2)
-                .build())
-            .collect(Collectors.toList());
+        List<ReviewItemDTO> dueReviews = reviewService.getQueue(userId).due();
 
         // ── Distraction summary ───────────────────────────────────────────────
         DistractionSummaryDTO distractionSummary = buildDistractionSummary(userId, sevenDaysAgo);
@@ -184,7 +174,6 @@ public class DashboardServiceImpl implements DashboardService {
 
         // ── Quick counts ──────────────────────────────────────────────────────
         long noteCount    = notesRepository.countByUserId(userId);
-        long reviewCount  = notesRepository.countByUserIdAndFlaggedForReviewTrue(userId);
         long docCount     = documentRepository.countByUserId(userId);
         long subjectCount = subjectRepository.countByUserId(userId);
 
@@ -195,7 +184,7 @@ public class DashboardServiceImpl implements DashboardService {
             .todayStudyHours(Math.round(todayHours * 10.0) / 10.0)
             .streakDays(user.getStreakDays())
             .totalNotes(noteCount)
-            .reviewQueueCount(reviewCount)
+            .reviewQueueCount(dueReviews.size())
             .totalDocuments(docCount)
             .totalSubjects(subjectCount)
             .totalSessions(allSessions.size())
@@ -210,7 +199,7 @@ public class DashboardServiceImpl implements DashboardService {
             .recentBadges(recentBadges)
             .focusWeek(focusWeek)
             .todaySchedule(todaySchedule)
-            .reviewQueue(reviewQueue)
+            .reviewQueue(dueReviews.stream().limit(5).toList())
             .distractionSummary(distractionSummary)
             .leaderboard(leaderboard)
             .currentUserRank(currentUserRank)
@@ -309,13 +298,6 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
 
-    private String resolveLevelTitle(int level) {
-        if (level <= 3)  return "Beginner";
-        if (level <= 6)  return "Apprentice";
-        if (level <= 10) return "Scholar";
-        if (level <= 15) return "Expert";
-        return "Master";
-    }
 
     private String formatTimeAgo(LocalDateTime time) {
         long minutes = ChronoUnit.MINUTES.between(time, LocalDateTime.now());

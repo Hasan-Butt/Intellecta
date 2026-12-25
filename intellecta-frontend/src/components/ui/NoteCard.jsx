@@ -39,7 +39,7 @@ const NoteCard = ({ note, onRefresh, isSelected, onSelect, onEdit }) => {
         className={cn(
           "group relative bg-white p-8 rounded-[2.5rem] shadow-sm hover:shadow-md transition-all border flex flex-col min-h-[320px] cursor-pointer",
           isSelected
-            ? "border-[#7C3AED] ring-2 ring-[#7C3AED]/20"
+            ? "border-brand-420 ring-2 ring-brand-420/20"
             : "border-zinc-50",
         )}
       >
@@ -68,7 +68,7 @@ const NoteCard = ({ note, onRefresh, isSelected, onSelect, onEdit }) => {
               className={cn(
                 "h-5 w-5 transition-colors cursor-pointer",
                 note.isPinned
-                  ? "fill-[#7C3AED] text-[#7C3AED]"
+                  ? "fill-brand-420 text-brand-420"
                   : "text-zinc-300 group-hover:text-zinc-400",
               )}
             />
@@ -86,7 +86,7 @@ const NoteCard = ({ note, onRefresh, isSelected, onSelect, onEdit }) => {
             {note.tags.map((tag) => (
               <span
                 key={tag}
-                className="bg-[#F5F3FF] text-[#7C3AED] px-2 py-0.5 rounded-full text-[10px] font-bold border border-[#DDD6FE] break-all max-w-[150px] truncate"
+                className="bg-brand-20 text-brand-420 px-2 py-0.5 rounded-full text-[10px] font-bold border border-brand-85 break-all max-w-[150px] truncate"
               >
                 #{tag}
               </span>
@@ -123,7 +123,7 @@ const NoteCard = ({ note, onRefresh, isSelected, onSelect, onEdit }) => {
                 </span>
               )}
               {note.isPinned && (
-                <span className="bg-purple-50 text-[#7C3AED] text-[10px] font-bold px-2 py-0.5 rounded tracking-tighter">
+                <span className="bg-purple-50 text-brand-420 text-[10px] font-bold px-2 py-0.5 rounded tracking-tighter">
                   PINNED
                 </span>
               )}

@@ -1,11 +1,13 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useEffect, useState } from "react";
 import api from "../services/api";
-import { logout, setAuthData } from "../utils/auth";
+import { endSession, setAuthData } from "../utils/auth";
+import { useTheme } from "../context/ThemeContext";
 
 export default function ProtectedRoute({ allowedRoles }) {
   const [loading, setLoading] = useState(true);
   const [authenticatedUser, setAuthenticatedUser] = useState(null);
+  const { applyAccountTheme } = useTheme();
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -14,15 +16,16 @@ export default function ProtectedRoute({ allowedRoles }) {
         setAuthenticatedUser(response.data);
         // Sync memory state
         setAuthData(response.data.userId.toString(), response.data.role);
+        applyAccountTheme(response.data.userId, response.data.theme);
       } catch (err) {
-        logout();
+        endSession();
       } finally {
         setLoading(false);
       }
     };
 
     checkAuth();
-  }, []);
+  }, [applyAccountTheme]);
 
   if (loading) {
     return (

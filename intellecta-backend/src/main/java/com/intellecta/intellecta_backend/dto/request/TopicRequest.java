@@ -10,7 +10,7 @@ public class TopicRequest {
     @NotBlank @Size(max = 200)
     private String title;
 
-    @Size(max = 2000)
+    @Size(max = 255) // topics.description is VARCHAR(255)
     private String description;
 
     private TopicStatus status;

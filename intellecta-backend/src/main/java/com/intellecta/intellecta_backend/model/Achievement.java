@@ -31,4 +31,8 @@ public class Achievement {
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime earnedAt;
+
+    /** Whether the app has already celebrated this badge. Null for badges older than this column. */
+    @Builder.Default
+    private Boolean celebrated = false;
 }
