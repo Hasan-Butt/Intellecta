@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import Swal from "sweetalert2";
 import StudySessionDashboard from "./Session";
 import api from "../../services/api";
-import { onProgress } from "../../utils/celebrations";
+import { onProgress, onProgressChanged } from "../../utils/celebrations";
 import { logInAs, mockApi, renderPage } from "../../test-utils/renderPage";
 
 jest.mock("../../services/api");
@@ -138,7 +138,7 @@ test("the summary shows the XP really earned and the new badges, and the streak 
   let currentXp = 100, streakDays = 5;
   mockApi(api, routes({
     "GET /dashboard/user/7": () => ({ level: 2, currentXp, streakDays, nextLevelXp: 400 }),
-    "PATCH /sessions/55/end": () => { currentXp = 124; streakDays = 6; return { newBadges: [{ displayName: "Night Owl" }] }; },
+    "PATCH /sessions/55/end": () => { currentXp = 124; streakDays = 6; return { xpEarned: 24, newBadges: [{ displayName: "Night Owl" }] }; },
   }));
   renderPage(<StudySessionDashboard />);
   await startSession();
@@ -148,6 +148,61 @@ test("the summary shows the XP really earned and the new badges, and the streak 
   expect(await screen.findByText("+24")).toBeInTheDocument();
   expect(screen.getByText("Night Owl")).toBeInTheDocument();
   expect(screen.getByText("6 Days")).toBeInTheDocument();
+});
+
+test("the XP is shown and announced even if the page cannot load the new totals", async () => {
+  const changed = jest.fn();
+  const stopListening = onProgressChanged(changed);
+  let online = true;
+  mockApi(api, routes({
+    "GET /dashboard/user/7": () => (online ? { level: 2, currentXp: 100, streakDays: 5 } : new Error("offline")),
+    "PATCH /sessions/55/end": () => { online = false; return { xpEarned: 50, newBadges: [] }; },
+  }));
+  renderPage(<StudySessionDashboard />);
+  await startSession();
+
+  userEvent.click(iconButton("square"));
+
+  expect(await screen.findByText("+50")).toBeInTheDocument();
+  expect(changed).toHaveBeenCalledTimes(1);
+  stopListening();
+});
+
+test("a double click ends the session once", async () => {
+  mockApi(api, routes());
+  renderPage(<StudySessionDashboard />);
+  await startSession();
+
+  userEvent.dblClick(iconButton("square"));
+
+  await screen.findByRole("heading", { name: "Session Complete!" });
+  expect(api.patch).toHaveBeenCalledTimes(1);
+});
+
+test("a session that could not be saved is kept, so stopping again saves it", async () => {
+  jest.spyOn(console, "error").mockImplementation(() => {});
+  let online = false;
+  mockApi(api, routes({ "PATCH /sessions/55/end": () => (online ? { xpEarned: 50, newBadges: [] } : new Error("offline")) }));
+  renderPage(<StudySessionDashboard />);
+  await startSession();
+
+  userEvent.click(iconButton("square"));
+  await waitFor(() => expect(Swal.fire).toHaveBeenCalledWith(expect.objectContaining({ title: "Session not saved" })));
+  expect(screen.queryByRole("heading", { name: "Session Complete!" })).not.toBeInTheDocument();
+
+  online = true;
+  userEvent.click(iconButton("square"));
+
+  expect(await screen.findByText("+50")).toBeInTheDocument();
+  expect(api.patch.mock.calls.map(([url]) => url)).toEqual(["/sessions/55/end", "/sessions/55/end"]);
+});
+
+test("a past session without a finished pomodoro shows the XP it earned", async () => {
+  mockApi(api, routes({ "GET /sessions/user/7": [{ ...pastSession, durationMinutes: 12, pomodorosCompleted: 0, xpEarned: 24 }] }));
+  renderPage(<StudySessionDashboard />);
+
+  await loaded();
+  expect(screen.getByText("+24 XP")).toBeInTheDocument();
 });
 
 test("celebrations wait until the summary is closed", async () => {

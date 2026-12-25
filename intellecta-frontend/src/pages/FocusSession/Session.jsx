@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Navbar from "../../components/dashboard/Navbar";
 import Sidebar from "../../components/dashboard/StudentSidebar";
 import api from "../../services/api";
 import { getUserId } from "../../utils/auth";
-import { announceProgress } from "../../utils/celebrations";
+import { announceProgress, progressChanged } from "../../utils/celebrations";
 import {
   Play,
   Pause,
@@ -124,6 +124,18 @@ const StudySessionDashboard = () => {
 
   const [activeThemeId, setActiveThemeId] = useState("default");
 
+  const stopping = useRef(false);
+
+  const showProgress = (dashboard) => {
+    setLevel(dashboard.level ?? 1);
+    setCurrentXp(dashboard.currentXp ?? 0);
+    setNextLevelXp(dashboard.nextLevelXp ?? 141);
+    setXpProgressPct(dashboard.xpProgressPct ?? 0);
+    setStreakDays(dashboard.streakDays ?? 0);
+    setTodayFocusTotal(dashboard.todayStudyHours ?? 0);
+    setFocusWeek(dashboard.focusWeek || []);
+  };
+
   useEffect(() => {
     const userId = getUserId();
     if (!userId) return;
@@ -149,13 +161,7 @@ const StudySessionDashboard = () => {
         }
 
         if (dashRes.status === 'fulfilled') {
-          setLevel(dashRes.value.data.level ?? 1);
-          setCurrentXp(dashRes.value.data.currentXp ?? 0);
-          setNextLevelXp(dashRes.value.data.nextLevelXp ?? 141);
-          setXpProgressPct(dashRes.value.data.xpProgressPct ?? 0);
-          setStreakDays(dashRes.value.data.streakDays ?? 0);
-          setTodayFocusTotal(dashRes.value.data.todayStudyHours ?? 0);
-          setFocusWeek(dashRes.value.data.focusWeek || []);
+          showProgress(dashRes.value.data);
         }
 
         let combinedSubjects = [];
@@ -318,6 +324,16 @@ const StudySessionDashboard = () => {
   };
 
   const handleStop = async () => {
+    if (stopping.current) return; // a second click while the first one is being saved
+    stopping.current = true;
+    try {
+      await stopSession();
+    } finally {
+      stopping.current = false;
+    }
+  };
+
+  const stopSession = async () => {
     if (isActive || (sessionId && timeLeft < workDuration * 60)) {
       const result = await Swal.fire({
         title: "End Session?",
@@ -334,39 +350,34 @@ const StudySessionDashboard = () => {
     }
 
     if (sessionId) {
+      let ended;
       try {
-        const response = await api.patch(`/sessions/${sessionId}/end`, { pomodorosCompleted });
-        const userId = getUserId();
-        if (!userId) return;
-        const [dashRes, sessionsRes] = await Promise.all([
-          api.get(`/dashboard/user/${userId}`),
-          api.get(`/sessions/user/${userId}`),
-        ]);
-        setLevel(dashRes.data.level ?? 1);
-        setStreakDays(dashRes.data.streakDays ?? 0);
-        window.dispatchEvent(new Event("userDataUpdated"));
-        setCurrentXp(dashRes.data.currentXp ?? 0);
-        setNextLevelXp(dashRes.data.nextLevelXp ?? 141);
-        setXpProgressPct(dashRes.data.xpProgressPct ?? 0);
-        setRecentSessions(sessionsRes.data || []);
-        setTodayFocusTotal(dashRes.data.todayStudyHours ?? 0);
-        setFocusWeek(dashRes.data.focusWeek || []);
-        setLastSessionStats({
-          pomodoros: pomodorosCompleted,
-          xp: currentXp === null ? pomodorosCompleted * 50 : Math.max(0, (dashRes.data.currentXp ?? 0) - currentXp),
-          subject: selectedSubject || "General",
-          duration: Math.round(((workDuration * 60 - timeLeft) / 60) + (pomodorosCompleted * workDuration)),
-          newBadges: response.data.newBadges || []
-        });
-        setAmbientMode(false);
-        setShowSummary(true);
-        // Celebrated when the summary closes, or on the next page if the student leaves it open.
-        announceProgress({ onNextPage: true });
+        ended = (await api.patch(`/sessions/${sessionId}/end`, { pomodorosCompleted })).data;
       } catch (err) {
+        // Keep the session, so that stopping again saves it. The server awards the XP only once.
         console.error("Error ending session:", err);
         setIsActive(false);
         setAmbientMode(false);
+        Swal.fire({
+          title: "Session not saved",
+          text: "Check your connection, then press stop again to save your session and XP.",
+          icon: "error",
+          confirmButtonColor: "rgb(var(--brand-570))",
+          customClass: { popup: "rounded-[2rem]" }
+        });
+        return;
       }
+      setLastSessionStats({
+        pomodoros: pomodorosCompleted,
+        xp: ended.xpEarned ?? pomodorosCompleted * 50,
+        subject: selectedSubject || "General",
+        newBadges: ended.newBadges || []
+      });
+      setShowSummary(true);
+      progressChanged();
+      // Celebrated when the summary closes, or on the next page if the student leaves it open.
+      announceProgress({ onNextPage: true });
+      refreshProgress();
     }
     setAmbientMode(false);
     setIsActive(false);
@@ -374,6 +385,16 @@ const StudySessionDashboard = () => {
     setPomodorosCompleted(0);
     setMode("Work");
     setTimeLeft(workDuration * 60);
+  };
+
+  const refreshProgress = async () => {
+    const userId = getUserId();
+    const [dashRes, sessionsRes] = await Promise.allSettled([
+      api.get(`/dashboard/user/${userId}`),
+      api.get(`/sessions/user/${userId}`),
+    ]);
+    if (dashRes.status === "fulfilled") showProgress(dashRes.value.data);
+    if (sessionsRes.status === "fulfilled") setRecentSessions(sessionsRes.value.data || []);
   };
 
   const handleReset = async () => {
@@ -865,7 +886,7 @@ const StudySessionDashboard = () => {
                       title={session.subject}
                       subtitle="Session"
                       time={`${new Date(session.startTime).toLocaleTimeString()} • ${session.durationMinutes} MIN`}
-                      xp={(session.pomodorosCompleted || 0) * 50}
+                      xp={session.xpEarned ?? (session.pomodorosCompleted || 0) * 50}
                       type={session.deepWork ? "Deep Focus" : "Standard"}
                     />
                   ))}
@@ -1057,7 +1078,7 @@ const StudySessionDashboard = () => {
                     title={session.subject}
                     subtitle="Session"
                     time={`${new Date(session.startTime).toLocaleDateString()} • ${new Date(session.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • ${session.durationMinutes} MIN`}
-                    xp={(session.pomodorosCompleted || 0) * 50}
+                    xp={session.xpEarned ?? (session.pomodorosCompleted || 0) * 50}
                     type={session.deepWork ? "Deep Focus" : "Standard"}
                   />
                 ))}

@@ -11,6 +11,7 @@ import api from '../../services/api';
 import Avatar from '../common/Avatar';
 import { logout, getUserId } from '../../utils/auth';
 import { getInitialProfile, setUserProfile } from '../../utils/userCache';
+import { onProgressChanged } from '../../utils/celebrations';
 
 const Navbar = ({ className = "" }) => {
   const navigate = useNavigate();
@@ -162,8 +163,7 @@ const Navbar = ({ className = "" }) => {
     fetchUserData();
     fetchNotifications();
 
-    const onDataUpdated = () => fetchUserData();
-    window.addEventListener("userDataUpdated", onDataUpdated);
+    const stopListening = onProgressChanged(fetchUserData);
 
     // Periodic poll for notification updates every 60s
     const timer = setInterval(() => {
@@ -185,7 +185,7 @@ const Navbar = ({ className = "" }) => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      window.removeEventListener("userDataUpdated", onDataUpdated);
+      stopListening();
       clearInterval(timer);
     };
   }, []);

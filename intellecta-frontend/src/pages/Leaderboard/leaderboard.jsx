@@ -8,6 +8,7 @@ import api from '../../services/api';
 import Avatar from '../../components/common/Avatar';
 import { getUserId } from '../../utils/auth';
 import { calculateLevel } from '../../utils/levels';
+import { onProgressChanged } from '../../utils/celebrations';
 
 const GlobalLeaderboard = () => {
   const [isAnonymous, setIsAnonymous] = useState(false);
@@ -101,6 +102,7 @@ const GlobalLeaderboard = () => {
 
   useEffect(() => {
     fetchGlobal();
+    return onProgressChanged(fetchGlobal);
   }, []);
 
   useEffect(() => {

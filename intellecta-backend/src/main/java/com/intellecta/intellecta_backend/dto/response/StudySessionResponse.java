@@ -15,7 +15,8 @@ public class StudySessionResponse {
     private int pomodorosCompleted;
     private boolean deepWork;
     private long durationMinutes;
+    private long xpEarned;
     /** Badges newly earned as a result of ending this session */
     @Builder.Default
     private List<BadgeDefinitionResponse> newBadges = new java.util.ArrayList<>();
-}
+}

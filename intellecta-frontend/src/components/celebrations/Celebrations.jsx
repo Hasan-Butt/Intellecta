@@ -3,7 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import api from "../../services/api";
 import { getUserId } from "../../utils/auth";
-import { onProgress } from "../../utils/celebrations";
+import { onProgress, progressChanged } from "../../utils/celebrations";
 import CelebrationOverlay from "./CelebrationOverlay";
 import XpToast from "./XpToast";
 import Mascot from "../mascot/Mascot";
@@ -35,7 +35,7 @@ export default function Celebrations() {
         if (data.events?.length) setEvents((waiting) => [...waiting, ...data.events]);
         if (data.xpGained > 0) {
           setGain(data);
-          window.dispatchEvent(new Event("userDataUpdated"));
+          progressChanged();
         }
       }
     } catch (e) {

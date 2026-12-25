@@ -20,6 +20,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -33,6 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -54,6 +56,7 @@ class StudySessionServiceImplTest {
     @BeforeEach
     void login() {
         service = new StudySessionServiceImpl(sessionRepository, userRepository, gamificationService,
+            TransactionOperations.withoutTransaction(),
             new UserCalendar(userRepository, clock), clock);
         loginAsStudent(1L);
     }
@@ -65,7 +68,7 @@ class StudySessionServiceImplTest {
 
     private StudySession storedSession() {
         StudySession session = StudySession.builder().id(30L).user(user).subject("Physics").startTime(START).build();
-        when(sessionRepository.findById(30L)).thenReturn(Optional.of(session));
+        when(sessionRepository.findByIdForUpdate(30L)).thenReturn(Optional.of(session));
         return session;
     }
 
@@ -134,10 +137,26 @@ class StudySessionServiceImplTest {
         endableSession();
         user.setXp(100);
 
-        service.endSession(30L, endAfter(minutes, pomodoros));
+        StudySessionResponse response = service.endSession(30L, endAfter(minutes, pomodoros));
 
         assertThat(user.getXp()).isEqualTo(100 + earnedXp);
+        assertThat(response.getXpEarned()).isEqualTo(earnedXp);
         verify(userRepository).save(user);
+    }
+
+    @Test
+    void endingTwiceKeepsTheFirstResult() {
+        StudySession session = endableSession();
+        service.endSession(30L, endAfter(50, 2));
+
+        StudySessionResponse again = service.endSession(30L, endAfter(75, 3));
+
+        assertThat(user.getXp()).isEqualTo(100);
+        assertThat(session.getEndTime()).isEqualTo(START.plusMinutes(50));
+        assertThat(again.getXpEarned()).isEqualTo(100);
+        assertThat(again.getPomodorosCompleted()).isEqualTo(2);
+        verify(userRepository, times(1)).save(user);
+        verify(gamificationService, times(1)).checkAndAwardBadges(1L);
     }
 
     @Test
@@ -240,7 +259,7 @@ class StudySessionServiceImplTest {
 
     @Test
     void endFailsForUnknownSession() {
-        when(sessionRepository.findById(30L)).thenReturn(Optional.empty());
+        when(sessionRepository.findByIdForUpdate(30L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.endSession(30L, endAfter(25, 1))).hasMessage("Session not found");
     }
@@ -277,6 +296,7 @@ class StudySessionServiceImplTest {
 
         assertThat(sessions).extracting(StudySessionResponse::getId).containsExactly(2L, 1L);
         assertThat(sessions).extracting(StudySessionResponse::getDurationMinutes).containsExactly(0L, 45L);
+        assertThat(sessions).extracting(StudySessionResponse::getXpEarned).containsExactly(0L, 90L);
     }
 
     /** Each case is one minute around midnight, where the server's day (UTC) and the student's day differ. */
@@ -317,7 +337,7 @@ class StudySessionServiceImplTest {
         service.startSession(1L, new StudySessionRequest());
         ArgumentCaptor<StudySession> saved = ArgumentCaptor.forClass(StudySession.class);
         verify(sessionRepository).save(saved.capture());
-        when(sessionRepository.findById(30L)).thenReturn(Optional.of(saved.getValue()));
+        when(sessionRepository.findByIdForUpdate(30L)).thenReturn(Optional.of(saved.getValue()));
         clock.setTo(LocalDateTime.of(2026, 3, 8, 7, 10));
 
         assertThat(service.endSession(30L, null).getDurationMinutes()).isEqualTo(20);
