@@ -2,13 +2,14 @@ import React, { useState, useEffect, useCallback } from "react";
 import Swal from 'sweetalert2';
 import {
   Plus, ChevronDown, ChevronRight, AlertTriangle,
-  Check, Trash2, X, Loader2, BookOpen, CalendarClock,
+  Check, Trash2, X, Loader2, BookOpen, CalendarClock, FileText,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import Navbar from "../../components/dashboard/Navbar";
 import Sidebar from "../../components/dashboard/StudentSidebar";
 import api from "../../services/api";
 import { getUserId } from "../../utils/auth";
+import { localToday } from "../../utils/calendar";
 import {
   getTopicsBySubject, getTopicsByExam, createTopic,
   bulkUpdateTopicStatuses, deleteTopic,
@@ -16,12 +17,13 @@ import {
   getChecklistByExam, createChecklistItem, toggleChecklistItem, deleteChecklistItem,
 } from "../../services/coverageService";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import SyllabusImport from "./SyllabusImport";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const STATUS_CONFIG = {
   MASTERED:    { label: "MASTERED",    color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-200", ring: "#10B981" },
-  IN_PROGRESS: { label: "IN PROGRESS", color: "text-violet-600",  bg: "bg-violet-50",  border: "border-violet-200",  ring: "#7C3AED" },
+  IN_PROGRESS: { label: "IN PROGRESS", color: "text-violet-600",  bg: "bg-violet-50",  border: "border-violet-200",  ring: "rgb(var(--brand-420))" },
   REVIEWED:    { label: "REVIEWED",    color: "text-blue-600",    bg: "bg-blue-50",    border: "border-blue-200",    ring: "#3B82F6" },
   NOT_STARTED: { label: "NOT STARTED", color: "text-gray-400",    bg: "bg-gray-50",    border: "border-gray-200",    ring: "#D1D5DB" },
 };
@@ -62,13 +64,25 @@ const calcRecommendedHours = (topics, daysLeft, progressPct, panicLevel) => {
   return rounded.toFixed(1);
 };
 
-const formatDate = (isoString) => {
-  if (!isoString) return "";
-  const d = new Date(isoString);
+const formatDate = (isoDate) => {
+  if (!isoDate) return "";
+  // Without a time the browser would read the date as midnight in London, which is the day before in America.
+  const d = new Date(`${isoDate}T00:00`);
   return d.toLocaleDateString("en-US", {
     month: "long", day: "numeric", year: "numeric",
   });
 };
+
+/** True when a "YYYY-MM-DD" date is before today in the user's own time zone. */
+const isPastDate = (isoDate) => {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return new Date(year, month - 1, day) < today;
+};
+
+const showSaveError = (err, fallback) =>
+  Swal.fire({ icon: "error", title: "Error", text: err.response?.data?.message || fallback });
 
 // ── Shared presentational primitives ─────────────────────────────────────────
 
@@ -85,7 +99,7 @@ const StatChip = ({ value, label }) => (
  *  so the page has one consistent way of showing "how far along". */
 const ProgressRing = ({
   pct, size = 140, stroke = 12,
-  trackColor = "rgba(124,58,237,0.08)", fillColor = "#7C3AED",
+  trackColor = "rgb(var(--brand-420)/0.08)", fillColor = "rgb(var(--brand-420))",
 }) => {
   const radius = (size - stroke) / 2;
   const circ = 2 * Math.PI * radius;
@@ -135,13 +149,13 @@ const CircularCountdown = ({ days, pulse = false }) => {
   return (
     <svg width="72" height="72" viewBox="0 0 72 72" className={cn(pulse && "animate-pulse")}>
       <circle cx="36" cy="36" r={radius} fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="6" />
-      <circle cx="36" cy="36" r={radius} fill="none" stroke="white" strokeWidth="6"
+      <circle cx="36" cy="36" r={radius} fill="none" stroke="var(--on-fill, white)" strokeWidth="6"
         strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
         transform="rotate(-90 36 36)" />
-      <text x="36" y="33" textAnchor="middle" fill="white" fontSize="13" fontWeight="800" className="font-mono">
+      <text x="36" y="33" textAnchor="middle" fill="var(--on-fill, white)" fontSize="13" fontWeight="800" className="font-mono">
         {days < 0 ? "—" : days}
       </text>
-      <text x="36" y="46" textAnchor="middle" fill="rgba(255,255,255,0.7)" fontSize="7" fontWeight="700">
+      <text x="36" y="46" textAnchor="middle" fill="var(--on-fill, white)" fillOpacity="0.7" fontSize="7" fontWeight="700">
         {days < 0 ? "EXPIRED" : "DAYS LEFT"}
       </text>
     </svg>
@@ -265,6 +279,7 @@ const ExamDetailModal = ({
       await fetchExamTopics();
       onTopicStatusChange();
     } catch (err) {
+      showSaveError(err, "Failed to save the topic status. Please try again.");
       setPendingStatuses((prev) => {
         const c = { ...prev };
         delete c[topicId];
@@ -284,6 +299,7 @@ const ExamDetailModal = ({
           onDeleteTopic();
         } catch (err) {
           console.error("Failed to delete topic:", err);
+          showSaveError(err, "Failed to delete the topic. Please try again.");
         }
       }
     );
@@ -305,6 +321,7 @@ const ExamDetailModal = ({
       setTopicForm({ title: "", description: "" });
     } catch (err) {
       console.error("Failed to add topic:", err);
+      showSaveError(err, "Failed to add the topic. Please try again.");
     } finally {
       setCreating(false);
     }
@@ -331,7 +348,7 @@ const ExamDetailModal = ({
             {exam.daysLeft < 0 ? (
               <span className="text-red-500 font-bold">Expired</span>
             ) : (
-              <span className="text-[#7c3aed] font-bold font-mono">
+              <span className="text-brand-420 font-bold font-mono">
                 {exam.daysLeft} days left
               </span>
             )}
@@ -369,7 +386,7 @@ const ExamDetailModal = ({
         </div>
         <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
           <div
-            className="h-full bg-[#7c3aed] rounded-full transition-all duration-700"
+            className="h-full bg-brand-420 rounded-full transition-all duration-700"
             style={{ width: `${examProgress}%` }}
           />
         </div>
@@ -402,7 +419,7 @@ const ExamDetailModal = ({
           </h3>
           <button
             onClick={() => setAddTopicModal(true)}
-            className="flex items-center gap-1 text-[#7c3aed] text-[11px] font-black hover:underline"
+            className="flex items-center gap-1 text-brand-420 text-[11px] font-black hover:underline"
           >
             <Plus size={12} /> Add Topic
           </button>
@@ -460,13 +477,14 @@ const ExamDetailModal = ({
       {/* Add Topic inline form */}
       {addTopicModal && (
         <div className="neu-inset p-5 flex flex-col gap-4">
-          <h4 className="text-sm font-extrabold text-[#7c3aed]">
+          <h4 className="text-sm font-extrabold text-brand-420">
             New Topic for this Exam
           </h4>
           <InputField
             label="Topic Name"
             required
             placeholder="e.g. Wave Functions"
+            maxLength={200}
             value={topicForm.title}
             onChange={(e) =>
               setTopicForm((p) => ({ ...p, title: e.target.value }))
@@ -476,6 +494,7 @@ const ExamDetailModal = ({
           <InputField
             label="Description"
             placeholder="Brief description (optional)"
+            maxLength={255}
             value={topicForm.description}
             onChange={(e) =>
               setTopicForm((p) => ({ ...p, description: e.target.value }))
@@ -528,6 +547,7 @@ const CoverageTrackerPage = () => {
 
   // Modals
   const [topicModal, setTopicModal] = useState(false);
+  const [syllabusModal, setSyllabusModal] = useState(false);
   const [examModal, setExamModal] = useState(false);
   const [examDetailModal, setExamDetailModal] = useState(null);
 
@@ -672,6 +692,7 @@ const CoverageTrackerPage = () => {
       await fetchTopics(activeSubject.id);
     } catch (err) {
       console.error("Failed to auto-save status:", err);
+      showSaveError(err, "Failed to save the topic status. Please try again.");
       setPendingStatuses((prev) => {
         const c = { ...prev };
         delete c[topicId];
@@ -690,6 +711,7 @@ const CoverageTrackerPage = () => {
           await fetchTopics(activeSubject.id);
         } catch (err) {
           console.error("Failed to delete topic:", err);
+          showSaveError(err, "Failed to delete the topic. Please try again.");
         }
       }
     );
@@ -716,6 +738,7 @@ const CoverageTrackerPage = () => {
       setPendingStatuses({});
     } catch (err) {
       console.error("Failed to create topic:", err);
+      showSaveError(err, "Failed to create the topic. Please try again.");
     } finally {
       setModalLoading(false);
     }
@@ -730,11 +753,7 @@ const CoverageTrackerPage = () => {
     return;
   }
 
-  // Check if date is in the past
-  const selectedDate = new Date(examForm.examDate);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (selectedDate < today) {
+  if (isPastDate(examForm.examDate)) {
     Swal.fire({ icon: 'warning', title: 'Oops...', text: 'Cannot create exam with a past date. Please select today or a future date.' });
     return;
   }
@@ -747,18 +766,14 @@ const CoverageTrackerPage = () => {
     setExamForm({ name: "", examDate: "" });
   } catch (err) {
     console.error("Failed to create exam:", err);
-    Swal.fire({ icon: 'error', title: 'Error', text: 'Failed to create exam. Please try again.' });
+    Swal.fire({ icon: 'error', title: 'Error', text: err.response?.data?.message || 'Failed to create exam. Please try again.' });
   } finally {
     setModalLoading(false);
   }
 };
 
  const handleUpdateExamDate = async (examId, newDate) => {
-  // Check if date is in the past
-  const selectedDate = new Date(newDate);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (selectedDate < today) {
+  if (isPastDate(newDate)) {
     Swal.fire({ icon: 'warning', title: 'Oops...', text: 'Cannot set exam date to a past date. Please select today or a future date.' });
     return;
   }
@@ -783,7 +798,7 @@ const CoverageTrackerPage = () => {
           icon: 'error',
           title: 'Cannot Delete Exam',
           html: `This exam has <strong>${linkedTopics.length} topic${linkedTopics.length !== 1 ? 's' : ''}</strong> linked to it.<br/>Please remove or reassign all topics first before deleting the exam.`,
-          confirmButtonColor: '#7c3aed',
+          confirmButtonColor: 'rgb(var(--brand-420))',
         });
         return;
       }
@@ -802,7 +817,7 @@ const CoverageTrackerPage = () => {
         icon: 'error',
         title: 'Error',
         text: 'Failed to delete the exam. Please try again.',
-        confirmButtonColor: '#7c3aed',
+        confirmButtonColor: 'rgb(var(--brand-420))',
       });
     }
   };
@@ -868,7 +883,7 @@ const CoverageTrackerPage = () => {
               <header className="mb-8">
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                   <div>
-                    <span className="font-mono text-[11px] font-bold tracking-[0.3em] text-[#7c3aed] uppercase">
+                    <span className="font-mono text-[11px] font-bold tracking-[0.3em] text-brand-420 uppercase">
                       Coverage Tracker
                     </span>
                     <h1 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mt-1">
@@ -898,7 +913,7 @@ const CoverageTrackerPage = () => {
                       <div className="absolute right-0 mt-2 w-full md:w-56 neu py-1.5 z-20">
                         {subjects.length === 0 && (
                           <p className="text-xs text-gray-400 px-4 py-3 italic">
-                            No subjects yet.
+                            No subjects yet. Add a course in Study Schedule and it will appear here.
                           </p>
                         )}
                         {subjects.map((s) => (
@@ -911,7 +926,7 @@ const CoverageTrackerPage = () => {
                             className={cn(
                               "w-full text-left px-4 py-2.5 text-xs font-bold transition-colors flex items-center justify-between gap-2",
                               activeSubject?.id === s.id
-                                ? "text-[#7c3aed] bg-[#f5f3ff]"
+                                ? "text-brand-420 bg-brand-20"
                                 : "text-gray-600 hover:bg-gray-50"
                             )}
                           >
@@ -1013,7 +1028,7 @@ const CoverageTrackerPage = () => {
                                     {topic.title}
                                   </p>
                                   {topic.examId ? (
-                                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-[#f0eeff] text-[#7c3aed] border border-[#ddd6fe] shrink-0">
+                                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-brand-30 text-brand-420 border border-brand-85 shrink-0">
                                       {exams.find((e) => e.id === topic.examId)?.name || "Exam"}
                                     </span>
                                   ) : (
@@ -1052,10 +1067,18 @@ const CoverageTrackerPage = () => {
                         setTopicForm({ title: "", description: "", examId: "" });
                         setTopicModal(true);
                       }}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-4 text-[#7c3aed] text-xs font-black hover:bg-[#f5f3ff] transition-colors border-t border-gray-50"
+                      className="w-full flex items-center justify-center gap-2 px-5 py-4 text-brand-420 text-xs font-black hover:bg-brand-20 transition-colors border-t border-gray-50"
                     >
                       <Plus size={14} /> Add Topic
                     </button>
+                    {activeSubject && (
+                      <button
+                        onClick={() => setSyllabusModal(true)}
+                        className="w-full flex items-center justify-center gap-2 px-5 py-4 text-brand-420 text-xs font-black hover:bg-brand-20 transition-colors border-t border-gray-50"
+                      >
+                        <FileText size={14} /> Import from a course outline
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -1070,7 +1093,7 @@ const CoverageTrackerPage = () => {
                         setExamForm({ name: "", examDate: "" });
                         setExamModal(true);
                       }}
-                      className="flex items-center gap-1.5 text-[#7c3aed] text-xs font-bold hover:underline"
+                      className="flex items-center gap-1.5 text-brand-420 text-xs font-bold hover:underline"
                     >
                       <Plus size={13} /> Add Exam
                     </button>
@@ -1079,7 +1102,7 @@ const CoverageTrackerPage = () => {
                   {primaryExam ? (
                     <div
                       className={cn(
-                        "bg-[#7c3aed] rounded-3xl p-6 relative overflow-hidden cursor-pointer hover:bg-[#6d28d9] transition-colors",
+                        "bg-brand-420 rounded-3xl p-6 relative overflow-hidden cursor-pointer hover:bg-brand-505 transition-colors",
                         panicLevel === "Critical" && "animate-pulse"
                       )}
                       onClick={() => setExamDetailModal(primaryExam)}
@@ -1130,7 +1153,7 @@ const CoverageTrackerPage = () => {
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[11px] font-black text-[#7c3aed] bg-[#f5f3ff] px-3 py-1.5 rounded-full">
+                        <span className="font-mono text-[11px] font-black text-brand-420 bg-brand-20 px-3 py-1.5 rounded-full">
                           {exam.daysLeft < 0
                             ? "EXPIRED"
                             : `${exam.daysLeft} DAYS LEFT`}
@@ -1229,8 +1252,8 @@ const CoverageTrackerPage = () => {
                                 className={cn(
                                   "text-[9px] font-black px-2 py-0.5 rounded-full border transition-colors",
                                   selectedExam?.id === exam.id
-                                    ? "bg-[#7c3aed] text-white border-[#7c3aed]"
-                                    : "text-gray-500 border-gray-200 hover:border-[#c4b5fd]"
+                                    ? "bg-brand-420 text-white border-brand-420"
+                                    : "text-gray-500 border-gray-200 hover:border-brand-150"
                                 )}
                               >
                                 {exam.name}
@@ -1248,7 +1271,7 @@ const CoverageTrackerPage = () => {
                       <button
                         onClick={() => setAddingCheckItem(true)}
                         disabled={!selectedExam}
-                        className="flex items-center gap-1 text-[#7c3aed] text-[11px] font-black hover:underline disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="flex items-center gap-1 text-brand-420 text-[11px] font-black hover:underline disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         <Plus size={12} /> Add Item
                       </button>
@@ -1270,8 +1293,8 @@ const CoverageTrackerPage = () => {
                             className={cn(
                               "w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all",
                               item.done
-                                ? "bg-[#7c3aed] border-[#7c3aed]"
-                                : "border-gray-200 hover:border-[#c4b5fd]"
+                                ? "bg-brand-420 border-brand-420"
+                                : "border-gray-200 hover:border-brand-150"
                             )}
                           >
                             {item.done && (
@@ -1338,6 +1361,7 @@ const CoverageTrackerPage = () => {
           label="Topic Name"
           required
           placeholder="e.g. Schrödinger's Equation"
+          maxLength={200}
           value={topicForm.title}
           onChange={(e) =>
             setTopicForm((p) => ({ ...p, title: e.target.value }))
@@ -1347,6 +1371,7 @@ const CoverageTrackerPage = () => {
         <InputField
           label="Description"
           placeholder="Brief description (optional)"
+          maxLength={255}
           value={topicForm.description}
           onChange={(e) =>
             setTopicForm((p) => ({ ...p, description: e.target.value }))
@@ -1362,7 +1387,7 @@ const CoverageTrackerPage = () => {
             onChange={(e) =>
               setTopicForm((p) => ({ ...p, examId: e.target.value }))
             }
-            className="w-full px-5 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl text-sm text-gray-800 outline-none focus:border-[#7c3aed] focus:ring-2 focus:ring-[#ede9fe] transition-all font-medium"
+            className="w-full px-5 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl text-sm text-gray-800 outline-none focus:border-brand-420 focus:ring-2 focus:ring-brand-50 transition-all font-medium"
           >
             <option value="">General (not linked to any exam)</option>
             {exams.map((exam) => (
@@ -1391,6 +1416,22 @@ const CoverageTrackerPage = () => {
 
       {/* ── Add Exam Modal ── */}
       <Modal
+        isOpen={syllabusModal}
+        onClose={() => setSyllabusModal(false)}
+        title="Topics from a Course Outline"
+        wide
+      >
+        <SyllabusImport
+          subject={activeSubject}
+          exams={exams}
+          onAdded={() => {
+            setSyllabusModal(false);
+            fetchTopics(activeSubject.id);
+          }}
+        />
+      </Modal>
+
+      <Modal
         isOpen={examModal}
         onClose={() => setExamModal(false)}
         title="Add New Exam"
@@ -1399,6 +1440,7 @@ const CoverageTrackerPage = () => {
           label="Exam Name"
           required
           placeholder="e.g. Quantum Mechanics Midterm"
+          maxLength={200}
           value={examForm.name}
           onChange={(e) =>
             setExamForm((p) => ({ ...p, name: e.target.value }))
@@ -1409,7 +1451,7 @@ const CoverageTrackerPage = () => {
   type="date"
   value={examForm.examDate}
   onChange={(e) => setExamForm((p) => ({ ...p, examDate: e.target.value }))}
-  min={new Date().toISOString().split('T')[0]}
+  min={localToday()}
 />
         <p className="text-[10px] text-gray-400">Subject: <strong>{activeSubject?.name || "—"}</strong></p>
         <div className="flex gap-3">

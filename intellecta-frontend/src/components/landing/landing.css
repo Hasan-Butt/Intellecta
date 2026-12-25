@@ -1,0 +1,84 @@
+/* The landing page. It always wears the playful theme (see HomePage.jsx), so it only needs that theme's tokens. */
+
+.lp {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  line-height: 1.6;
+  overflow-x: clip;
+}
+
+.lp-wrap { width: 100%; max-width: 1160px; margin-inline: auto; padding-inline: 20px; }
+
+.lp h1, .lp h2 { font-weight: 700; line-height: 1.08; }
+.lp h1 { font-size: clamp(2.6rem, 6.2vw, 4.6rem); }
+.lp h2 { font-size: clamp(2rem, 4.2vw, 3.1rem); }
+.lp h3 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); line-height: 1.2; }
+
+.lp-orange { color: var(--primary-accent-text); }
+.lp-lead { color: var(--text-secondary); font-size: clamp(1.02rem, 1.5vw, 1.2rem); }
+
+/* ---- Buttons: a thick bottom edge that they sink into ---- */
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 16px;
+  font: 600 1rem/1 'Fredoka Variable', 'Plus Jakarta Sans', sans-serif;
+  color: var(--on-brand);
+  white-space: nowrap;
+  transition: translate 0.22s var(--bounce), box-shadow 0.12s ease, background-color 0.15s ease;
+}
+.lp-btn-main { background: var(--primary-accent); box-shadow: 0 5px 0 0 var(--edge-brand); }
+.lp-btn-plain { background: var(--bg-surface); box-shadow: 0 0 0 2px var(--border-default), 0 5px 0 1px var(--edge); }
+.lp-btn-big { min-height: 58px; padding: 0 32px; font-size: 1.2rem; border-radius: 20px; }
+.lp-btn-main:active { translate: 0 4px; box-shadow: 0 1px 0 0 var(--edge-brand); transition-duration: 0.05s; }
+.lp-btn-plain:active { translate: 0 4px; box-shadow: 0 0 0 2px var(--border-default), 0 1px 0 1px var(--edge); transition-duration: 0.05s; }
+@media (hover: hover) {
+  .lp-btn:hover { translate: 0 -2px; }
+  .lp-btn-main:hover { background: var(--color-flame-hot); }
+  .lp-btn:active { translate: 0 4px; }
+}
+
+/* ---- Cards ---- */
+.lp-card {
+  background: var(--bg-surface);
+  border-radius: 28px;
+  box-shadow: var(--neu-raised);
+  transition: translate 0.3s var(--bounce), rotate 0.3s var(--bounce);
+}
+@media (hover: hover) {
+  .lp-card-lift:hover { translate: 0 -6px; rotate: -0.6deg; }
+}
+
+/* ---- Navigation ---- */
+.lp-nav { position: sticky; top: 0; z-index: 50; background: var(--bg-page); border-bottom: 2px solid transparent; transition: border-color 0.2s; }
+.lp-nav[data-scrolled="true"] { border-color: var(--border-default); }
+.lp-nav a:not(.lp-btn) { font-weight: 700; }
+.lp-nav nav a { position: relative; padding: 8px 2px; }
+.lp-nav nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 4px; border-radius: 4px;
+  background: var(--color-teal); scale: 0 1; transform-origin: left; transition: scale 0.25s var(--bounce);
+}
+.lp-nav nav a:hover::after { scale: 1 1; }
+
+/* ---- Hero ---- */
+.lp-hero-art { position: relative; width: 100%; max-width: 480px; aspect-ratio: 1; margin: 0 auto; }
+.lp-hero-disc { position: absolute; inset: 9%; border-radius: 50%; background: var(--primary-accent-soft); box-shadow: 0 0 0 14px var(--bg-subtle); }
+.lp-hero-art canvas { touch-action: pan-y; }
+
+/* ---- Walk along the steps ---- */
+.lp-path { height: 10px; border-radius: 10px; background: var(--border-default); overflow: hidden; }
+.lp-path > * { height: 100%; border-radius: 10px; background: var(--color-teal); transform-origin: left; }
+
+.lp-green { background: #ECFADF; }
+
+:is(.lp a, .lp button):focus-visible { outline: 3px solid var(--text-primary); outline-offset: 4px; border-radius: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp *, .lp { transition: none !important; }
+  .lp-btn:hover, .lp-card-lift:hover { translate: none; rotate: none; }
+}

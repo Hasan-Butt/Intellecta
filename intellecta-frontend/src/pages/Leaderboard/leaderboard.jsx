@@ -8,6 +8,7 @@ import api from '../../services/api';
 import Avatar from '../../components/common/Avatar';
 import { getUserId } from '../../utils/auth';
 import { calculateLevel } from '../../utils/levels';
+import { onProgressChanged } from '../../utils/celebrations';
 
 const GlobalLeaderboard = () => {
   const [isAnonymous, setIsAnonymous] = useState(false);
@@ -101,6 +102,7 @@ const GlobalLeaderboard = () => {
 
   useEffect(() => {
     fetchGlobal();
+    return onProgressChanged(fetchGlobal);
   }, []);
 
   useEffect(() => {
@@ -493,16 +495,16 @@ const GlobalLeaderboard = () => {
                 )}
 
                 {currentUser && selectedPeer && (
-                  <div className="bg-gradient-to-br from-[#512de3] to-[#3b1cb8] text-white p-5 rounded-2xl shadow-lg shadow-indigo-500/10">
+                  <div className="bg-gradient-to-br from-brand-470 to-brand-580 text-white p-5 rounded-2xl shadow-lg shadow-indigo-500/10">
                     <div className="flex items-center gap-2 mb-2">
                       <div className="p-1.5 bg-white/10 rounded-lg">
-                        <Award size={14} className="text-amber-300" />
+                        <Award size={14} className="text-[var(--amber-on-fill)]" />
                       </div>
                       <p className="text-[10px] font-black uppercase tracking-wider text-indigo-100">Performance Insight</p>
                     </div>
                     {currentUser.xp >= selectedPeer.xp
-                      ? <p className="text-[12px] font-semibold leading-relaxed">You're ahead of <span className="font-bold text-amber-300">{selectedPeer.username}</span> by <strong>{(currentUser.xp - selectedPeer.xp).toLocaleString()} XP</strong>! Keep the streak going!</p>
-                      : <p className="text-[12px] font-semibold leading-relaxed"><span className="font-bold text-amber-300">{selectedPeer.username}</span> leads by <strong>{xpGap.toLocaleString()} XP</strong>. Attempt a quiz to close the gap!</p>
+                      ? <p className="text-[12px] font-semibold leading-relaxed">You're ahead of <span className="font-bold text-[var(--amber-on-fill)]">{selectedPeer.username}</span> by <strong>{(currentUser.xp - selectedPeer.xp).toLocaleString()} XP</strong>! Keep the streak going!</p>
+                      : <p className="text-[12px] font-semibold leading-relaxed"><span className="font-bold text-[var(--amber-on-fill)]">{selectedPeer.username}</span> leads by <strong>{xpGap.toLocaleString()} XP</strong>. Attempt a quiz to close the gap!</p>
                     }
                   </div>
                 )}
@@ -537,7 +539,7 @@ const GlobalLeaderboard = () => {
 const PodiumCard = ({ rank, name, univ, pts, active, avatarUrl }) => (
   <div className={`p-5 text-center flex flex-col items-center transition-all duration-500 ${
     active 
-      ? 'glass-card text-[#512de3] pt-10 pb-8 relative z-10 scale-105 border-2 border-indigo-200' 
+      ? 'glass-card text-brand-470 pt-10 pb-8 relative z-10 scale-105 border-2 border-indigo-200' 
       : 'neu text-[var(--text-primary)]'
   }`}>    
     <div className="relative mb-4">
@@ -548,7 +550,7 @@ const PodiumCard = ({ rank, name, univ, pts, active, avatarUrl }) => (
     </div>
     <h3 className="font-black text-lg leading-tight mb-1 tracking-tight">{name}</h3>
     <p className={`text-[12px] font-semibold mb-6 ${active ? 'text-slate-500' : 'text-slate-400'}`}>{univ}</p>
-    <div className={`px-6 py-2 rounded-xl font-black text-[13px] ${active ? 'bg-indigo-100 text-indigo-700' : 'bg-indigo-50 text-[#512de3]'}`}>
+    <div className={`px-6 py-2 rounded-xl font-black text-[13px] ${active ? 'bg-indigo-100 text-indigo-700' : 'bg-indigo-50 text-brand-470'}`}>
       {pts} pts
     </div>
   </div>
