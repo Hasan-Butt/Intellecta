@@ -7,6 +7,7 @@ import com.intellecta.intellecta_backend.service.AuthService;
 import com.intellecta.intellecta_backend.support.AuthTestSupport;
 import com.intellecta.intellecta_backend.support.ControllerTestSupport;
 import jakarta.servlet.http.Cookie;
+import com.intellecta.intellecta_backend.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -34,6 +35,7 @@ class AuthControllerTest extends ControllerTestSupport {
 
     @Mock private AuthService authService;
     @Mock private TokenBlacklistService tokenBlacklistService;
+    @Mock private UserService userService;
     @InjectMocks private AuthController controller;
     private MockMvc mvc;
 
@@ -188,7 +190,18 @@ class AuthControllerTest extends ControllerTestSupport {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.userId").value(3))
             .andExpect(jsonPath("$.email").value("user3@example.com"))
-            .andExpect(jsonPath("$.role").value("ADMIN"));
+            .andExpect(jsonPath("$.role").value("ADMIN"))
+            .andExpect(jsonPath("$.theme").doesNotExist());
+    }
+
+    @Test
+    void meIncludesTheSavedTheme() throws Exception {
+        AuthTestSupport.loginAsStudent(1L);
+        when(userService.getTheme(1L)).thenReturn("playful");
+
+        mvc.perform(get("/api/auth/me"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.theme").value("playful"));
     }
 
     @Test

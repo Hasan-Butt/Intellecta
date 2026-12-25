@@ -172,7 +172,7 @@ const ContentPage = () => {
               </div>
               <button 
                 onClick={handleOpenCreateModal}
-                className="bg-[#6C5DD3] text-white px-8 py-4 rounded-2xl font-bold flex items-center gap-2 shadow-xl shadow-indigo-100 hover:scale-105 transition-transform"
+                className="bg-brand-400 text-white px-8 py-4 rounded-2xl font-bold flex items-center gap-2 shadow-xl shadow-indigo-100 hover:scale-105 transition-transform"
               >
                 <Plus size={20} strokeWidth={3} /> Create New Category
               </button>
@@ -195,7 +195,7 @@ const ContentPage = () => {
                             {subject.name}
                           </h3>
                           <div className="flex items-center gap-3 mt-1">
-                            <span className="text-[#6C5DD3] font-black text-xs uppercase tracking-widest">
+                            <span className="text-brand-400 font-black text-xs uppercase tracking-widest">
                               {subject.code}
                             </span>
                             <span className="text-gray-300">•</span>
@@ -235,10 +235,10 @@ const ContentPage = () => {
                       {subject.topics?.map((topic, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between gap-3 bg-gray-50 p-5 rounded-[24px] border border-gray-100 hover:border-[#6C5DD3]/30 transition-all group"
+                          className="flex items-center justify-between gap-3 bg-gray-50 p-5 rounded-[24px] border border-gray-100 hover:border-brand-400/30 transition-all group"
                         >
                           <div className="flex items-center gap-3">
-                            <div className="h-1.5 w-1.5 rounded-full bg-[#6C5DD3]" />
+                            <div className="h-1.5 w-1.5 rounded-full bg-brand-400" />
                             <span className="text-sm font-black text-[#111827]">
                               {topic.name}
                             </span>
@@ -341,7 +341,7 @@ const ContentPage = () => {
                     value={categoryForm.name}
                     onChange={(e) => setCategoryForm({...categoryForm, name: e.target.value})}
                     placeholder="e.g. Psychology"
-                    className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3] font-bold text-sm"
+                    className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400 font-bold text-sm"
                   />
                 </div>
                 <div className="space-y-2">
@@ -352,7 +352,7 @@ const ContentPage = () => {
                     value={categoryForm.code}
                     onChange={(e) => setCategoryForm({...categoryForm, code: e.target.value})}
                     placeholder="e.g. CS-101"
-                    className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3] font-bold text-sm"
+                    className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400 font-bold text-sm"
                   />
                 </div>
               </div>
@@ -365,7 +365,7 @@ const ContentPage = () => {
                   onChange={(e) => setCategoryForm({...categoryForm, description: e.target.value})}
                   rows="3"
                   placeholder="What is this category about?"
-                  className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3] font-bold text-sm"
+                  className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400 font-bold text-sm"
                 />
               </div>
 
@@ -379,7 +379,7 @@ const ContentPage = () => {
                 </button>
                 <button 
                   type="submit"
-                  className="flex-1 bg-[#6C5DD3] text-white px-8 py-4 rounded-2xl font-bold shadow-lg shadow-indigo-100 hover:scale-[1.02] transition-all"
+                  className="flex-1 bg-brand-400 text-white px-8 py-4 rounded-2xl font-bold shadow-lg shadow-indigo-100 hover:scale-[1.02] transition-all"
                 >
                   {modalMode === "create" ? "Create Category" : "Save Changes"}
                 </button>
@@ -396,7 +396,7 @@ const ContentPage = () => {
             <div>
               <h3 className="text-2xl font-black text-[#111827]">Add New Topic</h3>
               <p className="text-gray-400 font-bold mt-1 text-xs uppercase tracking-widest">
-                Target Category: <span className="text-[#6C5DD3]">{selectedCategory?.name}</span>
+                Target Category: <span className="text-brand-400">{selectedCategory?.name}</span>
               </p>
             </div>
             
@@ -410,7 +410,7 @@ const ContentPage = () => {
                   value={newTopicName}
                   onChange={(e) => setNewTopicName(e.target.value)}
                   placeholder="e.g. Advanced Cognition Theory"
-                  className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3] font-bold text-sm"
+                  className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400 font-bold text-sm"
                 />
               </div>
 
@@ -424,7 +424,7 @@ const ContentPage = () => {
                 </button>
                 <button 
                   type="submit"
-                  className="flex-1 bg-[#6C5DD3] text-white px-8 py-4 rounded-2xl font-bold shadow-lg shadow-indigo-100 hover:scale-[1.02] transition-all"
+                  className="flex-1 bg-brand-400 text-white px-8 py-4 rounded-2xl font-bold shadow-lg shadow-indigo-100 hover:scale-[1.02] transition-all"
                 >
                   Append Topic
                 </button>

@@ -52,9 +52,9 @@ const styles = `
     50% { transform: translateY(-8px); }
   }
   @keyframes lr-pulse-ring {
-    0% { box-shadow: 0 0 0 0 rgba(69, 30, 187, 0.35); }
-    70% { box-shadow: 0 0 0 14px rgba(69, 30, 187, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(69, 30, 187, 0); }
+    0% { box-shadow: 0 0 0 0 rgb(var(--brand-570)/0.35); }
+    70% { box-shadow: 0 0 0 14px rgb(var(--brand-570)/0); }
+    100% { box-shadow: 0 0 0 0 rgb(var(--brand-570)/0); }
   }
   @keyframes lr-confetti {
     0%   { transform: translateY(0) rotate(0deg);   opacity: 1; }
@@ -71,17 +71,21 @@ const styles = `
 
 /* ─── Card-number badge colours (cycles) ─────────────────────────── */
 const ACCENT_COLORS = [
-  { from: "#451ebb", to: "#7c5fe6" },
-  { from: "#0ea5e9", to: "#38bdf8" },
-  { from: "#10b981", to: "#34d399" },
-  { from: "#f59e0b", to: "#fbbf24" },
-  { from: "#ec4899", to: "#f472b6" },
-];
+  { from: "var(--brand-570)", to: "var(--brand-360)" },
+  { from: "14 165 233", to: "56 189 248" },
+  { from: "16 185 129", to: "52 211 153" },
+  { from: "245 158 11", to: "251 191 36" },
+  { from: "236 72 153", to: "244 114 182" },
+].map(({ from, to }) => ({
+  from: `rgb(${from})`,
+  to: `rgb(${to})`,
+  fade: (alpha) => `rgb(${from}/${alpha})`,
+}));
 
 /* ─── Confetti burst ────────────────────────────────────────────── */
 function ConfettiBurst() {
   const dots = Array.from({ length: 14 }, (_, i) => ({
-    color: ["#451ebb", "#7c5fe6", "#f59e0b", "#10b981", "#ec4899", "#0ea5e9"][i % 6],
+    color: ["rgb(var(--brand-570))", "rgb(var(--brand-360))", "#f59e0b", "#10b981", "#ec4899", "#0ea5e9"][i % 6],
     left: `${10 + i * 6}%`,
     delay: `${(i * 0.07).toFixed(2)}s`,
     size: `${8 + (i % 3) * 4}px`,
@@ -262,12 +266,12 @@ export default function LightReview() {
                   width: 48,
                   height: 48,
                   borderRadius: "50%",
-                  border: "4px solid #e6deff",
-                  borderTopColor: "#451ebb",
+                  border: "4px solid rgb(var(--brand-60))",
+                  borderTopColor: "rgb(var(--brand-570))",
                   animation: "spin 0.9s linear infinite",
                 }}
               />
-              <p style={{ color: "#9ca3af", fontWeight: 600 }}>Loading flashcards…</p>
+              <p style={{ color: "var(--chart-label)", fontWeight: 600 }}>Loading flashcards…</p>
               <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
             </div>
 
@@ -294,12 +298,12 @@ export default function LightReview() {
                   width: 96,
                   height: 96,
                   borderRadius: "50%",
-                  background: "linear-gradient(135deg,#451ebb,#7c5fe6)",
+                  background: "linear-gradient(135deg,rgb(var(--brand-570)),rgb(var(--brand-360)))",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: 40,
-                  boxShadow: "0 12px 36px rgba(69,30,187,0.3)",
+                  boxShadow: "0 12px 36px rgb(var(--brand-570)/0.3)",
                   animation: "lr-float 3s ease-in-out infinite",
                 }}
               >
@@ -353,14 +357,14 @@ export default function LightReview() {
                 <span
                   style={{
                     background: `linear-gradient(135deg,${accent.from},${accent.to})`,
-                    color: "white",
+                    color: "var(--on-brand)",
                     fontWeight: 800,
                     fontSize: 11,
                     padding: "4px 12px",
                     borderRadius: 100,
                     letterSpacing: "0.06em",
                     flexShrink: 0,
-                    boxShadow: `0 4px 12px ${accent.from}44`,
+                    boxShadow: `0 4px 12px ${accent.fade(0.267)}`,
                   }}
                 >
                   {currentIndex + 1} / {reviewQueue.length}
@@ -369,7 +373,7 @@ export default function LightReview() {
                   style={{
                     flex: 1,
                     height: 6,
-                    background: "rgba(69,30,187,0.12)",
+                    background: "rgb(var(--brand-570)/0.12)",
                     borderRadius: 100,
                     overflow: "hidden",
                   }}
@@ -387,7 +391,7 @@ export default function LightReview() {
                 <span
                   style={{
                     fontSize: 11,
-                    color: "#9ca3af",
+                    color: "var(--chart-label)",
                     fontWeight: 600,
                     flexShrink: 0,
                   }}
@@ -410,7 +414,7 @@ export default function LightReview() {
                       justifyContent: "center",
                       alignItems: "center",
                       padding: "3rem 2.5rem",
-                      boxShadow: `0 24px 60px ${accent.from}44`,
+                      boxShadow: `0 24px 60px ${accent.fade(0.267)}`,
                     }}
                   >
                     {/* Decorative orbs */}
@@ -447,7 +451,7 @@ export default function LightReview() {
                         right: 24,
                         fontSize: 11,
                         fontWeight: 800,
-                        color: "rgba(255,255,255,0.5)",
+                        color: "color-mix(in srgb, var(--on-brand) 50%, transparent)",
                         letterSpacing: "0.06em",
                         fontFamily: "'Manrope',sans-serif",
                       }}
@@ -471,7 +475,7 @@ export default function LightReview() {
                     {/* Title */}
                     <h2
                       style={{
-                        color: "white",
+                        color: "var(--on-brand)",
                         fontFamily: "'Manrope',sans-serif",
                         fontWeight: 800,
                         fontSize: "clamp(1.4rem, 3vw, 2rem)",
@@ -487,7 +491,7 @@ export default function LightReview() {
                       {currentItem?.title}
                     </h2>
 
-                    <p style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, fontWeight: 600, marginBottom: 20, position: "relative", zIndex: 1 }}>
+                    <p style={{ color: "color-mix(in srgb, var(--on-brand) 85%, transparent)", fontSize: 13, fontWeight: 600, marginBottom: 20, position: "relative", zIndex: 1 }}>
                       {currentItem?.subtitle}
                     </p>
 
@@ -508,7 +512,7 @@ export default function LightReview() {
                       <span style={{ fontSize: 14, opacity: 0.9 }}>👆</span>
                       <span
                         style={{
-                          color: "rgba(255,255,255,0.9)",
+                          color: "color-mix(in srgb, var(--on-brand) 90%, transparent)",
                           fontSize: 12,
                           fontWeight: 700,
                           letterSpacing: "0.04em",
@@ -525,8 +529,8 @@ export default function LightReview() {
                     style={{
                       background: "var(--bg-surface)",
                       backdropFilter: "blur(20px)",
-                      boxShadow: `0 24px 60px ${accent.from}30`,
-                      border: `2px solid ${accent.from}22`,
+                      boxShadow: `0 24px 60px ${accent.fade(0.188)}`,
+                      border: `2px solid ${accent.fade(0.133)}`,
                       flexDirection: "column",
                     }}
                   >
@@ -544,7 +548,7 @@ export default function LightReview() {
                       <span style={{ fontSize: 14 }}>📖</span>
                       <span
                         style={{
-                          color: "white",
+                          color: "var(--on-brand)",
                           fontSize: 11,
                           fontWeight: 800,
                           letterSpacing: "0.08em",
@@ -595,7 +599,7 @@ export default function LightReview() {
                           <span style={{ fontSize: 36 }}>📝</span>
                           <p
                             style={{
-                              color: "#9ca3af",
+                              color: "var(--chart-label)",
                               fontSize: 14,
                               fontStyle: "italic",
                               textAlign: "center",
@@ -645,13 +649,13 @@ export default function LightReview() {
                     boxShadow: "0 4px 16px rgba(0,0,0,0.05)",
                   }}
                   onMouseEnter={e => {
-                    e.currentTarget.style.background = "rgba(69,30,187,0.06)";
-                    e.currentTarget.style.borderColor = "rgba(69,30,187,0.3)";
+                    e.currentTarget.style.background = "rgb(var(--brand-570)/0.06)";
+                    e.currentTarget.style.borderColor = "rgb(var(--brand-570)/0.3)";
                     e.currentTarget.style.transform = "translateY(-2px)";
                   }}
                   onMouseLeave={e => {
                     e.currentTarget.style.background = "var(--bg-surface)";
-                    e.currentTarget.style.borderColor = "rgba(69,30,187,0.15)";
+                    e.currentTarget.style.borderColor = "rgb(var(--brand-570)/0.15)";
                     e.currentTarget.style.transform = "translateY(0)";
                   }}
                 >
@@ -688,7 +692,7 @@ export default function LightReview() {
                     background: `linear-gradient(135deg,${accent.from},${accent.to})`,
                     border: "none",
                     borderRadius: 18,
-                    color: "white",
+                    color: "var(--on-brand)",
                     fontWeight: 700,
                     fontSize: 14,
                     cursor: saving ? "not-allowed" : "pointer",
@@ -697,18 +701,18 @@ export default function LightReview() {
                     justifyContent: "center",
                     gap: 8,
                     transition: "all 0.2s ease",
-                    boxShadow: `0 8px 24px ${accent.from}44`,
+                    boxShadow: `0 8px 24px ${accent.fade(0.267)}`,
                     opacity: saving ? 0.7 : 1,
                   }}
                   onMouseEnter={e => {
                     if (!saving) {
                       e.currentTarget.style.transform = "translateY(-2px)";
-                      e.currentTarget.style.boxShadow = `0 12px 32px ${accent.from}55`;
+                      e.currentTarget.style.boxShadow = `0 12px 32px ${accent.fade(0.333)}`;
                     }
                   }}
                   onMouseLeave={e => {
                     e.currentTarget.style.transform = "translateY(0)";
-                    e.currentTarget.style.boxShadow = `0 8px 24px ${accent.from}44`;
+                    e.currentTarget.style.boxShadow = `0 8px 24px ${accent.fade(0.267)}`;
                   }}
                 >
                   {saving ? (
@@ -724,7 +728,7 @@ export default function LightReview() {
                 <p
                   style={{
                     textAlign: "center",
-                    color: "#9ca3af",
+                    color: "var(--chart-label)",
                     fontSize: 12,
                     fontWeight: 600,
                     letterSpacing: "0.04em",

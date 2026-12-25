@@ -13,9 +13,9 @@ const HeatmapSquare = ({ intensity }) => {
   const bgColors = [
     'bg-[#F1F3F9]', 
     'bg-[#E2E4F0]', 
-    'bg-[#B5A9F0]', 
-    'bg-[#8E79E3]', 
-    'bg-[#5D2ECC]', 
+    'bg-brand-200', 
+    'bg-brand-320', 
+    'bg-brand-520', 
   ];
 
   return (
@@ -30,7 +30,7 @@ const HeatmapSection = ({ name, label, data, isUser }) => {
   return (
     <div className="flex-1 min-w-0 sm:min-w-[350px] w-full overflow-x-auto custom-scrollbar pb-2">
       <div className="flex justify-between items-end mb-6">
-        <h3 className={`text-xs font-bold tracking-[0.2em] uppercase ${isUser ? 'text-[#8E79E3]' : 'text-[#4c35b5]'}`}>
+        <h3 className={`text-xs font-bold tracking-[0.2em] uppercase ${isUser ? 'text-brand-320' : 'text-brand-540'}`}>
           {name} {isUser && <span className="opacity-70">(YOU)</span>}
         </h3>
         <span className="text-xs text-gray-400 font-medium">{label}</span>
@@ -88,7 +88,7 @@ const WeeklyFocusHeatmap = ({ data }) => {
               filter === 'high-focus' ? 'bg-[var(--bg-surface)] shadow-md text-[var(--primary-accent-text)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <span className="w-2.5 h-2.5 rounded-full bg-[#5D2ECC]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-brand-520" />
             High Focus
           </button>
           <button 
@@ -155,7 +155,7 @@ const PeerComparisonTitle = ({ data }) => {
 
       <div className="flex flex-col md:flex-row print:flex-row md:items-center print:items-center justify-between gap-8 print:gap-4">
         <div className="space-y-2">
-          <h1 className="text-4xl md:text-5xl print:text-3xl font-bold tracking-tight text-[#4c35b5]">
+          <h1 className="text-4xl md:text-5xl print:text-3xl font-bold tracking-tight text-brand-540">
             Deep Peer Comparison
           </h1>
           <p className="text-gray-500 text-lg md:text-xl print:text-sm font-normal">
@@ -180,7 +180,7 @@ const PeerComparisonTitle = ({ data }) => {
             <div className="bg-[var(--bg-elevated)] rounded-xl px-3 py-2 md:px-4 md:py-2.5 text-center border border-[var(--border-subtle)] shadow-sm min-w-[70px] md:min-w-[80px] print:shadow-none print:[print-color-adjust:exact]">
               <span className="text-[9px] md:text-[10px] font-bold text-gray-400 uppercase tracking-[0.1em] md:tracking-[0.15em] block mb-1">Rank Delta</span>
               <div className="flex items-baseline justify-center gap-1">
-                <span className="text-lg md:text-xl font-black text-[#4c35b5] leading-none">
+                <span className="text-lg md:text-xl font-black text-brand-540 leading-none">
                   {Math.abs((data.me.globalRank || 0) - (data.peer.globalRank || 0))}
                 </span>
                 <span className="text-[9px] md:text-[10px] font-bold text-gray-400">pos</span>
@@ -189,7 +189,7 @@ const PeerComparisonTitle = ({ data }) => {
             <div className="bg-[var(--bg-elevated)] rounded-xl px-3 py-2 md:px-4 md:py-2.5 text-center border border-[var(--border-subtle)] shadow-sm min-w-[70px] md:min-w-[80px] print:shadow-none print:[print-color-adjust:exact]">
               <span className="text-[9px] md:text-[10px] font-bold text-gray-400 uppercase tracking-[0.1em] md:tracking-[0.15em] block mb-1">Level Gap</span>
               <div className="flex items-baseline justify-center gap-1">
-                <span className="text-lg md:text-xl font-black text-[#b8b0e8] leading-none">
+                <span className="text-lg md:text-xl font-black text-brand-205 leading-none">
                   {Math.abs((data.me.level || 0) - (data.peer.level || 0))}
                 </span>
                 <span className="text-[9px] md:text-[10px] font-bold text-gray-400">lvls</span>
@@ -286,17 +286,17 @@ const SubjectProficiency = ({ data, dbCategories }) => {
             );
           })}
 
-          <polygon points={peerPoints} fill="#4c35b5" fillOpacity="0.1" stroke="#4c35b5" strokeWidth="2.5" />
-          <polygon points={mePoints} fill="none" stroke="#b8b0e8" strokeWidth="2.5" strokeDasharray="4 2" />
+          <polygon points={peerPoints} fill="rgb(var(--brand-540))" fillOpacity="0.1" stroke="rgb(var(--brand-540))" strokeWidth="2.5" />
+          <polygon points={mePoints} fill="none" stroke="rgb(var(--brand-205))" strokeWidth="2.5" strokeDasharray="4 2" />
         </svg>
 
         <div className="flex gap-8 mt-12">
           <div className="flex items-center gap-3">
-            <span className="w-4 h-4 rounded-full bg-[#4c35b5]" />
+            <span className="w-4 h-4 rounded-full bg-brand-540" />
             <span className="text-sm font-bold text-gray-700">{data.peer.username}</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="w-4 h-4 rounded-full border-2 border-[#b8b0e8]" />
+            <span className="w-4 h-4 rounded-full border-2 border-brand-205" />
             <span className="text-sm font-bold text-gray-700">You</span>
           </div>
         </div>
@@ -360,8 +360,8 @@ const DailyFocusIntensity = ({ data }) => {
           
           <div className="absolute inset-0 pb-8 pl-4 pt-4 pr-2">
             <svg viewBox={`0 -10 ${w} ${h + 20}`} className="w-full h-full overflow-visible" preserveAspectRatio="none">
-              <path d={mePath} fill="none" stroke="#b8b0e8" strokeWidth="4" strokeDasharray="8 6" strokeLinecap="round" strokeLinejoin="round" />
-              <path d={peerPath} fill="none" stroke="#4c35b5" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={mePath} fill="none" stroke="rgb(var(--brand-205))" strokeWidth="4" strokeDasharray="8 6" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={peerPath} fill="none" stroke="rgb(var(--brand-540))" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
 
@@ -378,14 +378,14 @@ const DailyFocusIntensity = ({ data }) => {
           <div className="bg-[#f4f7f9] p-5 rounded-2xl border border-gray-50 flex flex-col justify-center">
             <span className="text-[11px] font-medium text-gray-500 mb-2">Avg. Daily Intensity</span>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-[#4c35b5]">{peerAvg}%</span>
+              <span className="text-3xl font-bold text-brand-540">{peerAvg}%</span>
               <span className="text-xs font-semibold text-gray-500 truncate" title={data.peer.username}>{data.peer.username}</span>
             </div>
           </div>
           <div className="bg-[#f4f7f9] p-5 rounded-2xl border border-gray-50 flex flex-col justify-center">
             <span className="text-[11px] font-medium text-gray-500 mb-2">Avg. Daily Intensity</span>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-[#b8b0e8]">{meAvg}%</span>
+              <span className="text-3xl font-bold text-brand-205">{meAvg}%</span>
               <span className="text-xs font-semibold text-gray-500 truncate" title="You">You</span>
             </div>
           </div>
@@ -473,11 +473,11 @@ const BehavioralInsights = ({ data }) => {
           key={item.id}
           className={`p-6 md:p-10 print:p-6 rounded-3xl md:rounded-[40px] print:rounded-2xl border transition-all duration-300 hover:scale-[1.02] break-inside-avoid print:break-inside-avoid print:shadow-none ${
             item.variant === 'primary'
-              ? "bg-[#4c35b5] text-white border-[#4c35b5] shadow-xl shadow-purple-100 print:[print-color-adjust:exact]"
+              ? "bg-brand-540 text-white border-brand-540 shadow-xl shadow-purple-100 print:[print-color-adjust:exact]"
               : "bg-white text-gray-900 border-gray-100 shadow-sm print:border-gray-200"
           }`}
         >
-          <div className={`mb-6 md:mb-8 print:mb-4 ${item.variant === 'primary' ? "text-white" : "text-[#4c35b5]"}`}>
+          <div className={`mb-6 md:mb-8 print:mb-4 ${item.variant === 'primary' ? "text-white" : "text-brand-540"}`}>
             {item.icon}
           </div>
           <h3 className="text-xl md:text-2xl print:text-lg font-bold tracking-tight mb-3 md:mb-4 print:mb-2">
@@ -507,7 +507,7 @@ const ComparisonCTA = () => {
       </p>
 
       <div className="flex flex-col sm:flex-row gap-6">
-        <button onClick={() => navigate('/schedule')} className="flex items-center gap-3 px-10 py-5 rounded-full text-white bg-[#5D2ECC] hover:bg-[#4c35b5] transition-all hover:scale-105 shadow-xl shadow-purple-200 text-base font-bold">
+        <button onClick={() => navigate('/schedule')} className="flex items-center gap-3 px-10 py-5 rounded-full text-white bg-brand-520 hover:bg-brand-540 transition-all hover:scale-105 shadow-xl shadow-purple-200 text-base font-bold">
           <Play className="w-6 h-6 fill-current" />
           Apply Schedule Optimization
         </button>
@@ -582,7 +582,7 @@ const PeerComparisonPage = () => {
 
             {loading && (
                <div className="flex items-center justify-center h-64 print:hidden">
-                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#5D2ECC]"></div>
+                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-520"></div>
                </div>
             )}
 

@@ -31,7 +31,7 @@ export default function CalendarExport({ userId, courses, schedule }) {
   return (
     <section
       className="rounded-3xl p-5 sm:p-8 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
-      style={{ backgroundColor: "var(--bg-surface)" }}
+      style={{ backgroundColor: "var(--bg-surface)", boxShadow: "var(--panel-shadow)" }}
     >
       <div>
         <h2 className="font-extrabold text-lg" style={{ color: "var(--text-primary)" }}>

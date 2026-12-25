@@ -8,6 +8,7 @@ import { AreaChart, Area, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, Responsive
 import Sidebar from "../../components/dashboard/Sidebar";
 import Navbar from "../../components/dashboard/Navbar";
 import intellectaLogo from "../../assets/intellectaLogo.jpeg";
+import { themeColor } from "../../utils/themeColor";
 import api from "../../services/api";
 import "../../styles/global.css";
 
@@ -146,14 +147,14 @@ export default function PerformanceTrends() {
               <div className="flex gap-3">
                 <button
                   onClick={handleExport}
-                  className="flex items-center gap-2 px-6 py-4 bg-white border border-gray-100 rounded-2xl text-xs font-black text-[#6C5DD3] hover:bg-gray-50 transition-all shadow-sm active:scale-95"
+                  className="flex items-center gap-2 px-6 py-4 bg-white border border-gray-100 rounded-2xl text-xs font-black text-brand-400 hover:bg-gray-50 transition-all shadow-sm active:scale-95"
                 >
                   <Download size={16} strokeWidth={3} /> Export Trends
                 </button>
                 <button
                   onClick={fetchTrends}
                   disabled={loading}
-                  className="flex items-center gap-2 px-6 py-4 bg-[#6C5DD3] text-white rounded-2xl text-xs font-black hover:bg-[#5a4db3] shadow-xl shadow-indigo-100 transition-all active:scale-95 disabled:opacity-60"
+                  className="flex items-center gap-2 px-6 py-4 bg-brand-400 text-white rounded-2xl text-xs font-black hover:bg-brand-510 shadow-xl shadow-indigo-100 transition-all active:scale-95 disabled:opacity-60"
                 >
                   <RefreshCw size={16} strokeWidth={3} className={loading ? "animate-spin" : ""} />
                   {loading ? "Loading..." : "Refresh"}
@@ -176,7 +177,7 @@ export default function PerformanceTrends() {
                       value={searchInput}
                       onChange={(e) => setSearchInput(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && handleApplyFilters()}
-                      className="pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/30 w-52"
+                      className="pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-400/30 w-52"
                     />
                   </div>
                 </div>
@@ -187,7 +188,7 @@ export default function PerformanceTrends() {
                   </label>
                   <input type="date" value={fromDate} max={toDate}
                     onChange={(e) => { setFromDate(e.target.value); setDateError(""); }}
-                    className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/30"
+                    className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-brand-400/30"
                   />
                 </div>
                 {/* To */}
@@ -197,11 +198,11 @@ export default function PerformanceTrends() {
                   </label>
                   <input type="date" value={toDate} min={fromDate} max={today}
                     onChange={(e) => { setToDate(e.target.value); setDateError(""); }}
-                    className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/30"
+                    className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-brand-400/30"
                   />
                 </div>
                 <button onClick={handleApplyFilters}
-                  className="px-6 py-2.5 bg-[#6C5DD3] text-white rounded-xl text-xs font-black hover:bg-[#5b4eb3] transition-all">
+                  className="px-6 py-2.5 bg-brand-400 text-white rounded-xl text-xs font-black hover:bg-brand-500 transition-all">
                   Apply
                 </button>
                 {(appliedSearch || appliedFrom) && (
@@ -215,12 +216,12 @@ export default function PerformanceTrends() {
               {(appliedSearch || appliedFrom) && (
                 <div className="flex gap-2 flex-wrap">
                   {appliedSearch && (
-                    <span className="text-[10px] font-black text-[#6C5DD3] bg-[#6C5DD3]/10 px-3 py-1.5 rounded-lg uppercase tracking-widest">
+                    <span className="text-[10px] font-black text-brand-400 bg-brand-400/10 px-3 py-1.5 rounded-lg uppercase tracking-widest">
                       Search: {appliedSearch}
                     </span>
                   )}
                   {appliedFrom && (
-                    <span className="text-[10px] font-black text-[#6C5DD3] bg-[#6C5DD3]/10 px-3 py-1.5 rounded-lg uppercase tracking-widest">
+                    <span className="text-[10px] font-black text-brand-400 bg-brand-400/10 px-3 py-1.5 rounded-lg uppercase tracking-widest">
                       {appliedFrom} → {appliedTo}
                     </span>
                   )}
@@ -231,7 +232,7 @@ export default function PerformanceTrends() {
             {/* OVERVIEW STAT CARDS */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
               <StatCard icon={<BarChart2 size={20} />} label="Total Students"
-                value={val(data?.totalStudents)} sub="Registered students" color="text-[#6C5DD3]" bg="bg-[#6C5DD3]/10" />
+                value={val(data?.totalStudents)} sub="Registered students" color="text-brand-400" bg="bg-brand-400/10" />
               <StatCard icon={<TrendingUp size={20} />} label="Overall Avg Score"
                 value={val(`${data?.overallAverageScore ?? 0}%`)} sub="Across all quizzes" color="text-emerald-600" bg="bg-emerald-50" />
               <StatCard icon={<BookOpen size={20} />} label="Quiz Attempts"
@@ -267,14 +268,14 @@ export default function PerformanceTrends() {
                     <AreaChart data={data.performanceOverTime} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                       <defs>
                         <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#6C5DD3" stopOpacity={0.3} />
-                          <stop offset="95%" stopColor="#6C5DD3" stopOpacity={0} />
+                          <stop offset="5%" stopColor="rgb(var(--brand-400))" stopOpacity={0.3} />
+                          <stop offset="95%" stopColor="rgb(var(--brand-400))" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 'bold', fill: '#9CA3AF' }} />
-                      <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 'bold', fill: '#9CA3AF' }} />
+                      <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 'bold', fill: 'var(--chart-label)' }} />
+                      <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 'bold', fill: 'var(--chart-label)' }} />
                       <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} formatter={(value) => `${value}%`} />
-                      <Area type="monotone" dataKey="score" stroke="#6C5DD3" strokeWidth={3} fillOpacity={1} fill="url(#colorScore)" />
+                      <Area type="monotone" dataKey="score" stroke="rgb(var(--brand-400))" strokeWidth={3} fillOpacity={1} fill="url(#colorScore)" />
                     </AreaChart>
                   </ResponsiveContainer>
                 )}
@@ -307,13 +308,13 @@ export default function PerformanceTrends() {
                         <label key={s} className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 cursor-pointer">
                           <input type="checkbox" checked={selectedSubjects.includes(s)}
                             onChange={() => toggleSubject(s)}
-                            className="rounded accent-[#6C5DD3]" />
+                            className="rounded accent-brand-400" />
                           <span className="text-sm font-bold text-gray-700">{s}</span>
                         </label>
                       ))}
                       {selectedSubjects.length > 0 && (
                         <button onClick={() => setSelectedSubjects([])}
-                          className="w-full text-center text-xs font-black text-[#6C5DD3] py-2 border-t border-gray-50 hover:bg-gray-50 mt-1">
+                          className="w-full text-center text-xs font-black text-brand-400 py-2 border-t border-gray-50 hover:bg-gray-50 mt-1">
                           Clear selection
                         </button>
                       )}
@@ -342,7 +343,7 @@ export default function PerformanceTrends() {
                         paddingAngle={5}
                       >
                         {displayedSubjects.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color || '#6C5DD3'} />
+                          <Cell key={`cell-${index}`} fill={themeColor(entry.color) || 'rgb(var(--brand-400))'} />
                         ))}
                       </Pie>
                       <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} formatter={(value, name) => [`${value}% of study time`, name]} />
@@ -383,7 +384,7 @@ export default function PerformanceTrends() {
                         <tr
                           key={s.id}
                           onClick={() => handleStudentClick(s)}
-                          className={`hover:bg-gray-50/70 cursor-pointer transition-colors ${selectedStudent?.id === s.id ? "bg-[#6C5DD3]/5 border-l-4 border-[#6C5DD3]" : ""}`}
+                          className={`hover:bg-gray-50/70 cursor-pointer transition-colors ${selectedStudent?.id === s.id ? "bg-brand-400/5 border-l-4 border-brand-400" : ""}`}
                         >
                           <td className="px-8 py-4">
                             <div className="flex items-center gap-3">
@@ -461,7 +462,7 @@ export default function PerformanceTrends() {
                             <div className="flex items-end gap-1.5 h-16">
                               {(studentDetail?.scoreHistory ?? [0, 0, 0, 0, 0, 0, 0]).map((h, i) => (
                                 <div key={i}
-                                  className={`flex-1 rounded-md transition-all duration-500 ${h > 0 ? "bg-[#6C5DD3]" : "bg-[#E3E0F7]"}`}
+                                  className={`flex-1 rounded-md transition-all duration-500 ${h > 0 ? "bg-brand-400" : "bg-brand-80"}`}
                                   style={{ height: h > 0 ? `${Math.min(h, 100)}%` : "6px" }}
                                 />
                               ))}

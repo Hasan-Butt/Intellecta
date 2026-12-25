@@ -97,7 +97,7 @@ const CreateQuiz = () => {
         title: 'Uploaded!',
         text: 'Image successfully uploaded.',
         icon: 'success',
-        confirmButtonColor: '#6C5DD3',
+        confirmButtonColor: 'rgb(var(--brand-400))',
         timer: 1500,
         showConfirmButton: false
       });
@@ -107,7 +107,7 @@ const CreateQuiz = () => {
         title: 'Upload Failed',
         text: `Could not upload the image: ${error.message}`,
         icon: 'error',
-        confirmButtonColor: '#6C5DD3'
+        confirmButtonColor: 'rgb(var(--brand-400))'
       });
     } finally {
       setUploadingImage(false);
@@ -160,7 +160,7 @@ const CreateQuiz = () => {
         title: 'Missing Image',
         text: 'Please provide an image URL first.',
         icon: 'error',
-        confirmButtonColor: '#6C5DD3'
+        confirmButtonColor: 'rgb(var(--brand-400))'
       });
       return;
     }
@@ -175,7 +175,7 @@ const CreateQuiz = () => {
           title: 'Incomplete Details',
           html: `Please provide the following: ${missingFields.map(f => `<b>${f}</b>`).join(', ')}.`,
           icon: 'error',
-          confirmButtonColor: '#6C5DD3'
+          confirmButtonColor: 'rgb(var(--brand-400))'
         });
         return;
       }
@@ -194,7 +194,7 @@ const CreateQuiz = () => {
         title: 'No Questions',
         text: 'Please add at least one question to the quiz.',
         icon: 'error',
-        confirmButtonColor: '#6C5DD3'
+        confirmButtonColor: 'rgb(var(--brand-400))'
       });
       return;
     }
@@ -226,7 +226,7 @@ const CreateQuiz = () => {
           title: 'Incomplete Question',
           html: `Question ${i + 1} is missing the following: ${missingParts.map(p => `<b>${p}</b>`).join(', ')}.`,
           icon: 'error',
-          confirmButtonColor: '#6C5DD3'
+          confirmButtonColor: 'rgb(var(--brand-400))'
         });
         return;
       }
@@ -239,7 +239,7 @@ const CreateQuiz = () => {
             title: 'Duplicate Options',
             text: `Question ${i + 1} has duplicate options. Please ensure all 4 options are unique.`,
             icon: 'error',
-            confirmButtonColor: '#6C5DD3'
+            confirmButtonColor: 'rgb(var(--brand-400))'
           });
           return;
         }
@@ -253,7 +253,7 @@ const CreateQuiz = () => {
         title: 'Success!',
         text: 'Quiz created successfully!',
         icon: 'success',
-        confirmButtonColor: '#6C5DD3'
+        confirmButtonColor: 'rgb(var(--brand-400))'
       });
       navigate('/content');
     } catch (error) {
@@ -262,7 +262,7 @@ const CreateQuiz = () => {
         title: 'Error',
         text: 'Error creating quiz. Please try again.',
         icon: 'error',
-        confirmButtonColor: '#6C5DD3'
+        confirmButtonColor: 'rgb(var(--brand-400))'
       });
     } finally {
       setLoading(false);
@@ -273,7 +273,7 @@ const CreateQuiz = () => {
     <div className="flex items-center justify-center gap-4 mb-12">
       {[1, 2, 3].map((s) => (
         <div key={s} className="flex items-center gap-2">
-          <div className={`h-10 w-10 rounded-full flex items-center justify-center font-black text-sm transition-all ${step === s ? 'bg-[#6C5DD3] text-white shadow-lg shadow-indigo-100 scale-110' : step > s ? 'bg-emerald-500 text-white' : 'bg-gray-200 text-gray-400'}`}>
+          <div className={`h-10 w-10 rounded-full flex items-center justify-center font-black text-sm transition-all ${step === s ? 'bg-brand-400 text-white shadow-lg shadow-indigo-100 scale-110' : step > s ? 'bg-emerald-500 text-white' : 'bg-gray-200 text-gray-400'}`}>
             {step > s ? '✓' : s}
           </div>
           {s < 3 && <div className={`w-12 h-1 rounded-full ${step > s ? 'bg-emerald-500' : 'bg-gray-200'}`} />}
@@ -302,7 +302,7 @@ const CreateQuiz = () => {
                 <button 
                   onClick={handleSubmit}
                   disabled={loading}
-                  className="bg-[#6C5DD3] text-white px-8 py-4 rounded-2xl font-bold flex items-center gap-2 shadow-xl shadow-indigo-100 hover:scale-105 transition-transform disabled:opacity-50"
+                  className="bg-brand-400 text-white px-8 py-4 rounded-2xl font-bold flex items-center gap-2 shadow-xl shadow-indigo-100 hover:scale-105 transition-transform disabled:opacity-50"
                 >
                   <Save size={20} strokeWidth={3} /> {loading ? "Saving..." : "Publish Quiz"}
                 </button>
@@ -316,7 +316,7 @@ const CreateQuiz = () => {
               {step === 1 && (
                 <section className="bg-white rounded-[40px] p-10 border border-gray-100 shadow-sm space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="bg-indigo-50 p-2 rounded-lg text-[#6C5DD3]">
+                    <div className="bg-indigo-50 p-2 rounded-lg text-brand-400">
                       <Layout size={20} />
                     </div>
                     <h3 className="font-black text-xl text-[#111827]">Cover Image</h3>
@@ -330,7 +330,7 @@ const CreateQuiz = () => {
                       value={quizData.imageUrl}
                       onChange={handleQuizChange}
                       placeholder="https://images.unsplash.com/photo-..."
-                      className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-5 focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3] outline-none transition-all font-bold text-sm"
+                      className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-5 focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400 outline-none transition-all font-bold text-sm"
                     />
                     
                     <div className="flex items-center gap-4 my-6">
@@ -345,9 +345,9 @@ const CreateQuiz = () => {
                         type="file" 
                         accept="image/*"
                         onChange={handleImageUpload}
-                        className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3] outline-none transition-all font-bold text-sm file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-[#6C5DD3] file:text-white hover:file:bg-[#5a4ebd]"
+                        className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400 outline-none transition-all font-bold text-sm file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-brand-400 file:text-white hover:file:bg-brand-480"
                       />
-                      {uploadingImage && <p className="text-sm text-[#6C5DD3] font-bold animate-pulse mt-2 ml-1">Uploading image...</p>}
+                      {uploadingImage && <p className="text-sm text-brand-400 font-bold animate-pulse mt-2 ml-1">Uploading image...</p>}
                     </div>
                     
                     {quizData.imageUrl && (
@@ -371,7 +371,7 @@ const CreateQuiz = () => {
                     <button 
                       type="button"
                       onClick={nextStep}
-                      className="bg-[#6C5DD3] text-white px-10 py-4 rounded-2xl font-bold flex items-center gap-3 shadow-lg shadow-indigo-100 hover:gap-5 transition-all"
+                      className="bg-brand-400 text-white px-10 py-4 rounded-2xl font-bold flex items-center gap-3 shadow-lg shadow-indigo-100 hover:gap-5 transition-all"
                     >
                       Next Step <ArrowRight size={20} strokeWidth={3} />
                     </button>
@@ -389,7 +389,7 @@ const CreateQuiz = () => {
                         name="category"
                         value={selectedCategoryId}
                         onChange={handleCategoryChange}
-                        className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3] outline-none transition-all font-bold text-sm appearance-none"
+                        className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400 outline-none transition-all font-bold text-sm appearance-none"
                       >
                         <option value="">Choose a Category...</option>
                         {categories.map(cat => (
@@ -404,7 +404,7 @@ const CreateQuiz = () => {
                         value={quizData.topic}
                         onChange={handleTopicChange}
                         disabled={!selectedCategoryId}
-                        className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3] outline-none transition-all font-bold text-sm appearance-none disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400 outline-none transition-all font-bold text-sm appearance-none disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <option value="">{selectedCategoryId ? "Choose a Topic..." : "Select Category First"}</option>
                         {topics.map(topic => (
@@ -422,7 +422,7 @@ const CreateQuiz = () => {
                       onChange={handleQuizChange}
                       placeholder="Provide a brief overview of what this quiz covers..."
                       rows="3"
-                      className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3] outline-none transition-all font-bold text-sm"
+                      className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400 outline-none transition-all font-bold text-sm"
                     />
                   </div>
 
@@ -435,7 +435,7 @@ const CreateQuiz = () => {
                             key={level}
                             type="button"
                             onClick={() => handleQuizChange({ target: { name: 'difficulty', value: level } })}
-                            className={`py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition-all border ${quizData.difficulty === level ? 'bg-[#6C5DD3] text-white border-[#6C5DD3] shadow-lg shadow-indigo-100' : 'bg-gray-50 text-gray-400 border-gray-100 hover:bg-white'}`}
+                            className={`py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition-all border ${quizData.difficulty === level ? 'bg-brand-400 text-white border-brand-400 shadow-lg shadow-indigo-100' : 'bg-gray-50 text-gray-400 border-gray-100 hover:bg-white'}`}
                           >
                             {level}
                           </button>
@@ -451,7 +451,7 @@ const CreateQuiz = () => {
                           min="1"
                           value={quizData.timeLimit}
                           onChange={handleQuizChange}
-                          className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3] outline-none transition-all font-bold text-sm"
+                          className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400 outline-none transition-all font-bold text-sm"
                         />
                         <Clock size={18} className="absolute right-6 top-1/2 -translate-y-1/2 text-gray-300" />
                       </div>
@@ -469,7 +469,7 @@ const CreateQuiz = () => {
                     <button 
                       type="button"
                       onClick={nextStep}
-                      className="bg-[#6C5DD3] text-white px-10 py-4 rounded-2xl font-bold flex items-center gap-3 shadow-lg shadow-indigo-100 hover:gap-5 transition-all"
+                      className="bg-brand-400 text-white px-10 py-4 rounded-2xl font-bold flex items-center gap-3 shadow-lg shadow-indigo-100 hover:gap-5 transition-all"
                     >
                       Next Step <ArrowRight size={20} strokeWidth={3} />
                     </button>
@@ -492,7 +492,7 @@ const CreateQuiz = () => {
 
                       <div className="space-y-4">
                         <div className="flex items-center gap-4">
-                          <div className="h-8 w-8 rounded-full bg-[#6C5DD3] text-white flex items-center justify-center font-black text-xs">
+                          <div className="h-8 w-8 rounded-full bg-brand-400 text-white flex items-center justify-center font-black text-xs">
                             {qIndex + 1}
                           </div>
                           <input 
@@ -500,7 +500,7 @@ const CreateQuiz = () => {
                             value={question.text}
                             onChange={(e) => handleQuestionChange(qIndex, "text", e.target.value)}
                             placeholder="Type your question here..."
-                            className="flex-1 bg-transparent border-b-2 border-gray-50 focus:border-[#6C5DD3] outline-none py-2 text-lg font-black transition-all"
+                            className="flex-1 bg-transparent border-b-2 border-gray-50 focus:border-brand-400 outline-none py-2 text-lg font-black transition-all"
                           />
                         </div>
 
@@ -518,7 +518,7 @@ const CreateQuiz = () => {
                               }}
                               className={`px-4 py-2 rounded-xl font-black text-xs uppercase tracking-widest transition-all border ${
                                 question.questionType === type
-                                ? 'bg-[#6C5DD3] text-white border-[#6C5DD3] shadow-lg shadow-indigo-100'
+                                ? 'bg-brand-400 text-white border-brand-400 shadow-lg shadow-indigo-100'
                                 : 'bg-gray-50 text-gray-400 border-gray-100 hover:bg-white'
                               }`}
                             >
@@ -536,7 +536,7 @@ const CreateQuiz = () => {
                                 min="1"
                                 value={question.maxMarks || 1}
                                 onChange={(e) => handleQuestionChange(qIndex, "maxMarks", parseInt(e.target.value, 10) || 1)}
-                                className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3] outline-none transition-all font-bold text-sm"
+                                className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400 outline-none transition-all font-bold text-sm"
                               />
                             </div>
                             <div className="space-y-2">
@@ -546,7 +546,7 @@ const CreateQuiz = () => {
                                 value={question.modelAnswer || ''}
                                 onChange={(e) => handleQuestionChange(qIndex, "modelAnswer", e.target.value)}
                                 placeholder="Provide the expected answer the admin will compare against..."
-                                className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-4 py-4 focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3] outline-none transition-all font-bold text-sm"
+                                className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-4 py-4 focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400 outline-none transition-all font-bold text-sm"
                               />
                             </div>
                           </div>
@@ -582,9 +582,9 @@ const CreateQuiz = () => {
                   <button 
                     type="button"
                     onClick={addQuestion}
-                    className="w-full border-2 border-dashed border-gray-200 rounded-[40px] py-8 flex flex-col items-center justify-center gap-3 text-gray-400 hover:border-[#6C5DD3] hover:text-[#6C5DD3] hover:bg-[#6C5DD3]/5 transition-all group"
+                    className="w-full border-2 border-dashed border-gray-200 rounded-[40px] py-8 flex flex-col items-center justify-center gap-3 text-gray-400 hover:border-brand-400 hover:text-brand-400 hover:bg-brand-400/5 transition-all group"
                   >
-                    <div className="bg-gray-100 p-3 rounded-2xl group-hover:bg-[#6C5DD3] group-hover:text-white transition-all">
+                    <div className="bg-gray-100 p-3 rounded-2xl group-hover:bg-brand-400 group-hover:text-white transition-all">
                       <Plus size={24} strokeWidth={3} />
                     </div>
                     <span className="text-sm font-black uppercase tracking-widest">Append New Question</span>

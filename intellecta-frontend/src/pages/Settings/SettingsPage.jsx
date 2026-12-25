@@ -14,6 +14,7 @@ import {
   Loader2,
   Sun,
   Moon,
+  PartyPopper,
   Plug,
   Bell
 } from 'lucide-react';
@@ -25,6 +26,12 @@ import { useTheme } from '../../context/ThemeContext';
 import ClassroomCard from './ClassroomCard';
 import InstallCard from './InstallCard';
 import RemindersCard from './RemindersCard';
+
+const THEME_CHOICES = [
+  { id: 'light', label: 'Light Mode', Icon: Sun, selected: 'bg-[var(--primary-accent-subtle)]', accent: 'text-[var(--primary-accent)]' },
+  { id: 'dark', label: 'Dark Mode', Icon: Moon, selected: 'bg-[var(--primary-accent-soft)]', accent: 'text-[var(--primary-accent-text)]' },
+  { id: 'playful', label: 'Playful Mode', Icon: PartyPopper, selected: 'bg-[var(--primary-accent-subtle)]', accent: 'text-[var(--primary-accent-text)]' },
+];
 
 // These tabs save themselves, so they need no footer actions.
 const SELF_SAVING_TABS = ['reminders', 'integrations'];
@@ -122,6 +129,15 @@ const SettingsPage = () => {
       setError(err.response?.data?.message || "Failed to update profile");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleThemeChange = async (choice) => {
+    setError(null);
+    try {
+      await setTheme(choice);
+    } catch (err) {
+      setError("The theme changed on this device, but could not be saved to your account.");
     }
   };
 
@@ -435,44 +451,28 @@ const SettingsPage = () => {
                     </div>
 
                     <h3 className="text-sm font-black text-[var(--text-primary)] uppercase tracking-widest pt-4">App Theme</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {/* Light Mode Button */}
-                      <button 
-                        type="button"
-                        onClick={() => setTheme('light')}
-                        className={`flex items-center justify-between p-6 rounded-2xl border-2 transition-all cursor-pointer ${
-                          theme === 'light'
-                            ? 'border-[var(--primary-accent)] bg-[var(--primary-accent-subtle)] shadow-sm'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-pill)] hover:border-[var(--border-default)]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <Sun size={20} className={theme === 'light' ? 'text-[var(--primary-accent)]' : 'text-[var(--text-muted)]'} />
-                          <span className={`text-sm font-bold ${theme === 'light' ? 'text-[var(--primary-accent)]' : 'text-[var(--text-secondary)]'}`}>
-                            Light Mode
-                          </span>
-                        </div>
-                        {theme === 'light' && <Check size={20} className="text-[var(--primary-accent)]" />}
-                      </button>
-
-                      {/* Dark Mode Button */}
-                      <button 
-                        type="button"
-                        onClick={() => setTheme('dark')}
-                        className={`flex items-center justify-between p-6 rounded-2xl border-2 transition-all cursor-pointer ${
-                          theme === 'dark'
-                            ? 'border-[var(--primary-accent)] bg-[var(--primary-accent-soft)] shadow-sm'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-pill)] hover:border-[var(--border-default)]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <Moon size={20} className={theme === 'dark' ? 'text-[var(--primary-accent-text)]' : 'text-[var(--text-muted)]'} />
-                          <span className={`text-sm font-bold ${theme === 'dark' ? 'text-[var(--primary-accent-text)]' : 'text-[var(--text-secondary)]'}`}>
-                            Dark Mode
-                          </span>
-                        </div>
-                        {theme === 'dark' && <Check size={20} className="text-[var(--primary-accent-text)]" />}
-                      </button>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {THEME_CHOICES.map(({ id, label, Icon, selected, accent }) => (
+                        <button
+                          key={id}
+                          type="button"
+                          aria-pressed={theme === id}
+                          onClick={() => handleThemeChange(id)}
+                          className={`flex items-center justify-between text-left p-6 rounded-2xl border-2 transition-all cursor-pointer ${
+                            theme === id
+                              ? `border-[var(--primary-accent)] ${selected} shadow-sm`
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-pill)] hover:border-[var(--border-default)]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <Icon size={20} className={theme === id ? accent : 'text-[var(--text-muted)]'} />
+                            <span className={`text-sm font-bold ${theme === id ? accent : 'text-[var(--text-secondary)]'}`}>
+                              {label}
+                            </span>
+                          </div>
+                          {theme === id && <Check size={20} className={accent} />}
+                        </button>
+                      ))}
                     </div>
                   </div>
                 )}

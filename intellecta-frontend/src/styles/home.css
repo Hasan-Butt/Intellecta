@@ -8,6 +8,7 @@
   --hp-cyan:        #53D2E0;
   --hp-cyan-mid:    #3EC8D8;
   --hp-cyan-dark:   #1DA8B8;
+  --hp-cyan-light:  #7EEAF4;
   --hp-cyan-soft:   #E6F9FB;
   --hp-cyan-tag:    #B8EEF4;
   --hp-ink:         #1A2340;
@@ -39,10 +40,10 @@
   --ink-light:    #5A6A8E;
   --muted:        #7A86A6;
   --border-soft:  #DDE3F4;
-  --cyan:         #53D2E0;
-  --cyan-dark:    #1DA8B8;
-  --cyan-soft:    #E6F9FB;
-  --cyan-tag:     #B8EEF4;
+  --cyan:         var(--hp-cyan);
+  --cyan-dark:    var(--hp-cyan-dark);
+  --cyan-soft:    var(--hp-cyan-soft);
+  --cyan-tag:     var(--hp-cyan-tag);
 
   background: var(--hp-page-grad);
   background-attachment: fixed;
@@ -67,7 +68,7 @@ section[id] {
 h1, h2, h3, h4 { text-wrap: balance; }
 
 .cyan-text {
-  background: linear-gradient(135deg, #1DA8B8 0%, #53D2E0 60%, #7EEAF4 100%);
+  background: linear-gradient(135deg, var(--hp-cyan-dark) 0%, var(--hp-cyan) 60%, var(--hp-cyan-light) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -276,7 +277,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
 
 /* ── CTA button ── */
 .hp-nav-btn-started {
-  background: linear-gradient(135deg, #1DA8B8, #53D2E0);
+  background: linear-gradient(135deg, var(--hp-cyan-dark), var(--hp-cyan));
   color: white;
   border: none;
   padding: 0.7rem 1.8rem;

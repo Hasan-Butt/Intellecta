@@ -78,12 +78,21 @@ class UserServiceTest {
     }
 
     @Test
+    void themeIsUnknownUntilTheUserPicksOne() {
+        User user = storedUser();
+        assertThat(service.getTheme(1L)).isNull();
+
+        user.setTheme("playful");
+        assertThat(service.getTheme(1L)).isEqualTo("playful");
+    }
+
+    @Test
     void updateChangesEveryProvidedField() {
         User user = storedUser();
         saveReturnsItsArgument();
 
         UserResponseDto profile = service.updateProfile(1L, new ProfileUpdateDto(
-            "ada", "New bio", "https://cdn.example.com/new.png", false, false, true, true));
+            "ada", "New bio", "https://cdn.example.com/new.png", false, false, true, true, "playful"));
 
         verify(userRepository).save(user);
         assertThat(profile.getUsername()).isEqualTo("ada");
@@ -93,6 +102,7 @@ class UserServiceTest {
         assertThat(profile.isAchievementAlerts()).isFalse();
         assertThat(profile.isWeeklyReports()).isTrue();
         assertThat(profile.isAnonymousMode()).isTrue();
+        assertThat(profile.getTheme()).isEqualTo("playful");
     }
 
     @Test
@@ -100,11 +110,13 @@ class UserServiceTest {
         User user = storedUser();
         user.setWeeklyReports(true);
         user.setAnonymousMode(true);
+        user.setTheme("dark");
         saveReturnsItsArgument();
 
         UserResponseDto profile =
-            service.updateProfile(1L, new ProfileUpdateDto(null, null, null, null, null, null, null));
+            service.updateProfile(1L, new ProfileUpdateDto(null, null, null, null, null, null, null, null));
 
+        assertThat(profile.getTheme()).isEqualTo("dark");
         assertThat(profile.getUsername()).isEqualTo("student1");
         assertThat(profile.getBio()).isEqualTo("Old bio");
         assertThat(profile.getAvatarUrl()).isEqualTo("https://cdn.example.com/old.png");
@@ -173,7 +185,7 @@ class UserServiceTest {
         return Stream.of(
             named("get profile", (Consumer<UserService>) s -> s.getProfile(1L)),
             named("update profile", (Consumer<UserService>) s ->
-                s.updateProfile(1L, new ProfileUpdateDto("ada", null, null, null, null, null, null))),
+                s.updateProfile(1L, new ProfileUpdateDto("ada", null, null, null, null, null, null, null))),
             named("update password", (Consumer<UserService>) s ->
                 s.updatePassword(1L, new PasswordUpdateDto("current", "replacement"))),
             named("update avatar", (Consumer<UserService>) s ->

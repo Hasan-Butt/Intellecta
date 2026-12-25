@@ -122,8 +122,8 @@ test("accounts that sign in with Google have no password form", async () => {
   expect(screen.queryByRole("button", { name: "Update Password" })).not.toBeInTheDocument();
 });
 
-test("the theme buttons switch the theme and remember it", async () => {
-  mockApi(api, { "GET /users/7/profile": profile });
+test("the theme buttons switch the theme and save it to the account", async () => {
+  mockApi(api, { "GET /users/7/profile": profile, "PUT /users/7/profile": {} });
   renderPage(<SettingsPage />);
   await openTab("Preferences");
 
@@ -134,6 +134,22 @@ test("the theme buttons switch the theme and remember it", async () => {
   userEvent.click(screen.getByRole("button", { name: "Light Mode" }));
   expect(document.documentElement).not.toHaveClass("dark");
   expect(localStorage.getItem("intellecta_theme")).toBe("light");
+
+  userEvent.click(screen.getByRole("button", { name: "Playful Mode" }));
+  expect(document.documentElement).toHaveClass("playful");
+  expect(screen.getByRole("button", { name: "Playful Mode" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "Light Mode" })).toHaveAttribute("aria-pressed", "false");
+  expect(api.put.mock.calls).toEqual(["dark", "light", "playful"].map((theme) => ["/users/7/profile", { theme }]));
+});
+
+test("says so when the theme could not be saved to the account", async () => {
+  mockApi(api, { "GET /users/7/profile": profile, "PUT /users/7/profile": httpError(500) });
+  renderPage(<SettingsPage />);
+  await openTab("Preferences");
+  userEvent.click(screen.getByRole("button", { name: "Playful Mode" }));
+
+  expect(await screen.findByText(/could not be saved to your account/)).toBeInTheDocument();
+  expect(document.documentElement).toHaveClass("playful");
 });
 
 test("uploading a picture registers its new address", async () => {

@@ -177,7 +177,7 @@ const RewardsPage = () => {
         <div className="bg-[#f8f9fc] min-h-screen flex w-full">
           <Sidebar />
           <div className="flex-1 flex items-center justify-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#451ebb]"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-570"></div>
           </div>
         </div>
       </div>
@@ -194,7 +194,7 @@ const RewardsPage = () => {
         {/* Header Stats Bento */}
         <div className="flex gap-6 mb-12">
           {/* Main Stats Card */}
-          <div className="flex-1 bg-gradient-to-br from-[#633ECD] to-[#572FC1] rounded-2xl p-10 text-white relative overflow-hidden shadow-xl shadow-indigo-100">
+          <div className="flex-1 bg-gradient-to-br from-brand-485 to-brand-530 rounded-2xl p-10 text-white relative overflow-hidden shadow-xl shadow-indigo-100">
             <div className="relative z-10">
               <p className="text-[11px] font-black uppercase tracking-[0.2em] opacity-80 mb-2">Global Engagement</p>
               <h2 className="text-5xl font-extrabold mb-8 leading-tight">{avgUnlockRate.toFixed(1)}% Unlock Rate</h2>
@@ -226,7 +226,7 @@ const RewardsPage = () => {
           <div className="flex gap-3">
             <button
               onClick={() => setIsCreating(true)}
-              className="bg-[#633ECD] text-white px-5 py-3 rounded-xl flex items-center gap-2 text-sm font-bold shadow-lg shadow-indigo-100 hover:bg-[#572FC1] transition-all">
+              className="bg-brand-485 text-white px-5 py-3 rounded-xl flex items-center gap-2 text-sm font-bold shadow-lg shadow-indigo-100 hover:bg-brand-530 transition-all">
               <Plus size={18} />
               Create New Reward
             </button>
@@ -269,7 +269,7 @@ const RewardsPage = () => {
                       </span>
                     </div>
 
-                    <h4 className="text-lg font-black text-zinc-900 uppercase tracking-tight mb-2 group-hover:text-[#633ECD] transition-colors line-clamp-1">
+                    <h4 className="text-lg font-black text-zinc-900 uppercase tracking-tight mb-2 group-hover:text-brand-485 transition-colors line-clamp-1">
                       {badge.displayName}
                     </h4>
                     <p className="text-sm text-gray-500 leading-relaxed line-clamp-2 mb-4">
@@ -299,7 +299,7 @@ const RewardsPage = () => {
         <div className="mb-16">
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
-              <div className="w-1.5 h-6 bg-[#A88FFF] rounded-full" />
+              <div className="w-1.5 h-6 bg-brand-220 rounded-full" />
               <h3 className="text-xl font-black text-zinc-900 tracking-tight">Operational Hierarchy</h3>
             </div>
             <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Displaying {others.length} of {totalBadges}</p>
@@ -324,7 +324,7 @@ const RewardsPage = () => {
                 }`}>
                   {badge.rarity}
                 </span>
-                <h5 className="text-[11px] font-black text-zinc-900 uppercase tracking-tight mb-1 line-clamp-1 group-hover:text-[#633ECD] transition-colors">
+                <h5 className="text-[11px] font-black text-zinc-900 uppercase tracking-tight mb-1 line-clamp-1 group-hover:text-brand-485 transition-colors">
                   {badge.displayName}
                 </h5>
               </div>
@@ -332,12 +332,12 @@ const RewardsPage = () => {
 
             <div
               onClick={() => setIsCreating(true)}
-              className="bg-white rounded-2xl p-6 text-center border-2 border-dashed border-gray-100 flex flex-col items-center justify-center gap-3 hover:border-[#633ECD] transition-all cursor-pointer group">
+              className="bg-white rounded-2xl p-6 text-center border-2 border-dashed border-gray-100 flex flex-col items-center justify-center gap-3 hover:border-brand-485 transition-all cursor-pointer group">
               <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-indigo-50 transition-colors">
-                <Plus size={24} className="text-gray-300 group-hover:text-[#633ECD]" />
+                <Plus size={24} className="text-gray-300 group-hover:text-brand-485" />
               </div>
               <div>
-                <p className="text-[11px] font-black text-gray-300 uppercase tracking-tight group-hover:text-[#633ECD]">Add Badge</p>
+                <p className="text-[11px] font-black text-gray-300 uppercase tracking-tight group-hover:text-brand-485">Add Badge</p>
                 <p className="text-[9px] font-bold text-gray-300">Create New Tier</p>
               </div>
             </div>
@@ -353,7 +353,7 @@ const RewardsPage = () => {
             </div>
             <div className="flex gap-6">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-[#633ECD] rounded-[2px]" />
+                <div className="w-3 h-3 bg-brand-485 rounded-[2px]" />
                 <span className="text-[10px] font-black uppercase tracking-widest text-gray-500">Ideal</span>
               </div>
               <div className="flex items-center gap-2">
@@ -368,11 +368,11 @@ const RewardsPage = () => {
               <div key={i}>
                 <div className="flex justify-between items-center mb-3">
                   <p className="text-xs font-black text-zinc-800 tracking-tight">{item.type}</p>
-                  <p className="text-xs font-black text-[#633ECD]">{item.current}% ACTIVE</p>
+                  <p className="text-xs font-black text-brand-485">{item.current}% ACTIVE</p>
                 </div>
                 <div className="h-1.5 bg-[#E9E8E7] rounded-full relative">
                   <div 
-                    className="absolute h-full bg-[#633ECD] rounded-full z-10 transition-all duration-1000"
+                    className="absolute h-full bg-brand-485 rounded-full z-10 transition-all duration-1000"
                     style={{ width: `${item.current}%` }}
                   />
                   <div 
@@ -412,7 +412,7 @@ const RewardsPage = () => {
                     placeholder="e.g. NIGHT_OWL"
                     value={newBadge.badgeKey}
                     onChange={e => setNewBadge({...newBadge, badgeKey: e.target.value.toUpperCase().replace(/\s+/g, '_')})}
-                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-[#633ECD] transition-all font-mono"
+                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-brand-485 transition-all font-mono"
                   />
                   <p className="text-[9px] text-gray-400 mt-1 font-bold">Unique identifier — uppercase, underscores only</p>
                 </div>
@@ -426,7 +426,7 @@ const RewardsPage = () => {
                     placeholder="e.g. Night Owl"
                     value={newBadge.displayName}
                     onChange={e => setNewBadge({...newBadge, displayName: e.target.value})}
-                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-[#633ECD] transition-all"
+                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-brand-485 transition-all"
                   />
                 </div>
 
@@ -437,7 +437,7 @@ const RewardsPage = () => {
                     placeholder="Describe the achievement..."
                     value={newBadge.description}
                     onChange={e => setNewBadge({...newBadge, description: e.target.value})}
-                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-[#633ECD] transition-all resize-none"
+                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-brand-485 transition-all resize-none"
                   />
                 </div>
 
@@ -446,7 +446,7 @@ const RewardsPage = () => {
                   <select
                     value={newBadge.rarity}
                     onChange={e => setNewBadge({...newBadge, rarity: e.target.value})}
-                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-[#633ECD] transition-all"
+                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-brand-485 transition-all"
                   >
                     <option value="COMMON">COMMON</option>
                     <option value="RARE">RARE</option>
@@ -460,7 +460,7 @@ const RewardsPage = () => {
                   <select
                     value={newBadge.ruleType}
                     onChange={e => setNewBadge({...newBadge, ruleType: e.target.value})}
-                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-[#633ECD] transition-all"
+                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-brand-485 transition-all"
                   >
                     <option value="TOTAL_SESSIONS">Total Sessions</option>
                     <option value="STREAK_DAYS">Streak Days</option>
@@ -480,7 +480,7 @@ const RewardsPage = () => {
                     min="1"
                     value={newBadge.ruleThreshold}
                     onChange={e => setNewBadge({...newBadge, ruleThreshold: parseInt(e.target.value) || 1})}
-                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-[#633ECD] transition-all"
+                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-brand-485 transition-all"
                   />
                   <p className="text-[9px] text-gray-400 mt-1 font-bold">Value required to earn this badge</p>
                 </div>
@@ -493,7 +493,7 @@ const RewardsPage = () => {
                     max="100"
                     value={newBadge.targetPercentage}
                     onChange={e => setNewBadge({...newBadge, targetPercentage: parseFloat(e.target.value) || 0})}
-                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-[#633ECD] transition-all"
+                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-brand-485 transition-all"
                   />
                 </div>
 
@@ -507,7 +507,7 @@ const RewardsPage = () => {
                         <Award className="text-gray-300" size={32} />
                       )}
                     </div>
-                    <label className={`cursor-pointer bg-white border-2 border-[#633ECD] text-[#633ECD] px-6 py-3 rounded-xl text-sm font-bold hover:bg-indigo-50 transition-all flex items-center gap-2 ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
+                    <label className={`cursor-pointer bg-white border-2 border-brand-485 text-brand-485 px-6 py-3 rounded-xl text-sm font-bold hover:bg-indigo-50 transition-all flex items-center gap-2 ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
                       <Upload size={18} />
                       {newBadgeImage ? 'Change Asset' : 'Upload Asset'}
                       <input type="file" className="hidden" onChange={handleNewBadgeImageSelect} accept="image/*" />
@@ -524,7 +524,7 @@ const RewardsPage = () => {
 
               <button
                 type="submit"
-                className="w-full bg-[#633ECD] text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-indigo-100 hover:bg-[#572FC1] transition-all"
+                className="w-full bg-brand-485 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-indigo-100 hover:bg-brand-530 transition-all"
               >
                 Create Badge
               </button>
@@ -557,7 +557,7 @@ const RewardsPage = () => {
                     type="text"
                     value={editingBadge.displayName}
                     onChange={e => setEditingBadge({...editingBadge, displayName: e.target.value})}
-                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-[#633ECD] transition-all"
+                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-brand-485 transition-all"
                   />
                 </div>
 
@@ -567,7 +567,7 @@ const RewardsPage = () => {
                     rows={3}
                     value={editingBadge.description}
                     onChange={e => setEditingBadge({...editingBadge, description: e.target.value})}
-                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-[#633ECD] transition-all resize-none"
+                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-brand-485 transition-all resize-none"
                   />
                 </div>
 
@@ -576,7 +576,7 @@ const RewardsPage = () => {
                   <select 
                     value={editingBadge.rarity}
                     onChange={e => setEditingBadge({...editingBadge, rarity: e.target.value})}
-                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-[#633ECD] transition-all"
+                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-brand-485 transition-all"
                   >
                     <option value="COMMON">COMMON</option>
                     <option value="RARE">RARE</option>
@@ -591,7 +591,7 @@ const RewardsPage = () => {
                     type="number"
                     value={editingBadge.targetPercentage}
                     onChange={e => setEditingBadge({...editingBadge, targetPercentage: parseFloat(e.target.value)})}
-                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-[#633ECD] transition-all"
+                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-brand-485 transition-all"
                   />
                 </div>
 
@@ -600,7 +600,7 @@ const RewardsPage = () => {
                   <select 
                     value={editingBadge.ruleType || "TOTAL_SESSIONS"}
                     onChange={e => setEditingBadge({...editingBadge, ruleType: e.target.value})}
-                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-[#633ECD] transition-all"
+                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-brand-485 transition-all"
                   >
                     <option value="TOTAL_SESSIONS">Total Sessions</option>
                     <option value="STREAK_DAYS">Streak Days</option>
@@ -620,7 +620,7 @@ const RewardsPage = () => {
                     min="1"
                     value={editingBadge.ruleThreshold || 1}
                     onChange={e => setEditingBadge({...editingBadge, ruleThreshold: parseInt(e.target.value) || 1})}
-                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-[#633ECD] transition-all"
+                    className="w-full bg-[#f8f9fc] border-none rounded-xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-brand-485 transition-all"
                   />
                   <p className="text-[9px] text-gray-400 mt-1 font-bold">Value required to earn this badge</p>
                 </div>
@@ -635,7 +635,7 @@ const RewardsPage = () => {
     <Award className="text-gray-300" size={32} />
   )}
 </div>
-                    <label className={`cursor-pointer bg-white border-2 border-[#633ECD] text-[#633ECD] px-6 py-3 rounded-xl text-sm font-bold hover:bg-indigo-50 transition-all flex items-center gap-2 ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
+                    <label className={`cursor-pointer bg-white border-2 border-brand-485 text-brand-485 px-6 py-3 rounded-xl text-sm font-bold hover:bg-indigo-50 transition-all flex items-center gap-2 ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
                       <Upload size={18} />
                       {uploading ? 'Uploading...' : 'Upload New Asset'}
                       <input type="file" className="hidden" onChange={handleImageUpload} accept="image/*" />
@@ -647,7 +647,7 @@ const RewardsPage = () => {
               <div className="flex gap-4">
                 <button 
                   type="submit"
-                  className="flex-1 bg-[#633ECD] text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-indigo-100 hover:bg-[#572FC1] transition-all"
+                  className="flex-1 bg-brand-485 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-indigo-100 hover:bg-brand-530 transition-all"
                 >
                   Save Configuration
                 </button>
@@ -660,7 +660,7 @@ const RewardsPage = () => {
                         text: "You won't be able to revert this!",
                         icon: "warning",
                         showCancelButton: true,
-                        confirmButtonColor: "#633ECD",
+                        confirmButtonColor: "rgb(var(--brand-485))",
                         cancelButtonColor: "#ef4444",
                         confirmButtonText: "Yes, delete it!"
                       }).then(async (result) => {

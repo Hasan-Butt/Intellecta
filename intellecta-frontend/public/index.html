@@ -20,13 +20,11 @@
       (function() {
         try {
           var saved = localStorage.getItem('intellecta_theme');
-          if (saved === 'dark') {
-            document.documentElement.classList.add('dark');
-            document.documentElement.setAttribute('data-theme', 'dark');
-            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#121118');
-          } else {
-            document.documentElement.classList.remove('dark');
-            document.documentElement.setAttribute('data-theme', 'light');
+          var addressBar = { dark: '#121118', playful: '#FFF9F0' }[saved];
+          document.documentElement.setAttribute('data-theme', addressBar ? saved : 'light');
+          if (addressBar) {
+            document.documentElement.classList.add(saved);
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', addressBar);
           }
         } catch (e) {}
       })();

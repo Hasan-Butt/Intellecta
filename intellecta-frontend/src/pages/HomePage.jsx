@@ -307,7 +307,7 @@ function Hero() {
 
           <motion.div initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.8, duration: 0.7 }}
-            style={{ background: "linear-gradient(145deg,#1DA8B8 0%,#53D2E0 60%,#7EEAF4 100%)", borderRadius: 20, padding: "26px 26px 22px", boxShadow: "0 16px 60px rgba(83,210,224,0.4)", color: "white", position: "relative", overflow: "hidden" }}>
+            style={{ background: "linear-gradient(145deg,var(--hp-cyan-dark) 0%,var(--hp-cyan) 60%,var(--hp-cyan-light) 100%)", borderRadius: 20, padding: "26px 26px 22px", boxShadow: "0 16px 60px rgba(83,210,224,0.4)", color: "white", position: "relative", overflow: "hidden" }}>
             <div style={{ position: "absolute", top: -24, right: -24, width: 130, height: 130, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }} />
             <div style={{ position: "absolute", bottom: -28, right: 32, width: 90, height: 90, borderRadius: "50%", background: "rgba(255,255,255,0.05)" }} />
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.09em", textTransform: "uppercase", opacity: 0.65, marginBottom: 6 }}>CURRENT STANDING</div>
@@ -345,7 +345,7 @@ function Ticker() {
   const items = ["Deep Work Sessions", "Study Planning", "Smart Notes", "Distraction Analytics", "Coverage Tracker", "Quiz Engine", "Global Leaderboard", "Focus Intensity", "Peer Comparison", "Exam Prep", "Strategic Planning", "Scholar Streaks", "Lofi Music", "Theme Changer"];
   const doubled = [...items, ...items];
   return (
-    <div className="hp-ticker" style={{ background: "linear-gradient(135deg,#1DA8B8 0%,#53D2E0 100%)", padding: "13px 0", overflow: "hidden", boxShadow: "0 4px 20px rgba(83,210,224,0.28)" }}>
+    <div className="hp-ticker" style={{ background: "linear-gradient(135deg,var(--hp-cyan-dark) 0%,var(--hp-cyan) 100%)", padding: "13px 0", overflow: "hidden", boxShadow: "0 4px 20px rgba(83,210,224,0.28)" }}>
       <div className="hp-ticker-track" style={{ display: "flex", width: "max-content" }}>
         {doubled.map((item, i) => (
           <span key={i} className="syne" style={{ fontSize: 11.5, fontWeight: 700, whiteSpace: "nowrap", padding: "0 1.8rem", color: "rgba(255,255,255,0.92)", letterSpacing: "0.06em", textTransform: "uppercase" }}>
@@ -726,7 +726,7 @@ function CtaSection() {
     <InViewSection style={{ padding: "7rem 2rem" }}>
       <div style={{ maxWidth: 860, margin: "0 auto", textAlign: "center" }}>
         <motion.div variants={fadeUp} custom={0}
-          style={{ background: "linear-gradient(145deg,#1DA8B8 0%,#53D2E0 55%,#7EEAF4 100%)", borderRadius: 28, padding: "5rem 3rem", boxShadow: "0 30px 90px rgba(29,168,184,0.42)", position: "relative", overflow: "hidden" }}>
+          style={{ background: "linear-gradient(145deg,var(--hp-cyan-dark) 0%,var(--hp-cyan) 55%,var(--hp-cyan-light) 100%)", borderRadius: 28, padding: "5rem 3rem", boxShadow: "0 30px 90px rgba(29,168,184,0.42)", position: "relative", overflow: "hidden" }}>
           <div style={{ position: "absolute", top: -60, right: -60, width: 220, height: 220, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }} />
           <div style={{ position: "absolute", bottom: -40, left: -40, width: 160, height: 160, borderRadius: "50%", background: "rgba(255,255,255,0.05)" }} />
 
