@@ -1,8 +1,7 @@
 package com.intellecta.intellecta_backend;
 
 import com.intellecta.intellecta_backend.ai.AiException;
-import com.intellecta.intellecta_backend.ai.AiProvider;
-import com.intellecta.intellecta_backend.ai.AiRequest;
+import com.intellecta.intellecta_backend.ai.FakeAiProvider;
 import com.intellecta.intellecta_backend.enums.UserRoles;
 import com.intellecta.intellecta_backend.model.Notes;
 import com.intellecta.intellecta_backend.model.User;
@@ -10,14 +9,11 @@ import com.intellecta.intellecta_backend.repository.NotesRepository;
 import com.intellecta.intellecta_backend.repository.PracticeQuizRepository;
 import com.intellecta.intellecta_backend.repository.UserRepository;
 import com.intellecta.intellecta_backend.util.JwtUtil;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -46,43 +42,12 @@ class PracticeQuizFlowTest {
     private static final String GOOD_QUESTION = """
         {"question":"What do plants absorb?","options":["Light","Sound","Sand","Iron"],"correctOptionIndex":0,"explanation":"The note says so."}""";
 
-    /** Answers with JSON set by the test, in the structure the request asks for. */
-    static class FakeProvider implements AiProvider {
-        volatile String answer;
-        volatile AiException failure;
-        volatile AiRequest<?> lastRequest;
-
-        @Override
-        public String id() {
-            return "fake";
-        }
-
-        @Override
-        public <T> T generate(AiRequest<T> request) {
-            lastRequest = request;
-            if (failure != null) throw failure;
-            try {
-                return new ObjectMapper().readValue(answer, request.answerType());
-            } catch (Exception e) {
-                throw new IllegalStateException(e);
-            }
-        }
-    }
-
-    @TestConfiguration
-    static class Config {
-        @Bean
-        FakeProvider fakeProvider() {
-            return new FakeProvider();
-        }
-    }
-
     @Autowired private MockMvc mvc;
     @Autowired private UserRepository userRepository;
     @Autowired private NotesRepository notesRepository;
     @Autowired private PracticeQuizRepository practiceQuizRepository;
     @Autowired private JwtUtil jwtUtil;
-    @Autowired private FakeProvider ai;
+    @Autowired private FakeAiProvider ai;
 
     private User sara;
     private Long noteId;
@@ -92,8 +57,7 @@ class PracticeQuizFlowTest {
         sara = newStudent();
         noteId = note("<p>Photosynthesis &amp; light</p><img src=\"data:image/png;base64,AAAA\"><p>"
             + "Plants absorb light and turn it into sugar. ".repeat(4) + "</p>");
-        ai.failure = null;
-        ai.answer = "{\"questions\":[" + GOOD_QUESTION + "]}";
+        ai.reset("{\"questions\":[" + GOOD_QUESTION + "]}");
     }
 
     private User newStudent() {

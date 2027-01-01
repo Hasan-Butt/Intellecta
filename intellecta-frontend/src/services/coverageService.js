@@ -1,4 +1,5 @@
 import api from "./api";
+import { AI_TIMEOUT_MS } from "./aiService";
 
 // Topics
 export const getTopicsBySubject = (subjectId) =>
@@ -41,3 +42,12 @@ export const toggleChecklistItem = (itemId) =>
 
 export const deleteChecklistItem = (itemId) =>
   api.delete(`/checklist/${itemId}`);
+// Course outline. Nothing is saved until the student confirms the topics.
+export const suggestTopicsFromSyllabus = (subjectId, pdfFile) =>
+  api.post(`/topics/subject/${subjectId}/suggestions`, pdfFile, {
+    headers: { "Content-Type": "application/pdf" },
+    timeout: AI_TIMEOUT_MS,
+  });
+
+export const createTopics = (subjectId, examId, topics) =>
+  api.post(`/topics/subject/${subjectId}/bulk`, { examId, topics });

@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -22,6 +23,8 @@ class AnthropicProviderTest {
     record Capital(String city) {}
 
     private static final AiRequest<Capital> REQUEST = new AiRequest<>("Name the capital.", "Pakistan", Capital.class);
+    private static final AiRequest<Capital> PDF_REQUEST =
+        new AiRequest<>("Name the capital.", "Pakistan", "%PDF-1".getBytes(), Capital.class);
 
     private HttpServer server;
     private AnthropicProvider provider;
@@ -68,6 +71,26 @@ class AnthropicProviderTest {
         assertThat(provider.generate(REQUEST)).isEqualTo(new Capital("Islamabad"));
         assertThat(sentKey).isEqualTo("Bearer test-key");
         assertThat(sentBody).contains("claude-opus-5-6", "Name the capital.", "Pakistan", "json_schema", "\"city\"");
+    }
+
+    @Test
+    void sendsAPdfAsADocument() {
+        response = message("end_turn", "{\"city\":\"Islamabad\"}");
+
+        provider.generate(PDF_REQUEST);
+
+        assertThat(sentBody).contains("\"type\":\"document\"", "application/pdf",
+            Base64.getEncoder().encodeToString("%PDF-1".getBytes()));
+    }
+
+    @Test
+    void aPdfTheServiceCannotOpenIsTheDocumentsFault() {
+        status = 400;
+        response = "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"password\"}}";
+
+        assertThatThrownBy(() -> provider.generate(PDF_REQUEST))
+            .isInstanceOfSatisfying(AiException.class, e -> assertThat(e.getCode()).isEqualTo("AI_NO_ANSWER"));
+        assertUnavailable();
     }
 
     @ParameterizedTest

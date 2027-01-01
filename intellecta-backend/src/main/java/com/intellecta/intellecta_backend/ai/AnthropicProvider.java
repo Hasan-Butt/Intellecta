@@ -3,10 +3,13 @@ package com.intellecta.intellecta_backend.ai;
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.anthropic.errors.AnthropicException;
+import com.anthropic.errors.BadRequestException;
 import com.anthropic.errors.PermissionDeniedException;
 import com.anthropic.errors.RateLimitException;
 import com.anthropic.errors.UnauthorizedException;
 import com.anthropic.models.beta.AnthropicBeta;
+import com.anthropic.models.beta.messages.BetaBase64PdfSource;
+import com.anthropic.models.beta.messages.BetaContentBlockParam;
 import com.anthropic.models.beta.messages.BetaOutputConfig;
 import com.anthropic.models.beta.messages.BetaStopReason;
 import com.anthropic.models.beta.messages.MessageCreateParams;
@@ -17,6 +20,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.util.Base64;
+import java.util.List;
 import java.util.function.Supplier;
 
 /** Claude, through Anthropic's Java SDK. */
@@ -55,7 +60,7 @@ public class AnthropicProvider implements AiProvider {
             .model(properties.model())
             .maxTokens(MAX_TOKENS)
             .system(request.instructions())
-            .addUserMessage(request.material())
+            .addUserMessageOfContentBlockParams(contentOf(request))
             // Lets another Claude model answer when a safety filter wrongly stops the first one.
             .fallbacksDefault()
             .addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01)
@@ -69,10 +74,21 @@ public class AnthropicProvider implements AiProvider {
         } catch (RateLimitException e) {
             log.warn("The AI service is rate limiting this server");
             throw AiException.unavailable();
+        } catch (BadRequestException e) {
+            log.warn("The AI service refused a request: {}", e.getMessage());
+            // Usually a PDF it cannot open, such as one with a password.
+            throw request.pdf() != null ? AiException.noAnswer() : AiException.unavailable();
         } catch (AnthropicException e) {
             log.warn("AI request failed: {}", e.getClass().getSimpleName());
             throw AiException.unavailable();
         }
+    }
+
+    private static List<BetaContentBlockParam> contentOf(AiRequest<?> request) {
+        BetaContentBlockParam text = BetaContentBlockParam.ofText(request.material());
+        if (request.pdf() == null) return List.of(text);
+        String pdf = Base64.getEncoder().encodeToString(request.pdf());
+        return List.of(BetaContentBlockParam.ofDocument(BetaBase64PdfSource.builder().data(pdf).build()), text);
     }
 
     private static <T> T answerOf(StructuredMessage<T> message) {

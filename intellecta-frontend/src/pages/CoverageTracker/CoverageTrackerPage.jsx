@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import Swal from 'sweetalert2';
 import {
   Plus, ChevronDown, ChevronRight, AlertTriangle,
-  Check, Trash2, X, Loader2, BookOpen, CalendarClock,
+  Check, Trash2, X, Loader2, BookOpen, CalendarClock, FileText,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import Navbar from "../../components/dashboard/Navbar";
@@ -16,6 +16,7 @@ import {
   getChecklistByExam, createChecklistItem, toggleChecklistItem, deleteChecklistItem,
 } from "../../services/coverageService";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import SyllabusImport from "./SyllabusImport";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -544,6 +545,7 @@ const CoverageTrackerPage = () => {
 
   // Modals
   const [topicModal, setTopicModal] = useState(false);
+  const [syllabusModal, setSyllabusModal] = useState(false);
   const [examModal, setExamModal] = useState(false);
   const [examDetailModal, setExamDetailModal] = useState(null);
 
@@ -1067,6 +1069,14 @@ const CoverageTrackerPage = () => {
                     >
                       <Plus size={14} /> Add Topic
                     </button>
+                    {activeSubject && (
+                      <button
+                        onClick={() => setSyllabusModal(true)}
+                        className="w-full flex items-center justify-center gap-2 px-5 py-4 text-[#7c3aed] text-xs font-black hover:bg-[#f5f3ff] transition-colors border-t border-gray-50"
+                      >
+                        <FileText size={14} /> Import from a course outline
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -1403,6 +1413,22 @@ const CoverageTrackerPage = () => {
       </Modal>
 
       {/* ── Add Exam Modal ── */}
+      <Modal
+        isOpen={syllabusModal}
+        onClose={() => setSyllabusModal(false)}
+        title="Topics from a Course Outline"
+        wide
+      >
+        <SyllabusImport
+          subject={activeSubject}
+          exams={exams}
+          onAdded={() => {
+            setSyllabusModal(false);
+            fetchTopics(activeSubject.id);
+          }}
+        />
+      </Modal>
+
       <Modal
         isOpen={examModal}
         onClose={() => setExamModal(false)}
