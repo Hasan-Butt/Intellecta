@@ -27,6 +27,3 @@ export const togglePin = (noteId) =>
 
 export const flagForReview = (noteId) =>
   api.patch(`/notes/user/${uid()}/${noteId}/review`);
-
-export const getReviewQueue = () =>
-  api.get(`/notes/user/${uid()}/review-queue`);

@@ -4,6 +4,8 @@ import com.intellecta.intellecta_backend.enums.TopicStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDate;
+
 @Entity
 @Table(name = "topics")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
@@ -31,4 +33,15 @@ public class Topic {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "exam_id", nullable = true)
     private Exam exam;
+
+    /** Null while the topic is not waiting for a review. */
+    @Embedded
+    private ReviewSchedule review;
+
+    /** Learning a topic plans its reviews, and going back to studying it cancels them. */
+    public void changeStatus(TopicStatus newStatus, LocalDate today) {
+        if (!newStatus.isLearned()) review = null;
+        else if (!status.isLearned()) review = ReviewSchedule.start(today);
+        status = newStatus;
+    }
 }

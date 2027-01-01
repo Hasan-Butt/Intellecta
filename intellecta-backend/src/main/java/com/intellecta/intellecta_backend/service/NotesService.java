@@ -12,6 +12,4 @@ public interface NotesService {
     void deleteNote(Long userId, Long noteId);
     List<NoteResponse> searchNotes(Long userId, String q, String tag);
     NoteResponse flagForReview(Long userId, Long noteId);
-    NoteResponse togglePin(Long userId, Long noteId);
-    List<NoteResponse> getReviewQueue(Long userId);
-}
+    NoteResponse togglePin(Long userId, Long noteId);}

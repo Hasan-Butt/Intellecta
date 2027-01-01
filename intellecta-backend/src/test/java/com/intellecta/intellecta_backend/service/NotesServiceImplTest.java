@@ -258,16 +258,4 @@ class NotesServiceImplTest {
         assertThat(service.searchNotes(1L, keyword, tag)).extracting(NoteResponse::getId).containsExactly(5L);
         verifyNoMoreInteractions(notesRepository);
     }
-
-    @Test
-    void reviewQueueContainsTheFlaggedNotes() {
-        Notes flagged = noteOwnedBy(1L);
-        flagged.setFlaggedForReview(true);
-        when(notesRepository.findByUserIdAndFlaggedForReviewTrue(1L)).thenReturn(List.of(flagged));
-
-        assertThat(service.getReviewQueue(1L)).singleElement().satisfies(note -> {
-            assertThat(note.getId()).isEqualTo(5L);
-            assertThat(note.isFlaggedForReview()).isTrue();
-        });
-    }
 }

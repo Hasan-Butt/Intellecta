@@ -73,7 +73,7 @@ test("adding a review item creates a flagged note and shows it in the queue", as
   });
   renderPage(<DashboardPage />);
 
-  expect(await screen.findByText("No items flagged for review")).toBeInTheDocument();
+  expect(await screen.findByText("Nothing is due for review")).toBeInTheDocument();
   userEvent.click(screen.getByRole("button", { name: "Add Item" }));
   const submit = screen.getByRole("button", { name: "Add to Review Queue" });
   expect(submit).toBeDisabled();
@@ -135,7 +135,7 @@ test("a new student sees the empty states", async () => {
   mockApi(api, { "GET /dashboard/user/7": { username: "Sara" } });
   renderPage(<DashboardPage />);
 
-  expect(await screen.findByText("No items flagged for review")).toBeInTheDocument();
+  expect(await screen.findByText("Nothing is due for review")).toBeInTheDocument();
   expect(screen.getByText(/No upcoming exams/)).toBeInTheDocument();
   expect(screen.getByText("None logged")).toBeInTheDocument();
 });
