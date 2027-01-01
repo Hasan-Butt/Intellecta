@@ -11,5 +11,7 @@ public interface TopicRepository extends JpaRepository<Topic, Long> {
     List<Topic> findBySubjectIdAndExamIsNullOrderByIdAsc(Long subjectId);
     @EntityGraph(attributePaths = "subject")
     List<Topic> findBySubjectUserIdAndReviewDueOnIsNotNull(Long userId);
+    @EntityGraph(attributePaths = {"subject", "exam"})
+    List<Topic> findBySubjectUserId(Long userId);
     boolean existsByExamId(Long examId);
 }
