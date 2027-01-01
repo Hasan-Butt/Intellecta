@@ -2,7 +2,6 @@ package com.intellecta.intellecta_backend.dto.response;
 
 import java.util.List;
 
-import com.intellecta.intellecta_backend.enums.BadgeType;
 
 import lombok.Builder;
 import lombok.Data;

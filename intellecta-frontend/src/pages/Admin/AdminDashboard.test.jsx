@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import AdminDashboard from "./adminDashboard";
+import AdminDashboard from "./AdminDashboard";
 import api from "../../services/api";
 import { httpError, logInAs, mockApi, renderPage } from "../../test-utils/renderPage";
 

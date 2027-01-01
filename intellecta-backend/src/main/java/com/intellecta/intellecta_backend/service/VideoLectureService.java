@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.service;
 
+import lombok.extern.slf4j.Slf4j;
 import com.intellecta.intellecta_backend.dto.request.VideoLectureRequest;
 import com.intellecta.intellecta_backend.dto.response.VideoLectureResponse;
 import com.intellecta.intellecta_backend.model.User;
@@ -15,6 +16,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class VideoLectureService {
@@ -69,7 +71,7 @@ public class VideoLectureService {
                 null
             );
         } catch (Exception e) {
-            System.err.println("Failed to send lecture notification: " + e.getMessage());
+            log.warn("Failed to send lecture notification", e);
         }
 
         return toResponse(saved);

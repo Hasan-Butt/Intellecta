@@ -53,3 +53,5 @@ coverage/
 # Backup files
 *.bak
 *~
+# Office lock files
+~$*

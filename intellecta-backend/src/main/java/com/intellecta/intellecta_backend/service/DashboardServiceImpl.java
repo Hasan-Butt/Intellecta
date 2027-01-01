@@ -22,7 +22,6 @@ import com.intellecta.intellecta_backend.dto.response.FocusDayDTO;
 import com.intellecta.intellecta_backend.dto.response.LeaderboardEntryDTO;
 import com.intellecta.intellecta_backend.dto.response.ReviewItemDTO;
 import com.intellecta.intellecta_backend.dto.response.ScheduleBlockDTO;
-import com.intellecta.intellecta_backend.model.Achievement;
 import com.intellecta.intellecta_backend.model.Course;
 import com.intellecta.intellecta_backend.model.DistractionEntry;
 import com.intellecta.intellecta_backend.model.StudySession;

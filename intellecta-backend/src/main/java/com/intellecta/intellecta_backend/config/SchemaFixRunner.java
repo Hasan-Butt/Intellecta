@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Component;
  * This runner makes course_id nullable on every startup (ALTER TABLE is
  * idempotent for nullability changes on SQL Server).
  */
+@Slf4j
 @Component
 public class SchemaFixRunner implements ApplicationRunner {
 
@@ -48,11 +50,11 @@ public class SchemaFixRunner implements ApplicationRunner {
                 jdbcTemplate.execute(
                     "ALTER TABLE video_lectures ALTER COLUMN course_id BIGINT NULL"
                 );
-                System.out.println("[SchemaFixRunner] Made video_lectures.course_id nullable.");
+                log.info("Made video_lectures.course_id nullable");
             }
         } catch (Exception e) {
             // Column may not exist at all (fresh DB) — safe to ignore
-            System.out.println("[SchemaFixRunner] Skipped (column may not exist): " + e.getMessage());
+            log.info("Skipped the video_lectures.course_id fix: {}", e.getMessage());
         }
     }
 }

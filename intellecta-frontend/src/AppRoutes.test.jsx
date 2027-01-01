@@ -9,15 +9,15 @@ jest.mock("./services/api");
 jest.mock("./pages/HomePage", () => () => "HomePage");
 jest.mock("./pages/Auth/Login", () => () => "Auth/Login");
 jest.mock("./pages/Auth/Register", () => () => "Auth/Register");
-jest.mock("./pages/Dashboard/adminDashboard", () => () => "Dashboard/adminDashboard");
+jest.mock("./pages/Admin/AdminDashboard", () => () => "Admin/AdminDashboard");
 jest.mock("./pages/Notes/Notespage", () => () => "Notes/Notespage");
-jest.mock("./pages/Dashboard/Users", () => () => "Dashboard/Users");
-jest.mock("./pages/Dashboard/Content.jsx", () => () => "Dashboard/Content");
-jest.mock("./pages/Dashboard/Analytics.jsx", () => () => "Dashboard/Analytics");
-jest.mock("./pages/Dashboard/PerformanceTrends.jsx", () => () => "Dashboard/PerformanceTrends");
+jest.mock("./pages/Admin/Users", () => () => "Admin/Users");
+jest.mock("./pages/Admin/Content.jsx", () => () => "Admin/Content");
+jest.mock("./pages/Admin/Analytics.jsx", () => () => "Admin/Analytics");
+jest.mock("./pages/Admin/PerformanceTrends.jsx", () => () => "Admin/PerformanceTrends");
 jest.mock("./pages/StudentDashboard/Dashboard", () => () => "StudentDashboard/Dashboard");
 jest.mock("./pages/LightReview/LightReview", () => () => "LightReview/LightReview");
-jest.mock("./pages/Dashboard/CreateQuiz.jsx", () => () => "Dashboard/CreateQuiz");
+jest.mock("./pages/Admin/CreateQuiz.jsx", () => () => "Admin/CreateQuiz");
 jest.mock("./pages/Admin/ManageQuizzes.jsx", () => () => "Admin/ManageQuizzes");
 jest.mock("./pages/Quiz/QuizList", () => () => "Quiz/QuizList");
 jest.mock("./pages/Quiz/AttemptQuiz", () => () => "Quiz/AttemptQuiz");
@@ -30,7 +30,7 @@ jest.mock("./pages/CoverageTracker/CoverageTrackerPage", () => () => "CoverageTr
 jest.mock("./pages/SubjectFolder/SubjectFolderpage", () => () => "SubjectFolder/SubjectFolderpage");
 jest.mock("./pages/FocusSession/Session", () => () => "FocusSession/Session");
 jest.mock("./pages/StudySchedule/StudySchedulePage", () => () => "StudySchedule/StudySchedulePage");
-jest.mock("./pages/AdminRewards/RewardsPage", () => () => "AdminRewards/RewardsPage");
+jest.mock("./pages/Admin/RewardsPage", () => () => "Admin/RewardsPage");
 jest.mock("./pages/StudentAchievements/AchievementsPage", () => () => "StudentAchievements/AchievementsPage");
 jest.mock("./pages/Lectures/AdminLecturesPage", () => () => "Lectures/AdminLecturesPage");
 jest.mock("./pages/Lectures/StudentLecturesPage", () => () => "Lectures/StudentLecturesPage");
@@ -64,15 +64,15 @@ const studentPages = [
 ];
 
 const adminPages = [
-  ["/dashboard", "Dashboard/adminDashboard"],
-  ["/users", "Dashboard/Users"],
-  ["/content", "Dashboard/Content"],
-  ["/analytics", "Dashboard/Analytics"],
-  ["/trends", "Dashboard/PerformanceTrends"],
-  ["/create-quiz", "Dashboard/CreateQuiz"],
+  ["/dashboard", "Admin/AdminDashboard"],
+  ["/users", "Admin/Users"],
+  ["/content", "Admin/Content"],
+  ["/analytics", "Admin/Analytics"],
+  ["/trends", "Admin/PerformanceTrends"],
+  ["/create-quiz", "Admin/CreateQuiz"],
   ["/quiz-submissions", "Admin/ManageQuizzes"],
   ["/admin-lectures", "Lectures/AdminLecturesPage"],
-  ["/rewards", "AdminRewards/RewardsPage"],
+  ["/rewards", "Admin/RewardsPage"],
 ];
 
 const { location } = window;
@@ -120,7 +120,7 @@ test.each(adminPages)("%s sends a student to the student dashboard", async (rout
 test.each(studentPages)("%s sends an admin to the admin dashboard", async (route) => {
   visit(route, admin);
 
-  expect(await screen.findByText("Dashboard/adminDashboard")).toBeInTheDocument();
+  expect(await screen.findByText("Admin/AdminDashboard")).toBeInTheDocument();
 });
 
 test.each(["/notes", "/dashboard"])("%s sends a signed-out visitor to the login page", async (route) => {

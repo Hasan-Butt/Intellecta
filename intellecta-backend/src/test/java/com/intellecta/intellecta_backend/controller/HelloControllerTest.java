@@ -1,4 +1,4 @@
-package com.intellecta.intellecta_backend;
+package com.intellecta.intellecta_backend.controller;
 
 import com.intellecta.intellecta_backend.support.ControllerTestSupport;
 import org.junit.jupiter.api.Test;
