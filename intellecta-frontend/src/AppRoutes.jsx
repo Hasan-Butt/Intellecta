@@ -28,6 +28,7 @@ import AchievementsPage from "./pages/StudentAchievements/AchievementsPage";
 import AdminLecturesPage from "./pages/Lectures/AdminLecturesPage";
 import StudentLecturesPage from "./pages/Lectures/StudentLecturesPage";
 import SettingsPage from "./pages/Settings/SettingsPage";
+import ClassroomCallback from "./pages/Settings/ClassroomCallback";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function AppRoutes() {
@@ -58,6 +59,7 @@ export default function AppRoutes() {
         <Route path="/achievements" element={<AchievementsPage />} />
         <Route path="/lectures" element={<StudentLecturesPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/classroom/callback" element={<ClassroomCallback />} />
       </Route>
 
       {/* Protected Routes (Admin Only) */}

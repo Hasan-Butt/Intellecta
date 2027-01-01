@@ -1,6 +1,7 @@
 package com.intellecta.intellecta_backend.config;
 
 import lombok.extern.slf4j.Slf4j;
+import com.intellecta.intellecta_backend.exception.ClassroomException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -55,6 +56,11 @@ public class GlobalExceptionHandler {
             "error", "Bad Request",
             "message", "\"" + e.getParsedString() + "\" is not a valid date. Use YYYY-MM-DD."
         ));
+    }
+
+    @ExceptionHandler(ClassroomException.class)
+    public ResponseEntity<Map<String, String>> handleClassroom(ClassroomException e) {
+        return ResponseEntity.status(e.getStatus()).body(Map.of("error", e.getCode(), "message", e.getMessage()));
     }
 
     // Intentional "bad request" exceptions thrown by service/controller code
