@@ -1,6 +1,7 @@
 package com.intellecta.intellecta_backend.config;
 
 import lombok.extern.slf4j.Slf4j;
+import com.intellecta.intellecta_backend.ai.AiException;
 import com.intellecta.intellecta_backend.exception.ClassroomException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -60,6 +61,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ClassroomException.class)
     public ResponseEntity<Map<String, String>> handleClassroom(ClassroomException e) {
+        return ResponseEntity.status(e.getStatus()).body(Map.of("error", e.getCode(), "message", e.getMessage()));
+    }
+
+    @ExceptionHandler(AiException.class)
+    public ResponseEntity<Map<String, String>> handleAi(AiException e) {
         return ResponseEntity.status(e.getStatus()).body(Map.of("error", e.getCode(), "message", e.getMessage()));
     }
 

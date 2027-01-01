@@ -98,6 +98,12 @@ const QuizPlatform = () => {
                     {loading ? "Loading Quizzes..." : "Start Latest Quiz"}
                     <ArrowRight size={20} className="transition-transform group-hover:translate-x-1" />
                   </button>
+                  <button
+                    onClick={() => navigate("/practice-quizzes")}
+                    className="px-8 md:px-10 py-4 md:py-5 rounded-2xl font-bold text-base md:text-lg text-white border border-white/40 hover:bg-white/10 transition-colors"
+                  >
+                    My practice quizzes
+                  </button>
                 </div>
               </div>
             </section>

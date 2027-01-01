@@ -22,6 +22,7 @@ jest.mock("./pages/Admin/ManageQuizzes.jsx", () => () => "Admin/ManageQuizzes");
 jest.mock("./pages/Quiz/QuizList", () => () => "Quiz/QuizList");
 jest.mock("./pages/Quiz/AttemptQuiz", () => () => "Quiz/AttemptQuiz");
 jest.mock("./pages/Quiz/Result", () => () => "Quiz/Result");
+jest.mock("./pages/PracticeQuiz/PracticeQuizzesPage", () => () => "PracticeQuiz/PracticeQuizzesPage");
 jest.mock("./pages/Leaderboard/leaderboard", () => () => "Leaderboard/leaderboard");
 jest.mock("./pages/Leaderboard/peerComparison", () => () => "Leaderboard/peerComparison");
 jest.mock("./pages/DistractionLog/distraction", () => () => "DistractionLog/distraction");
@@ -48,6 +49,7 @@ const studentPages = [
   ["/notes", "Notes/Notespage"],
   ["/quiz", "Quiz/QuizList"],
   ["/AttemptQuiz", "Quiz/AttemptQuiz"],
+  ["/practice-quizzes", "PracticeQuiz/PracticeQuizzesPage"],
   ["/Result", "Quiz/Result"],
   ["/results", "Quiz/Result"],
   ["/leaderboard", "Leaderboard/leaderboard"],
