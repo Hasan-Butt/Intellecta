@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.intellecta.intellecta_backend.dto.request.CourseRequest;
 import com.intellecta.intellecta_backend.dto.response.CourseResponse;
@@ -22,8 +23,10 @@ public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
     private final UserRepository   userRepository;
+    private final CourseSubjectLinker courseSubjectLinker;
 
     @Override
+    @Transactional
     public CourseResponse addCourse(Long userId, CourseRequest req) {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new RuntimeException("User not found: " + userId));
@@ -31,6 +34,7 @@ public class CourseServiceImpl implements CourseService {
         Course course = Course.builder()
             .user(user)
             .courseName(req.getCourseName())
+            .subject(courseSubjectLinker.findOrCreateSubject(user, req.getCourseName()))
             .examDate(req.getExamDate())
             .difficulty(req.getDifficulty())
             .plannedHoursPerDay(req.getPlannedHoursPerDay() > 0
@@ -62,6 +66,7 @@ public class CourseServiceImpl implements CourseService {
             : -1;
         return CourseResponse.builder()
             .id(c.getId())
+            .subjectId(c.getSubject() != null ? c.getSubject().getId() : null)
             .courseName(c.getCourseName())
             .examDate(c.getExamDate())
             .difficulty(c.getDifficulty())

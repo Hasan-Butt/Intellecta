@@ -6,6 +6,7 @@ import com.intellecta.intellecta_backend.model.Exam;
 import com.intellecta.intellecta_backend.model.Subject;
 import com.intellecta.intellecta_backend.repository.ExamRepository;
 import com.intellecta.intellecta_backend.repository.SubjectRepository;
+import com.intellecta.intellecta_backend.repository.TopicRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +23,7 @@ public class ExamServiceImpl implements ExamService {
 
     private final ExamRepository examRepository;
     private final SubjectRepository subjectRepository;
+    private final TopicRepository topicRepository;
 
     @Override
     public ExamResponse createExam(ExamRequest request) {
@@ -63,6 +65,10 @@ public class ExamServiceImpl implements ExamService {
         Exam exam = examRepository.findById(examId)
             .orElseThrow(() -> new RuntimeException("Exam not found"));
         SecurityUtils.validateUser(exam.getSubject().getUser().getId());
+
+        if (topicRepository.existsByExamId(examId)) {
+            throw new IllegalStateException("This exam still has topics linked to it. Remove them first.");
+        }
 
         examRepository.delete(exam);
     }

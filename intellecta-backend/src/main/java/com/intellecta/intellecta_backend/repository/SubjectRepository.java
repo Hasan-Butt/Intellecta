@@ -8,6 +8,6 @@ import java.util.Optional;
 public interface SubjectRepository extends JpaRepository<Subject, Long> {
     List<Subject> findByUserIdOrderBySemesterAscNameAsc(Long userId);
     Optional<Subject> findByUserIdAndNameAndSemester(Long userId, String name, String semester);
+    Optional<Subject> findFirstByUserIdAndNameIgnoreCaseOrderByIdDesc(Long userId, String name);
     long countByUserId(Long userId);
-
 }

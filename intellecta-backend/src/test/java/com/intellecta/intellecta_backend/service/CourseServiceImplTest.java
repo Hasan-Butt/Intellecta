@@ -4,6 +4,7 @@ import com.intellecta.intellecta_backend.dto.request.CourseRequest;
 import com.intellecta.intellecta_backend.dto.response.CourseResponse;
 import com.intellecta.intellecta_backend.enums.CourseDifficulty;
 import com.intellecta.intellecta_backend.model.Course;
+import com.intellecta.intellecta_backend.model.Subject;
 import com.intellecta.intellecta_backend.repository.CourseRepository;
 import com.intellecta.intellecta_backend.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -32,6 +34,7 @@ class CourseServiceImplTest {
 
     @Mock private CourseRepository courseRepository;
     @Mock private UserRepository userRepository;
+    @Mock private CourseSubjectLinker courseSubjectLinker;
     @InjectMocks private CourseServiceImpl service;
 
     private CourseRequest request(double plannedHours) {
@@ -51,12 +54,14 @@ class CourseServiceImplTest {
     void addSavesTheCourseForTheUser() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(student(1L)));
         when(courseRepository.save(any(Course.class))).then(returnsFirstArg());
+        when(courseSubjectLinker.findOrCreateSubject(any(), eq("Calculus"))).thenReturn(Subject.builder().id(4L).build());
 
         CourseResponse response = service.addCourse(1L, request(3.5));
 
         ArgumentCaptor<Course> saved = ArgumentCaptor.forClass(Course.class);
         verify(courseRepository).save(saved.capture());
         assertThat(saved.getValue().getUser().getId()).isEqualTo(1L);
+        assertThat(response.getSubjectId()).isEqualTo(4L);
         assertThat(response.getCourseName()).isEqualTo("Calculus");
         assertThat(response.getDifficulty()).isEqualTo(CourseDifficulty.HARD);
         assertThat(response.getPlannedHoursPerDay()).isEqualTo(3.5);

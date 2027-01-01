@@ -143,7 +143,7 @@ const ContentPage = () => {
 
   const deleteTopic = async (topicId) => {
     try {
-      await api.delete(`/topics/${topicId}`);
+      await api.delete(`/content/topics/${topicId}`);
       fetchContent();
     } catch (error) {
       console.error("Failed to delete topic:", error);

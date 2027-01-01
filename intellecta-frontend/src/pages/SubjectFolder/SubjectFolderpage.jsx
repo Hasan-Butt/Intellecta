@@ -600,6 +600,11 @@ const SubjectFolderpage = () => {
           await fetchSubjects();
         } catch (err) {
           console.error("Failed to delete subject:", err);
+          Swal.fire({
+            icon: 'error',
+            title: 'Could not delete',
+            text: err.response?.data?.message || 'Failed to delete the subject. Please try again.',
+          });
         }
       }
     );

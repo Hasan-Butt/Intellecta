@@ -29,6 +29,13 @@ public class Course {
 
     private LocalDate examDate;
 
+    // The subject whose topics and exams the coverage tracker shows for this course.
+    // Nullable only because courses saved before this link existed have none until
+    // CourseSubjectBackfill runs.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "subject_id")
+    private Subject subject;
+
     @Enumerated(EnumType.STRING)
     @ColumnDefault("'MEDIUM'")
     @Builder.Default

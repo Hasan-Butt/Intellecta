@@ -12,6 +12,7 @@ import com.intellecta.intellecta_backend.repository.SubjectRepository;
 import com.intellecta.intellecta_backend.repository.TopicRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -35,9 +36,10 @@ public class TopicServiceImpl implements TopicService {
         Exam exam = null;
         if (request.getExamId() != null) {
             exam = examRepository.findById(request.getExamId())
-                .orElse(null);
-            if (exam != null) {
-                SecurityUtils.validateUser(exam.getSubject().getUser().getId());
+                .orElseThrow(() -> new IllegalArgumentException("That exam no longer exists."));
+            SecurityUtils.validateUser(exam.getSubject().getUser().getId());
+            if (!exam.getSubject().getId().equals(subjectId)) {
+                throw new IllegalArgumentException("That exam does not belong to this subject.");
             }
         }
 
@@ -73,6 +75,7 @@ public class TopicServiceImpl implements TopicService {
     }
 
     @Override
+    @Transactional // one invalid update must not leave the others half saved
     public void bulkUpdateStatuses(TopicBulkSaveRequest request) {
         if (request.getUpdates() == null) return;
         for (TopicBulkSaveRequest.TopicStatusUpdate update : request.getUpdates()) {

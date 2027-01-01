@@ -9,6 +9,7 @@ import java.time.LocalDate;
 @Builder
 public class CourseResponse {
     private Long id;
+    private Long subjectId;
     private String courseName;
     private LocalDate examDate;
     private CourseDifficulty difficulty;

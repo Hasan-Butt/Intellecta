@@ -4,6 +4,7 @@ import com.intellecta.intellecta_backend.dto.request.SubjectRequest;
 import com.intellecta.intellecta_backend.dto.response.SubjectResponse;
 import com.intellecta.intellecta_backend.model.Subject;
 import com.intellecta.intellecta_backend.model.User;
+import com.intellecta.intellecta_backend.repository.CourseRepository;
 import com.intellecta.intellecta_backend.repository.DocumentRepository;
 import com.intellecta.intellecta_backend.repository.SubjectRepository;
 import com.intellecta.intellecta_backend.repository.UserRepository;
@@ -20,6 +21,7 @@ public class SubjectServiceImpl implements SubjectService {
     private final SubjectRepository subjectRepository;
     private final UserRepository userRepository;
     private final DocumentRepository documentRepository;
+    private final CourseRepository courseRepository;
 
     @Override
     public SubjectResponse createSubject(Long userId, SubjectRequest request) {
@@ -50,6 +52,11 @@ public class SubjectServiceImpl implements SubjectService {
 
         if (!subject.getUser().getId().equals(userId)) {
             throw new RuntimeException("Access denied");
+        }
+
+        if (courseRepository.existsBySubjectId(subjectId)) {
+            throw new IllegalStateException("\"" + subject.getName()
+                + "\" is in your study schedule. Remove it from the schedule first.");
         }
 
         //  delete all documents with this subject name before deleting the subject
