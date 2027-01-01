@@ -3,6 +3,7 @@ import Navbar from "../../components/dashboard/Navbar";
 import Sidebar from "../../components/dashboard/StudentSidebar";
 import api from "../../services/api";
 import { getUserId } from "../../utils/auth";
+import CalendarExport from "./CalendarExport";
 import {
   Clock,
   BarChart2,
@@ -756,6 +757,10 @@ export default function StudySchedulePage() {
             <div className="mb-8 w-full">
               <ScheduleGrid schedule={schedule} courses={courses} />
             </div>
+
+            {courses.length > 0 && (
+              <CalendarExport userId={userId} courses={courses} schedule={schedule} />
+            )}
 
             {/* Bottom row: Generate panel + Stats */}
             <div className="flex flex-col lg:flex-row gap-6 md:gap-8 items-stretch">
