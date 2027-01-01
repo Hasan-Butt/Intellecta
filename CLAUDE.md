@@ -17,7 +17,7 @@ Intellecta is an intelligent study companion app with gamification, analytics, a
 npm start        # Dev server on http://localhost:3000
 npm run build    # Production build
 npm test         # Run tests (interactive watch mode)
-npm test -- --watchAll=false  # Run tests once (CI mode)
+npm run test:ci  # Run all tests once, as CI does
 ```
 
 ### Backend (`cd intellecta-backend`)
