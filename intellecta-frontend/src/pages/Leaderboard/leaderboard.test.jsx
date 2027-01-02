@@ -58,6 +58,21 @@ test("ranks everyone and works out the student's own standing", async () => {
   expect(screen.getByText("50%")).toBeInTheDocument();
 });
 
+test("a long name is cut to the space there is, with the full name on hover", async () => {
+  const longName = "Muhammad Abdul Rahman Siddiqui Al Hashimi Qureshi";
+  mockApi(api, routes({ "GET /leaderboards/global/7": [{ ...board[0], username: longName }, ...board.slice(1)] }));
+  renderLeaderboard();
+
+  // jsdom has no layout, so this checks what keeps the table from growing: the cell may not take the name's width.
+  const name = within(await screen.findByRole("row", { name: /Muhammad/ })).getByTitle(longName);
+  expect(name).toHaveClass("truncate");
+  // eslint-disable-next-line testing-library/no-node-access
+  expect(name.closest("td")).toHaveClass("max-w-0", "w-full");
+  // eslint-disable-next-line testing-library/no-node-access
+  expect(name.closest("tr").lastElementChild).toHaveClass("sm:min-w-40"); // or the level bar shrinks to nothing
+  expect(screen.getAllByTitle(longName).length).toBeGreaterThan(1); // the podium too
+});
+
 test("tells the leader there is nobody left to overtake", async () => {
   mockApi(api, routes({ "GET /leaderboards/global/7": [{ ...board[0], currentUser: true }, { ...board[2], rank: 2 }] }));
   renderLeaderboard();
@@ -86,7 +101,7 @@ test("comparing with another student updates the insight and the report link", a
   renderLeaderboard();
   expect(await screen.findByText(/leads by/)).toHaveTextContent("Ali leads by 300 XP");
 
-  userEvent.click(screen.getByTitle("Click to change peer"));
+  userEvent.click(screen.getByTitle(/click to change peer/));
   userEvent.paste(screen.getByPlaceholderText("Search students..."), "om");
   expect(screen.queryByRole("button", { name: /Hina/ })).not.toBeInTheDocument();
   userEvent.click(screen.getByRole("button", { name: /Omar.*Rank #3/ }));

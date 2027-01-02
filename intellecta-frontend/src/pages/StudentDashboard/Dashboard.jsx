@@ -1009,8 +1009,8 @@ export default function DashboardPage() {
                               {entry.rank}
                             </span>
                             <Avatar src={entry.avatarUrl} name={entry.username} />
-                            <div className="flex-1">
-                              <p className="font-bold text-[var(--primary-accent-text)] text-sm">
+                            <div className="flex-1 min-w-0">
+                              <p title={entry.username} className="font-bold text-[var(--primary-accent-text)] text-sm truncate">
                                 {entry.username} (You)
                               </p>
                               <p className="text-[10px] text-[var(--primary-accent-text)]">
@@ -1028,8 +1028,8 @@ export default function DashboardPage() {
                               {entry.rank}
                             </span>
                             <Avatar src={entry.avatarUrl} name={entry.username} />
-                            <div className="flex-1">
-                              <p className="font-bold text-[var(--text-primary)] text-sm">
+                            <div className="flex-1 min-w-0">
+                              <p title={entry.username} className="font-bold text-[var(--text-primary)] text-sm truncate">
                                 {entry.username}
                               </p>
                               <p className="text-[10px] text-[var(--text-secondary)]">
