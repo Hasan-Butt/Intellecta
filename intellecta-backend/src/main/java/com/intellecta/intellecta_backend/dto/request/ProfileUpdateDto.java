@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.dto.request;
 
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record ProfileUpdateDto(
@@ -9,5 +10,6 @@ public record ProfileUpdateDto(
     Boolean studyReminders,
     Boolean achievementAlerts,
     Boolean weeklyReports,
-    Boolean anonymousMode
+    Boolean anonymousMode,
+    @Pattern(regexp = "light|dark|playful", message = "Unknown theme") String theme
 ) {}

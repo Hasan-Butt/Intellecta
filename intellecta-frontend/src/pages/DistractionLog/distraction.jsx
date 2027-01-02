@@ -46,7 +46,7 @@ const categorizeReason = (reason) => {
 };
 
 const TRIGGER_BUCKETS = {
-  'Social Media':       { icon: Globe,       bar: 'bg-[#4F27B8]', chip: 'bg-[#4F27B8]/10 text-[#4F27B8]' },
+  'Social Media':       { icon: Globe,       bar: 'bg-brand-560', chip: 'bg-brand-560/10 text-brand-560' },
   'Notifications':      { icon: Bell,        bar: 'bg-[#3B82F6]', chip: 'bg-[#3B82F6]/10 text-[#3B82F6]' },
   'Physical Breaks':    { icon: Utensils,    bar: 'bg-[#F97316]', chip: 'bg-[#F97316]/10 text-[#F97316]' },
   'Other Distractions': { icon: MoreVertical, bar: 'bg-[#9CA3AF]', chip: 'bg-[#9CA3AF]/10 text-[#9CA3AF]' },
@@ -73,7 +73,7 @@ const TriggerItem = ({ icon: Icon, label, percentage, barClass, chipClass }) => 
   <div className="group cursor-default">
     <div className="flex items-center justify-between mb-3">
       <div className="flex items-center gap-3">
-        {/* Bug 2.1.2: chip uses a real bg tint (e.g. bg-[#4F27B8]/10) + a text color */}
+        {/* Bug 2.1.2: chip uses a real bg tint (e.g. bg-brand-560/10) + a text color */}
         <div className={`p-2 rounded-xl ${chipClass}`}>
           <Icon size={18} />
         </div>
@@ -147,7 +147,7 @@ const WeeklyBarChart = ({ data }) => {
                   <div>{item.value}m lost • {item.count} leaks</div>
                 </div>
                 <div
-                  className="w-full max-w-[48px] bg-[#4F27B8] rounded-t-xl transition-all duration-300 hover:bg-[#3b1d8a] hover:scale-x-105 shadow-sm"
+                  className="w-full max-w-[48px] bg-brand-560 rounded-t-xl transition-all duration-300 hover:bg-brand-670 hover:scale-x-105 shadow-sm"
                   style={{ height: `${(item.value / safeMax) * 100}%`, minHeight: '4px' }}
                 />
               </div>
@@ -196,12 +196,12 @@ const AnalyticsDashboard = () => {
         const formattedLogs = res.data.map((item) => {
            const label = item.reason || "Unknown";
            const lowerLabel = label.toLowerCase();
-           let icon = Zap, color = 'text-[#4F27B8]';
+           let icon = Zap, color = 'text-brand-560';
 
            if (lowerLabel.includes('social')) {
-              icon = Globe; color = 'text-[#4F27B8]';
+              icon = Globe; color = 'text-brand-560';
            } else if (lowerLabel.includes('family') || lowerLabel.includes('friend')) {
-              icon = Users; color = 'text-[#7C3AED]';
+              icon = Users; color = 'text-brand-420';
            } else if (lowerLabel.includes('hunger') || lowerLabel.includes('food')) {
               icon = Utensils; color = 'text-[#F97316]';
            } else if (lowerLabel.includes('notification') || lowerLabel.includes('phone')) {
@@ -374,7 +374,7 @@ const AnalyticsDashboard = () => {
           {/* Header Controls */}
           <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-[#4F27B8] font-bold text-xs uppercase tracking-[0.15em] mb-1">
+              <div className="flex items-center gap-2 text-brand-560 font-bold text-xs uppercase tracking-[0.15em] mb-1">
                   <LayoutGrid size={16} />
                   <span>Performance Insights</span>
               </div>
@@ -388,7 +388,7 @@ const AnalyticsDashboard = () => {
                 className="flex items-center justify-between w-full lg:w-auto gap-3 neu-btn bg-transparent transition-all px-4 py-2.5 rounded-xl group"
               >
                 <div className="flex items-center gap-3">
-                  <Calendar size={18} className="text-[#4F27B8] group-hover:scale-110 transition-transform" />
+                  <Calendar size={18} className="text-brand-560 group-hover:scale-110 transition-transform" />
                   <span className="text-sm font-semibold text-[#1A1D1F] tabular-nums">
                     {dateRange.label || `${dateRange.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${dateRange.end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
                   </span>
@@ -413,7 +413,7 @@ const AnalyticsDashboard = () => {
                           setDateRange({ start, end, label: preset.label });
                           setIsDatePickerOpen(false);
                         }}
-                        className={`text-left px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${dateRange.label === preset.label ? 'bg-purple-50 text-[#4F27B8]' : 'text-[#1A1D1F] hover:bg-gray-50'}`}
+                        className={`text-left px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${dateRange.label === preset.label ? 'bg-purple-50 text-brand-560' : 'text-[#1A1D1F] hover:bg-gray-50'}`}
                       >
                         {preset.label}
                       </button>
@@ -453,7 +453,7 @@ const AnalyticsDashboard = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               { label: 'Time Lost', value: timeLostInRange, sub: `${distractionsInRange} distraction${distractionsInRange !== 1 ? 's' : ''} in range`, icon: TimerOff, color: 'text-red-500', bg: 'bg-red-50' },
-              { label: 'Prime Trigger', value: triggerData.length > 0 ? triggerData[0].label : '-', sub: `${triggerData.length > 0 ? triggerData[0].count : 0} occurrences`, icon: Zap, color: 'text-[#4F27B8]', bg: 'bg-purple-50' },
+              { label: 'Prime Trigger', value: triggerData.length > 0 ? triggerData[0].label : '-', sub: `${triggerData.length > 0 ? triggerData[0].count : 0} occurrences`, icon: Zap, color: 'text-brand-560', bg: 'bg-purple-50' },
               { label: 'Avg. Distraction', value: avgDistractionTime, sub: (() => {
                   if (filteredByDateLogs.length === 0) return 'no data yet';
                   const counts = filteredByDateLogs.reduce((acc, row) => {
@@ -495,7 +495,7 @@ const AnalyticsDashboard = () => {
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full py-10 text-center">
                     <div className="bg-purple-50 p-4 rounded-full mb-4">
-                      <Zap size={24} className="text-[#4F27B8] opacity-50" />
+                      <Zap size={24} className="text-brand-560 opacity-50" />
                     </div>
                     <span className="text-[#1A1D1F] font-bold text-lg mb-1">No Triggers Found</span>
                     <span className="text-[#6F767E] text-sm font-medium">Log a distraction to start tracking!</span>
@@ -513,7 +513,7 @@ const AnalyticsDashboard = () => {
                   <p className="text-[10px] md:text-xs text-[#9CA3AF] font-bold uppercase tracking-widest mt-1 truncate">Click a bar to explore data</p>
                 </div>
                 <div className="flex items-center gap-4 shrink-0">
-                  <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-[#4F27B8]" /><span className="text-[9px] md:text-[10px] font-bold text-[#1A1D1F] uppercase tracking-widest whitespace-nowrap">Minutes Lost</span></div>
+                  <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-brand-560" /><span className="text-[9px] md:text-[10px] font-bold text-[#1A1D1F] uppercase tracking-widest whitespace-nowrap">Minutes Lost</span></div>
                   {/* Bug 2.2.1: phantom "Baseline" legend removed — the chart has only one series */}
                 </div>
               </div>
@@ -546,7 +546,7 @@ const AnalyticsDashboard = () => {
                             setSelectedCategory(cat);
                             setIsFilterOpen(false);
                           }}
-                          className={`w-full text-left px-4 py-3 text-sm font-semibold hover:bg-gray-50 transition-colors ${selectedCategory === cat ? 'text-[#4F27B8] bg-purple-50/50' : 'text-[#1A1D1F]'}`}
+                          className={`w-full text-left px-4 py-3 text-sm font-semibold hover:bg-gray-50 transition-colors ${selectedCategory === cat ? 'text-brand-560 bg-purple-50/50' : 'text-[#1A1D1F]'}`}
                         >
                           {cat}
                         </button>

@@ -72,6 +72,10 @@ public class User {
     @ColumnDefault("false")
     private boolean anonymousMode = false;
 
+    /** The app theme this user picked. Null until they pick one. */
+    @Column(length = 20)
+    private String theme;
+
     // Constructors
     public User() {}
 
@@ -208,6 +212,14 @@ public class User {
 
     public void setDailyGoalHours(double dailyGoalHours) {
         this.dailyGoalHours = dailyGoalHours;
+    }
+
+    public String getTheme() {
+        return theme;
+    }
+
+    public void setTheme(String theme) {
+        this.theme = theme;
     }
 
     public boolean isAnonymousMode() {

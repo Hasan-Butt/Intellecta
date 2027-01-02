@@ -345,7 +345,7 @@ const StudySessionDashboard = () => {
         text: "Are you sure you want to end your current focus session?",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#451ebb",
+        confirmButtonColor: "rgb(var(--brand-570))",
         cancelButtonColor: "#f1f5f9",
         cancelButtonText: "<span style='color:#64748b'>Cancel</span>",
         confirmButtonText: "Yes, end session",
@@ -415,7 +415,7 @@ const StudySessionDashboard = () => {
         text: "Are you sure you want to reset the timer to the beginning?",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#451ebb",
+        confirmButtonColor: "rgb(var(--brand-570))",
         cancelButtonColor: "#f1f5f9",
         cancelButtonText: "<span style='color:#64748b'>Cancel</span>",
         confirmButtonText: "Yes, restart",
@@ -472,7 +472,7 @@ const StudySessionDashboard = () => {
           </span>
         </div>
 
-        <div className={`font-['Manrope'] text-[80px] md:text-[130px] leading-none font-black tracking-tighter transition-colors duration-1000 ${zen ? "text-white drop-shadow-[0_0_25px_rgba(255,255,255,0.4)]" : "text-[#1E1B4B]"}`}>
+        <div className={`font-['Manrope'] text-[80px] md:text-[130px] leading-none font-black tracking-tighter transition-colors duration-1000 ${zen ? "text-white drop-shadow-[0_0_25px_rgba(255,255,255,0.4)]" : "text-brand-800"}`}>
           {formatTime(timeLeft)}
         </div>
 
@@ -491,7 +491,7 @@ const StudySessionDashboard = () => {
           </button>
           <button
             onClick={isActive ? handlePause : handleStartResume}
-            className={`w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center transition-all ${zen ? "bg-white text-indigo-900 shadow-[0_0_50px_rgba(255,255,255,0.25)]" : "bg-indigo-600 text-white shadow-[0_20px_40px_rgba(69,30,187,0.4)] hover:scale-105"} ${isActive ? "focus-ring" : ""}`}
+            className={`w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center transition-all ${zen ? "bg-white text-indigo-900 shadow-[0_0_50px_rgba(255,255,255,0.25)]" : "bg-indigo-600 text-white shadow-[0_20px_40px_rgb(var(--brand-570)/0.4)] hover:scale-105"} ${isActive ? "focus-ring" : ""}`}
           >
             {isActive ? (
               <Pause size={28} className="md:w-[32px] md:h-[32px]" fill="currentColor" />
@@ -1192,7 +1192,7 @@ const StudySessionDashboard = () => {
             
             {/* Revolving Outline Badge Container */}
             <div className="relative w-40 h-40 mb-6 flex items-center justify-center rounded-full overflow-hidden p-1.5">
-              <div className="absolute w-[200%] h-[200%] bg-[conic-gradient(transparent,transparent,transparent,#633ECD,#ec4899)] animate-[spin_3s_linear_infinite]" />
+              <div className="absolute w-[200%] h-[200%] bg-[conic-gradient(transparent,transparent,transparent,rgb(var(--brand-485)),#ec4899)] animate-[spin_3s_linear_infinite]" />
               <div className="absolute inset-1.5 bg-white rounded-full z-0" />
               <div className="relative z-10 w-full h-full bg-indigo-50/50 rounded-full flex items-center justify-center overflow-hidden border border-indigo-100/50 backdrop-blur-sm">
                  {earnedBadges[currentAchievementIndex].imageUrl ? (

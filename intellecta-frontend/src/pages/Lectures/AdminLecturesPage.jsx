@@ -100,14 +100,14 @@ function ResourceLinksEditor({ links, onChange }) {
                 placeholder="Label (e.g. Lecture Slides)"
                 value={link.label}
                 onChange={(e) => updateLink(idx, "label", e.target.value)}
-                className="w-2/5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3]/40 transition-all"
+                className="w-2/5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400/40 transition-all"
               />
               <input
                 type="url"
                 placeholder="https://..."
                 value={link.url}
                 onChange={(e) => updateLink(idx, "url", e.target.value)}
-                className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3]/40 transition-all"
+                className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400/40 transition-all"
               />
               <button
                 type="button"
@@ -124,7 +124,7 @@ function ResourceLinksEditor({ links, onChange }) {
       <button
         type="button"
         onClick={addLink}
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6C5DD3] hover:text-[#5d4fc7] hover:bg-[#6C5DD3]/5 px-3 py-1.5 rounded-lg border border-[#6C5DD3]/20 transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-400 hover:text-brand-450 hover:bg-brand-400/5 px-3 py-1.5 rounded-lg border border-brand-400/20 transition-colors"
       >
         <Plus size={12} />
         Add Resource
@@ -230,7 +230,7 @@ function LectureModal({ open, onClose, onSaved, editingLecture }) {
               placeholder="https://www.youtube.com/watch?v=..."
               value={form.youtubeUrl}
               onChange={handleUrlChange}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3]/40 transition-all"
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400/40 transition-all"
             />
             {preview && (
               <div className="mt-3 rounded-xl overflow-hidden border border-gray-100">
@@ -249,7 +249,7 @@ function LectureModal({ open, onClose, onSaved, editingLecture }) {
               placeholder="e.g. Lecture 1: Introduction to OOP"
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3]/40 transition-all"
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400/40 transition-all"
             />
           </div>
 
@@ -266,7 +266,7 @@ function LectureModal({ open, onClose, onSaved, editingLecture }) {
               placeholder="What will students learn in this lecture?"
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3]/40 transition-all resize-y"
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400/40 transition-all resize-y"
             />
           </div>
 
@@ -281,7 +281,7 @@ function LectureModal({ open, onClose, onSaved, editingLecture }) {
                 placeholder="e.g. DSA, OOP, Networking"
                 value={form.topic}
                 onChange={(e) => setForm((f) => ({ ...f, topic: e.target.value }))}
-                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3]/40 transition-all"
+                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400/40 transition-all"
               />
             </div>
             <div>
@@ -295,7 +295,7 @@ function LectureModal({ open, onClose, onSaved, editingLecture }) {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, orderIndex: Number(e.target.value) }))
                 }
-                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/20 focus:border-[#6C5DD3]/40 transition-all"
+                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400/20 focus:border-brand-400/40 transition-all"
               />
             </div>
           </div>
@@ -324,7 +324,7 @@ function LectureModal({ open, onClose, onSaved, editingLecture }) {
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="px-6 py-2.5 bg-[#6C5DD3] hover:bg-[#5d4fc7] disabled:opacity-50 text-white text-sm font-bold rounded-xl transition-colors shadow-md shadow-indigo-100"
+            className="px-6 py-2.5 bg-brand-400 hover:bg-brand-450 disabled:opacity-50 text-white text-sm font-bold rounded-xl transition-colors shadow-md shadow-indigo-100"
           >
             {saving ? "Saving…" : isEdit ? "Save Changes" : "Add Lecture"}
           </button>
@@ -366,7 +366,7 @@ function LectureCard({ lecture, onEdit, onDelete, onTogglePublish }) {
   }
 
   return (
-    <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-[#6C5DD3]/20 transition-all group">
+    <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-brand-400/20 transition-all group">
       <YoutubeThumbnail videoId={lecture.youtubeVideoId} title={lecture.title} />
 
       <div className="p-5">
@@ -401,7 +401,7 @@ function LectureCard({ lecture, onEdit, onDelete, onTogglePublish }) {
           </p>
         )}
         {lecture.topic && (
-          <span className="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-md bg-[#6C5DD3]/10 text-[#6C5DD3] mb-3">
+          <span className="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-md bg-brand-400/10 text-brand-400 mb-3">
             <Tag size={9} />{lecture.topic}
           </span>
         )}
@@ -425,7 +425,7 @@ function LectureCard({ lecture, onEdit, onDelete, onTogglePublish }) {
           <button
             onClick={() => onEdit(lecture)}
             title="Edit"
-            className="p-2 text-gray-400 hover:text-[#6C5DD3] bg-gray-50 hover:bg-[#6C5DD3]/10 border border-gray-100 rounded-xl transition-colors"
+            className="p-2 text-gray-400 hover:text-brand-400 bg-gray-50 hover:bg-brand-400/10 border border-gray-100 rounded-xl transition-colors"
           >
             <Pencil size={14} />
           </button>
@@ -519,7 +519,7 @@ export default function AdminLecturesPage() {
                 </div>
                 <button
                   onClick={handleAdd}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#6C5DD3] hover:bg-[#5d4fc7] text-white text-sm font-bold rounded-2xl transition-colors shadow-lg shadow-indigo-100"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-brand-400 hover:bg-brand-450 text-white text-sm font-bold rounded-2xl transition-colors shadow-lg shadow-indigo-100"
                 >
                   <Plus size={16} />
                   Add Lecture
@@ -564,12 +564,12 @@ export default function AdminLecturesPage() {
                 </div>
               ) : lectures.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-24 text-center border-2 border-dashed border-gray-200 rounded-3xl bg-white">
-                  <div className="w-16 h-16 rounded-2xl bg-[#6C5DD3]/10 flex items-center justify-center mb-4">
-                    <Video size={28} className="text-[#6C5DD3]/50" />
+                  <div className="w-16 h-16 rounded-2xl bg-brand-400/10 flex items-center justify-center mb-4">
+                    <Video size={28} className="text-brand-400/50" />
                   </div>
                   <h3 className="text-base font-black text-gray-700 mb-1">No lectures yet</h3>
                   <p className="text-gray-400 text-xs font-medium mb-5 max-w-xs">Paste a YouTube link to add the first one.</p>
-                  <button onClick={handleAdd} className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#6C5DD3] hover:bg-[#5d4fc7] text-white text-sm font-bold rounded-xl transition-colors shadow-md shadow-indigo-100">
+                  <button onClick={handleAdd} className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-brand-400 hover:bg-brand-450 text-white text-sm font-bold rounded-xl transition-colors shadow-md shadow-indigo-100">
                     <Plus size={14} /> Add first lecture
                   </button>
                 </div>

@@ -148,14 +148,14 @@ const AnalyticsPage = () => {
               <div className="flex gap-4">
                 <button
                   onClick={handleExport}
-                  className="flex items-center gap-2 px-6 py-4 bg-white border border-gray-100 rounded-2xl text-xs font-black text-[#6C5DD3] hover:bg-gray-50 transition-all shadow-sm active:scale-95"
+                  className="flex items-center gap-2 px-6 py-4 bg-white border border-gray-100 rounded-2xl text-xs font-black text-brand-400 hover:bg-gray-50 transition-all shadow-sm active:scale-95"
                 >
                   <Download size={18} strokeWidth={3} /> Export Report
                 </button>
                 <button
                   onClick={() => { fetchAnalytics(); fetchAuditLogs(); fetchIntegrity(); }}
                   disabled={loading}
-                  className="flex items-center gap-2 px-6 py-4 bg-[#6C5DD3] text-white rounded-2xl text-xs font-black hover:bg-[#5a4db3] shadow-xl shadow-indigo-100 transition-all active:scale-95 disabled:opacity-60"
+                  className="flex items-center gap-2 px-6 py-4 bg-brand-400 text-white rounded-2xl text-xs font-black hover:bg-brand-510 shadow-xl shadow-indigo-100 transition-all active:scale-95 disabled:opacity-60"
                 >
                   <RefreshCw size={18} strokeWidth={3} className={loading ? "animate-spin" : ""} />
                   {loading ? "Updating..." : "Live Update"}
@@ -167,7 +167,7 @@ const AnalyticsPage = () => {
             <div className="bg-white rounded-[32px] border border-gray-100 shadow-sm p-6">
               <div className="flex flex-wrap items-end gap-4">
                 <div className="flex items-center gap-2 text-[11px] font-black text-gray-400 uppercase tracking-widest">
-                  <CalendarDays size={16} className="text-[#6C5DD3]" />
+                  <CalendarDays size={16} className="text-brand-400" />
                   Date Range
                 </div>
                 <div className="flex flex-wrap items-end gap-4 flex-1">
@@ -178,7 +178,7 @@ const AnalyticsPage = () => {
                       value={fromDate}
                       max={toDate}
                       onChange={(e) => { setFromDate(e.target.value); setDateError(""); }}
-                      className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/30"
+                      className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-brand-400/30"
                     />
                   </div>
                   <div className="space-y-1">
@@ -189,12 +189,12 @@ const AnalyticsPage = () => {
                       min={fromDate}
                       max={today}
                       onChange={(e) => { setToDate(e.target.value); setDateError(""); }}
-                      className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/30"
+                      className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-brand-400/30"
                     />
                   </div>
                   <button
                     onClick={handleApplyDateRange}
-                    className="px-6 py-2.5 bg-[#6C5DD3] text-white rounded-xl text-xs font-black hover:bg-[#5b4eb3] transition-all"
+                    className="px-6 py-2.5 bg-brand-400 text-white rounded-xl text-xs font-black hover:bg-brand-500 transition-all"
                   >
                     Apply Filter
                   </button>
@@ -211,7 +211,7 @@ const AnalyticsPage = () => {
                   <p className="text-xs font-bold text-red-400 w-full">{dateError}</p>
                 )}
                 {appliedFrom && (
-                  <span className="text-[10px] font-black text-[#6C5DD3] bg-[#6C5DD3]/10 px-3 py-1.5 rounded-lg uppercase tracking-widest">
+                  <span className="text-[10px] font-black text-brand-400 bg-brand-400/10 px-3 py-1.5 rounded-lg uppercase tracking-widest">
                     Filtered: {appliedFrom} → {appliedTo}
                   </span>
                 )}
@@ -225,8 +225,8 @@ const AnalyticsPage = () => {
                 label="Total Users"
                 value={val(analytics?.totalUsers)}
                 sub={val(`${analytics?.studentCount} students · ${analytics?.adminCount} admins`)}
-                color="text-[#6C5DD3]"
-                bg="bg-[#6C5DD3]/10"
+                color="text-brand-400"
+                bg="bg-brand-400/10"
               />
               <MetricCard
                 icon={<TrendingUp size={20} />}
@@ -281,10 +281,10 @@ const AnalyticsPage = () => {
                   ) : (
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={focusData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                        <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 'bold', fill: '#9CA3AF' }} />
-                        <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 'bold', fill: '#9CA3AF' }} />
-                        <Tooltip cursor={{ stroke: '#E3E0F7', strokeWidth: 2 }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                        <Line type="monotone" dataKey="score" stroke="#6C5DD3" strokeWidth={3} dot={{ r: 4, fill: '#6C5DD3', strokeWidth: 0 }} activeDot={{ r: 6 }} />
+                        <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 'bold', fill: 'var(--chart-label)' }} />
+                        <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 'bold', fill: 'var(--chart-label)' }} />
+                        <Tooltip cursor={{ stroke: 'rgb(var(--brand-80))', strokeWidth: 2 }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                        <Line type="monotone" dataKey="score" stroke="rgb(var(--brand-400))" strokeWidth={3} dot={{ r: 4, fill: 'rgb(var(--brand-400))', strokeWidth: 0 }} activeDot={{ r: 6 }} />
                       </LineChart>
                     </ResponsiveContainer>
                   )}

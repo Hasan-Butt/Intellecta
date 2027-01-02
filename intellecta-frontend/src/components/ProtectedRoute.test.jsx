@@ -42,6 +42,14 @@ test("shows the page only once the server has confirmed the user", async () => {
   expect(localStorage.getItem("intellecta_role")).toBe("STUDENT");
 });
 
+test("opens the page in the theme saved to the account", async () => {
+  mockApi(api, { "GET /auth/me": { userId: 7, role: "STUDENT", theme: "playful" } });
+  renderGuarded(["STUDENT"]);
+
+  expect(await screen.findByText("Secret page")).toBeInTheDocument();
+  expect(document.documentElement).toHaveClass("playful");
+});
+
 test("trusts the server's role, not the one in localStorage", async () => {
   localStorage.setItem("intellecta_role", "ADMIN");
   mockApi(api, { "GET /auth/me": { userId: 7, role: "STUDENT" } });

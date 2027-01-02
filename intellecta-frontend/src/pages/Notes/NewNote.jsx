@@ -186,7 +186,7 @@ const NewNote = ({ isOpen, onClose, isSanctuaryMode = false, onSaved }) => {
       >
         {/* Header */}
         <div className="flex justify-between items-center px-10 pt-10 pb-4 shrink-0">
-          <span className="text-[11px] font-bold tracking-[0.25em] text-[#7C3AED] uppercase">
+          <span className="text-[11px] font-bold tracking-[0.25em] text-brand-420 uppercase">
             {isSanctuaryMode ? "Sanctuary Entry" : "Focused Editing"}
           </span>
           <div className="flex items-center gap-5 text-zinc-400">
@@ -194,7 +194,7 @@ const NewNote = ({ isOpen, onClose, isSanctuaryMode = false, onSaved }) => {
               onClick={() => setIsMaximized(!isMaximized)}
               className={cn(
                 "transition-colors",
-                isMaximized ? "text-[#7C3AED]" : "hover:text-zinc-600",
+                isMaximized ? "text-brand-420" : "hover:text-zinc-600",
               )}
             >
               <Maximize2 size={20} />
@@ -276,7 +276,7 @@ const NewNote = ({ isOpen, onClose, isSanctuaryMode = false, onSaved }) => {
                 {tags.map((tag) => (
                   <span
                     key={tag}
-                    className="bg-[#F5F3FF] text-[#7C3AED] px-3 py-1 rounded-full text-xs font-bold border border-[#DDD6FE] flex items-center gap-1.5"
+                    className="bg-brand-20 text-brand-420 px-3 py-1 rounded-full text-xs font-bold border border-brand-85 flex items-center gap-1.5"
                   >
                     #{tag}
                     <X
@@ -300,7 +300,7 @@ const NewNote = ({ isOpen, onClose, isSanctuaryMode = false, onSaved }) => {
                 ) : (
                   <button
                     onClick={() => setIsAddingTag(true)}
-                    className="text-[#7C3AED] text-xs font-bold px-2 hover:underline"
+                    className="text-brand-420 text-xs font-bold px-2 hover:underline"
                   >
                     + Add Tag
                   </button>
@@ -320,8 +320,8 @@ const NewNote = ({ isOpen, onClose, isSanctuaryMode = false, onSaved }) => {
               className={cn(
                 "transition-colors font-bold text-base w-8 h-8 flex items-center justify-center rounded-lg",
                 activeFormats.bold
-                  ? "bg-purple-100 text-[#7C3AED]"
-                  : "hover:bg-purple-50 hover:text-[#7C3AED]",
+                  ? "bg-purple-100 text-brand-420"
+                  : "hover:bg-purple-50 hover:text-brand-420",
               )}
             >
               B
@@ -335,8 +335,8 @@ const NewNote = ({ isOpen, onClose, isSanctuaryMode = false, onSaved }) => {
               className={cn(
                 "transition-colors italic text-base w-8 h-8 flex items-center justify-center rounded-lg",
                 activeFormats.italic
-                  ? "bg-purple-100 text-[#7C3AED]"
-                  : "hover:bg-purple-50 hover:text-[#7C3AED]",
+                  ? "bg-purple-100 text-brand-420"
+                  : "hover:bg-purple-50 hover:text-brand-420",
               )}
             >
               I
@@ -347,7 +347,7 @@ const NewNote = ({ isOpen, onClose, isSanctuaryMode = false, onSaved }) => {
                 fileInputRef.current?.click();
               }}
               title="Insert image"
-              className="hover:text-[#7C3AED] transition-colors w-8 h-8 flex items-center justify-center rounded-lg hover:bg-purple-50"
+              className="hover:text-brand-420 transition-colors w-8 h-8 flex items-center justify-center rounded-lg hover:bg-purple-50"
             >
               <ImageIcon size={18} />
             </button>
@@ -400,7 +400,7 @@ const NewNote = ({ isOpen, onClose, isSanctuaryMode = false, onSaved }) => {
         >
           <Button
             onClick={handleSave}
-            className="w-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white py-8 rounded-[1.8rem] text-xl font-bold shadow-xl transition-all"
+            className="w-full bg-brand-420 hover:bg-brand-505 text-white py-8 rounded-[1.8rem] text-xl font-bold shadow-xl transition-all"
           >
             Save Changes
           </Button>

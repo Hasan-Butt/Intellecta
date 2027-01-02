@@ -54,12 +54,12 @@ export function LoginForm({ className, ...props }) {
             <div style="text-align: center; font-family: 'Inter', sans-serif;">
               <p style="margin-bottom: 20px; color: #4b5563;">${errorMsg}</p>
               <div style="background: #f3f4f6; padding: 15px; border-radius: 12px; border: 1px solid #e5e7eb;">
-                <span style="font-weight: 700; color: #451ebb; display: block; margin-bottom: 5px;">Quick Action</span>
+                <span style="font-weight: 700; color: rgb(var(--brand-ink-570)); display: block; margin-bottom: 5px;">Quick Action</span>
                 <span style="font-size: 0.9em; color: #6b7280;">Use the "Login with Google" button on the login screen to access your account.</span>
               </div>
             </div>
           `,
-          confirmButtonColor: "#451ebb",
+          confirmButtonColor: "rgb(var(--brand-570))",
           confirmButtonText: "Got it",
         });
       } else {
@@ -67,7 +67,7 @@ export function LoginForm({ className, ...props }) {
           icon: "error",
           title: "Login Failed",
           text: errorMsg,
-          confirmButtonColor: "#451ebb",
+          confirmButtonColor: "rgb(var(--brand-570))",
         });
       }
       console.error(err);
@@ -106,7 +106,7 @@ export function LoginForm({ className, ...props }) {
         icon: "error",
         title: "Google Login Failed",
         text: errorMsg,
-        confirmButtonColor: "#451ebb",
+        confirmButtonColor: "rgb(var(--brand-570))",
       });
     } finally {
       setLoading(false);
@@ -211,7 +211,7 @@ export function LoginForm({ className, ...props }) {
                 <button
                   type="button"
                   onClick={() => navigate("/signup")}
-                  className="font-semibold underline hover:text-[#451ebb] transition-colors"
+                  className="font-semibold underline hover:text-brand-570 transition-colors"
                 >
                   Sign up
                 </button>

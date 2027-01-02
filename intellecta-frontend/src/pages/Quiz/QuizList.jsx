@@ -78,10 +78,10 @@ const QuizPlatform = () => {
 
                 <h1 className="text-4xl md:text-7xl font-extrabold text-white leading-[1.05] mb-6 md:mb-8 tracking-tighter max-w-4xl">
                   Master Your <br />
-                  <span className="text-indigo-400">Knowledge Base</span>
+                  <span className="text-[var(--accent-on-dark)]">Knowledge Base</span>
                 </h1>
 
-                <p className="text-slate-300 text-lg md:text-2xl leading-relaxed max-w-2xl mb-8 md:mb-12 font-medium">
+                <p className="text-[var(--muted-on-dark)] text-lg md:text-2xl leading-relaxed max-w-2xl mb-8 md:mb-12 font-medium">
                   Challenge yourself with curated assessments across various disciplines. Track your progress and climb the leaderboard.
                 </p>
 

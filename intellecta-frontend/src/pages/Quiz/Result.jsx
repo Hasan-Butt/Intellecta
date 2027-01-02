@@ -37,7 +37,7 @@ const ProficiencyRing = ({ score, total }) => {
     <div className="relative flex items-center justify-center w-48 h-48">
       <svg className="w-full h-full transform -rotate-90">
         <circle cx="96" cy="96" r={radius} stroke="currentColor" strokeWidth="12" fill="transparent" className="text-slate-100" />
-        <circle cx="96" cy="96" r={radius} stroke="#6366f1" strokeWidth="12" strokeDasharray={circumference} style={{ strokeDashoffset }} strokeLinecap="round" fill="transparent" className="transition-all duration-1000 ease-out" />
+        <circle cx="96" cy="96" r={radius} stroke="rgb(var(--brand-330))" strokeWidth="12" strokeDasharray={circumference} style={{ strokeDashoffset }} strokeLinecap="round" fill="transparent" className="transition-all duration-1000 ease-out" />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-3xl font-extrabold text-slate-900">{value}%</span>

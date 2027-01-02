@@ -16,6 +16,7 @@ import com.intellecta.intellecta_backend.dto.request.GoogleLoginRequest;
 import com.intellecta.intellecta_backend.dto.request.RegisterRequest;
 import com.intellecta.intellecta_backend.dto.response.LoginResponse;
 import com.intellecta.intellecta_backend.service.AuthService;
+import com.intellecta.intellecta_backend.service.UserService;
 import com.intellecta.intellecta_backend.security.SecurityUtils;
 import com.intellecta.intellecta_backend.security.UserPrincipal;
 import com.intellecta.intellecta_backend.security.TokenBlacklistService;
@@ -24,6 +25,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -32,6 +34,9 @@ public class AuthController {
 
     @Autowired
     private AuthService authService;
+
+    @Autowired
+    private UserService userService;
 
     @Autowired
     private TokenBlacklistService tokenBlacklistService;
@@ -79,11 +84,14 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<?> getMe() {
         UserPrincipal principal = SecurityUtils.getAuthenticatedUser();
-        return ResponseEntity.ok(Map.of(
+        Map<String, Object> me = new HashMap<>(Map.of(
             "userId", principal.getId(),
             "email", principal.getUsername(),
             "role", principal.getRole()
         ));
+        // Sent here because every page waits for this answer, so the right theme is there from the start.
+        me.put("theme", userService.getTheme(principal.getId()));
+        return ResponseEntity.ok(me);
     }
 
     private String extractToken(HttpServletRequest request) {

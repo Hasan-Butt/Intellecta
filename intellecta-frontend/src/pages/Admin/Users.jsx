@@ -267,7 +267,7 @@ const UsersPage = () => {
               </div>
               <button
                 onClick={openAddModal}
-                className="bg-[#6C5DD3] text-white px-6 py-3 rounded-2xl font-bold flex items-center gap-2 shadow-lg shadow-indigo-100 hover:bg-[#5b4eb3] transition-all"
+                className="bg-brand-400 text-white px-6 py-3 rounded-2xl font-bold flex items-center gap-2 shadow-lg shadow-indigo-100 hover:bg-brand-500 transition-all"
               >
                 <Plus size={20} strokeWidth={3} /> Register Student
               </button>
@@ -280,7 +280,7 @@ const UsersPage = () => {
                 label="Total Users"
                 value={loading ? "—" : totalElements.toLocaleString()}
                 trend={stats?.userGrowthLabel ?? "—"}
-                color="text-[#6C5DD3]"
+                color="text-brand-400"
               />
               <StatCard
                 icon={<Brain />}
@@ -296,7 +296,7 @@ const UsersPage = () => {
                 trend={stats?.sessionTrendLabel ?? "—"}
                 color="text-blue-500"
               />
-              <div className="bg-[#6C5DD3] rounded-[32px] p-6 text-white relative overflow-hidden shadow-xl shadow-indigo-100">
+              <div className="bg-brand-400 rounded-[32px] p-6 text-white relative overflow-hidden shadow-xl shadow-indigo-100">
                 <Medal className="absolute -right-4 -bottom-4 w-24 h-24 opacity-20 rotate-12" />
                 <p className="text-xs font-bold uppercase tracking-widest opacity-80">
                   Students
@@ -319,12 +319,12 @@ const UsersPage = () => {
                       placeholder="Search users..."
                       value={searchInput}
                       onChange={(e) => setSearchInput(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-xs font-bold text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/20"
+                      className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-xs font-bold text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-400/20"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-[#6C5DD3] text-white rounded-xl text-xs font-bold hover:bg-[#5b4eb3] transition-all"
+                    className="px-4 py-2 bg-brand-400 text-white rounded-xl text-xs font-bold hover:bg-brand-500 transition-all"
                   >
                     Search
                   </button>
@@ -340,7 +340,7 @@ const UsersPage = () => {
                 </form>
                 <button
                   onClick={handleExportCsv}
-                  className="flex items-center gap-2 text-xs font-bold text-[#6C5DD3] hover:text-[#5b4eb3] transition-colors"
+                  className="flex items-center gap-2 text-xs font-bold text-brand-400 hover:text-brand-500 transition-colors"
                 >
                   <Download size={14} /> Export CSV
                 </button>
@@ -386,7 +386,7 @@ const UsersPage = () => {
                           </div>
                         </td>
                         <td className="px-8 py-5">
-                          <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase ${u.role === "ADMIN" ? "bg-[#6C5DD3]/10 text-[#6C5DD3]" : "bg-gray-100 text-gray-500"}`}>
+                          <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase ${u.role === "ADMIN" ? "bg-brand-400/10 text-brand-400" : "bg-gray-100 text-gray-500"}`}>
                             {u.role ?? "—"}
                           </span>
                         </td>
@@ -412,14 +412,14 @@ const UsersPage = () => {
                                   onClick={() => openEditModal(u)}
                                   className="w-full flex items-center gap-2 px-4 py-2 text-sm font-bold text-gray-600 hover:bg-gray-50 transition-colors whitespace-nowrap"
                                 >
-                                  <Pencil size={14} className="text-[#6C5DD3]" /> Edit
+                                  <Pencil size={14} className="text-brand-400" /> Edit
                                 </button>
                                 {u.hasPassword && (
                                   <button
                                     onClick={() => openResetModal(u)}
                                     className="w-full flex items-center gap-2 px-4 py-2 text-sm font-bold text-gray-600 hover:bg-gray-50 transition-colors whitespace-nowrap"
                                   >
-                                    <KeyRound size={14} className="text-[#6C5DD3]" /> Reset Password
+                                    <KeyRound size={14} className="text-brand-400" /> Reset Password
                                   </button>
                                 )}
                                 <button
@@ -448,14 +448,14 @@ const UsersPage = () => {
                     <button
                       onClick={() => setPage((p) => Math.max(0, p - 1))}
                       disabled={page === 0}
-                      className="p-2 rounded-xl border border-gray-100 text-gray-400 hover:text-[#6C5DD3] disabled:opacity-40 transition-all"
+                      className="p-2 rounded-xl border border-gray-100 text-gray-400 hover:text-brand-400 disabled:opacity-40 transition-all"
                     >
                       <ChevronLeft size={16} />
                     </button>
                     <button
                       onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                       disabled={page >= totalPages - 1}
-                      className="p-2 rounded-xl border border-gray-100 text-gray-400 hover:text-[#6C5DD3] disabled:opacity-40 transition-all"
+                      className="p-2 rounded-xl border border-gray-100 text-gray-400 hover:text-brand-400 disabled:opacity-40 transition-all"
                     >
                       <ChevronRight size={16} />
                     </button>
@@ -581,7 +581,7 @@ const UsersPage = () => {
 
 // ── Sub-components ──────────────────────────────────────────────
 
-const inputCls = "w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#6C5DD3]/30";
+const inputCls = "w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-brand-400/30";
 
 const StatCard = ({ icon, label, value, trend, color }) => (
   <div className="bg-white rounded-[32px] p-6 border border-gray-100 shadow-sm">
@@ -631,7 +631,7 @@ const ModalActions = ({ onCancel, loading, submitLabel }) => (
       Cancel
     </button>
     <button type="submit" disabled={loading}
-      className="flex-1 py-3 rounded-2xl bg-[#6C5DD3] text-white text-sm font-bold hover:bg-[#5b4eb3] disabled:opacity-50 transition-all">
+      className="flex-1 py-3 rounded-2xl bg-brand-400 text-white text-sm font-bold hover:bg-brand-500 disabled:opacity-50 transition-all">
       {loading ? "Saving..." : submitLabel}
     </button>
   </div>

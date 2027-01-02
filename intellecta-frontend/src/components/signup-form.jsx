@@ -29,7 +29,7 @@ export function SignupForm({ className, ...props }) {
         icon: "error",
         title: "Passwords Don't Match",
         text: "Please make sure both passwords are the same.",
-        confirmButtonColor: "#451ebb",
+        confirmButtonColor: "rgb(var(--brand-570))",
       });
       return;
     }
@@ -39,7 +39,7 @@ export function SignupForm({ className, ...props }) {
         icon: "error",
         title: "Password Too Short",
         text: "Password must be at least 6 characters.",
-        confirmButtonColor: "#451ebb",
+        confirmButtonColor: "rgb(var(--brand-570))",
       });
       return;
     }
@@ -59,7 +59,7 @@ export function SignupForm({ className, ...props }) {
           icon: "success",
           title: "Welcome to Intellecta!",
           text: `Account created for ${username}. Let's start learning!`,
-          confirmButtonColor: "#451ebb",
+          confirmButtonColor: "rgb(var(--brand-570))",
           timer: 2000,
           timerProgressBar: true,
         });
@@ -76,7 +76,7 @@ export function SignupForm({ className, ...props }) {
         icon: "error",
         title: "Registration Failed",
         text: errorMsg,
-        confirmButtonColor: "#451ebb",
+        confirmButtonColor: "rgb(var(--brand-570))",
       });
       console.error(err);
     } finally {
@@ -222,7 +222,7 @@ export function SignupForm({ className, ...props }) {
                   type="submit"
                   className="w-full"
                   disabled={loading}
-                  style={{ backgroundColor: "#451ebb" }}
+                  style={{ backgroundColor: "rgb(var(--brand-570))" }}
                 >
                   {loading ? "Creating account..." : "Create Account"}
                 </Button>
@@ -233,7 +233,7 @@ export function SignupForm({ className, ...props }) {
                 <button
                   type="button"
                   onClick={() => navigate("/login")}
-                  className="font-semibold underline hover:text-[#451ebb] transition-colors"
+                  className="font-semibold underline hover:text-brand-570 transition-colors"
                 >
                   Log in
                 </button>

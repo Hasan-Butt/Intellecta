@@ -107,15 +107,15 @@ function YouTubePlayer({ videoId, onProgress }) {
 function CurriculumItem({ lecture, index, active, progress, onClick, onDelete, isOwned }) {
   const done = progress >= 90;
   return (
-    <div className={`w-full flex items-start gap-3 px-3 py-3 rounded-xl transition-all group border ${active ? "bg-[#451ebb]/10 border-[#451ebb]/25" : "hover:bg-gray-50 border-transparent"}`}>
+    <div className={`w-full flex items-start gap-3 px-3 py-3 rounded-xl transition-all group border ${active ? "bg-brand-570/10 border-brand-570/25" : "hover:bg-gray-50 border-transparent"}`}>
       <button onClick={() => onClick(lecture)} className="flex items-start gap-3 flex-1 min-w-0 text-left">
         <div className="shrink-0 mt-0.5">
           {done ? <CheckCircle2 size={18} className="text-emerald-500" />
-            : active ? <div className="w-4.5 h-4.5 rounded-full bg-[#451ebb] flex items-center justify-center"><Play size={9} fill="white" className="text-white ml-0.5" /></div>
+            : active ? <div className="w-4.5 h-4.5 rounded-full bg-brand-570 flex items-center justify-center"><Play size={9} fill="white" className="text-white ml-0.5" /></div>
             : <div className="w-4 h-4 rounded-full border-2 border-gray-300 mt-0.5" />}
         </div>
         <div className="flex-1 min-w-0">
-          <p className={`text-sm font-semibold leading-snug line-clamp-2 ${active ? "text-[#451ebb]" : done ? "text-gray-500 line-through decoration-gray-300" : "text-gray-700 group-hover:text-gray-900"}`}>
+          <p className={`text-sm font-semibold leading-snug line-clamp-2 ${active ? "text-brand-570" : done ? "text-gray-500 line-through decoration-gray-300" : "text-gray-700 group-hover:text-gray-900"}`}>
             {index + 1}. {lecture.title}
             {isOwned && (
               <span className="ml-1.5 inline-flex items-center gap-0.5 text-[9px] font-black text-violet-500 bg-violet-50 border border-violet-200 px-1.5 py-0.5 rounded-full align-middle">
@@ -124,13 +124,13 @@ function CurriculumItem({ lecture, index, active, progress, onClick, onDelete, i
             )}
           </p>
           <div className="flex items-center gap-2 mt-1">
-            {active && <span className="text-[10px] font-bold text-[#451ebb] uppercase tracking-wider">Currently Playing</span>}
+            {active && <span className="text-[10px] font-bold text-brand-570 uppercase tracking-wider">Currently Playing</span>}
             {done && !active && <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">✓ Watched</span>}
             {!done && !active && progress > 0 && <span className="text-[10px] text-indigo-500">{progress}%</span>}
           </div>
           {progress > 0 && (
             <div className="mt-1.5 h-0.5 bg-gray-200 rounded-full overflow-hidden">
-              <div className={`h-full rounded-full transition-all ${done ? "bg-emerald-500" : "bg-[#451ebb]"}`} style={{ width: `${Math.min(progress, 100)}%` }} />
+              <div className={`h-full rounded-full transition-all ${done ? "bg-emerald-500" : "bg-brand-570"}`} style={{ width: `${Math.min(progress, 100)}%` }} />
             </div>
           )}
         </div>
@@ -177,7 +177,7 @@ function NoteModal({ open, onClose, defaultContent, lectureTitle, onSaved }) {
         title: "Note Saved!",
         text: "Your note was successfully added to the Notes tab.",
         icon: "success",
-        confirmButtonColor: "#451ebb",
+        confirmButtonColor: "rgb(var(--brand-570))",
         timer: 2500,
         showConfirmButton: false,
       });
@@ -197,7 +197,7 @@ function NoteModal({ open, onClose, defaultContent, lectureTitle, onSaved }) {
         {/* Header */}
         <div className="flex items-center justify-between px-7 py-5 border-b border-gray-100 shrink-0">
           <div className="flex items-center gap-2">
-            <Pencil size={16} className="text-[#451ebb]" />
+            <Pencil size={16} className="text-brand-570" />
             <h2 className="text-base font-black text-gray-900">Save Note</h2>
           </div>
           <button onClick={onClose} className="p-2 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"><X size={18} /></button>
@@ -211,7 +211,7 @@ function NoteModal({ open, onClose, defaultContent, lectureTitle, onSaved }) {
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#451ebb]/20 focus:border-[#451ebb]/40 transition-all"
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-570/20 focus:border-brand-570/40 transition-all"
               placeholder="Give your note a title..."
             />
           </div>
@@ -221,7 +221,7 @@ function NoteModal({ open, onClose, defaultContent, lectureTitle, onSaved }) {
               rows={12}
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#451ebb]/20 focus:border-[#451ebb]/40 transition-all resize-y leading-relaxed"
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-570/20 focus:border-brand-570/40 transition-all resize-y leading-relaxed"
               placeholder="Your notes here..."
             />
           </div>
@@ -234,7 +234,7 @@ function NoteModal({ open, onClose, defaultContent, lectureTitle, onSaved }) {
           <button onClick={onClose} className="px-5 py-2.5 text-sm font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors">
             Cancel
           </button>
-          <button onClick={handleSave} disabled={saving} className="px-6 py-2.5 bg-[#451ebb] hover:bg-[#3a18cc] disabled:opacity-50 text-white text-sm font-bold rounded-xl transition-colors shadow-md shadow-indigo-200/60">
+          <button onClick={handleSave} disabled={saving} className="px-6 py-2.5 bg-brand-570 hover:bg-brand-550 disabled:opacity-50 text-white text-sm font-bold rounded-xl transition-colors shadow-md shadow-indigo-200/60">
             <Save size={14} className="inline mr-2" />
             {saving ? "Saving…" : "Save to Notes"}
           </button>
@@ -294,7 +294,7 @@ function AddVideoModal({ open, onClose, onSaved, editingLecture }) {
         title: isEdit ? "Video Updated!" : "Video Added!",
         text: isEdit ? "Your lecture has been updated." : "Your personal lecture has been added to the playlist.",
         icon: "success",
-        confirmButtonColor: "#451ebb",
+        confirmButtonColor: "rgb(var(--brand-570))",
         timer: 2000,
         showConfirmButton: false,
       });
@@ -341,7 +341,7 @@ function AddVideoModal({ open, onClose, onSaved, editingLecture }) {
               placeholder="https://www.youtube.com/watch?v=..."
               value={form.youtubeUrl}
               onChange={handleUrlChange}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#451ebb]/20 focus:border-[#451ebb]/40 transition-all"
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-570/20 focus:border-brand-570/40 transition-all"
             />
             {preview && (
               <div className="mt-3 rounded-xl overflow-hidden border border-gray-100 relative">
@@ -369,7 +369,7 @@ function AddVideoModal({ open, onClose, onSaved, editingLecture }) {
               placeholder="e.g. React Hooks Deep Dive"
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#451ebb]/20 focus:border-[#451ebb]/40 transition-all"
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-570/20 focus:border-brand-570/40 transition-all"
             />
           </div>
 
@@ -383,7 +383,7 @@ function AddVideoModal({ open, onClose, onSaved, editingLecture }) {
               placeholder="What will you learn from this video?"
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#451ebb]/20 focus:border-[#451ebb]/40 transition-all resize-y"
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-570/20 focus:border-brand-570/40 transition-all resize-y"
             />
           </div>
 
@@ -397,7 +397,7 @@ function AddVideoModal({ open, onClose, onSaved, editingLecture }) {
               placeholder="e.g. DSA, OOP, Networking"
               value={form.topic}
               onChange={(e) => setForm((f) => ({ ...f, topic: e.target.value }))}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#451ebb]/20 focus:border-[#451ebb]/40 transition-all"
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-sm placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-570/20 focus:border-brand-570/40 transition-all"
             />
           </div>
 
@@ -416,7 +416,7 @@ function AddVideoModal({ open, onClose, onSaved, editingLecture }) {
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="px-6 py-2.5 bg-[#451ebb] hover:bg-[#3a18cc] disabled:opacity-50 text-white text-sm font-bold rounded-xl transition-colors shadow-md shadow-indigo-200/60 flex items-center gap-2"
+            className="px-6 py-2.5 bg-brand-570 hover:bg-brand-550 disabled:opacity-50 text-white text-sm font-bold rounded-xl transition-colors shadow-md shadow-indigo-200/60 flex items-center gap-2"
           >
             <Plus size={14} />
             {saving ? "Saving…" : isEdit ? "Save Changes" : "Add to My Playlist"}
@@ -589,7 +589,7 @@ export default function StudentLecturesPage() {
       }
       setMyLectures((prev) => prev.filter((l) => l.id !== lecture.id));
     } catch {
-      Swal.fire({ title: "Error", text: "Failed to remove video.", icon: "error", confirmButtonColor: "#451ebb" });
+      Swal.fire({ title: "Error", text: "Failed to remove video.", icon: "error", confirmButtonColor: "rgb(var(--brand-570))" });
     }
   }
 
@@ -615,7 +615,7 @@ export default function StudentLecturesPage() {
               </div>
               <button
                 onClick={() => { setEditingMyLecture(null); setAddVideoOpen(true); }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#451ebb] hover:bg-[#3a18cc] text-white text-sm font-bold rounded-xl transition-all shadow-md shadow-indigo-200/60 shrink-0"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-570 hover:bg-brand-550 text-white text-sm font-bold rounded-xl transition-all shadow-md shadow-indigo-200/60 shrink-0"
               >
                 <Plus size={15} />
                 Add My Video
@@ -635,13 +635,13 @@ export default function StudentLecturesPage() {
             ) : allLectures.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-32 text-center">
                 <div className="w-20 h-20 rounded-3xl bg-indigo-50 border-2 border-indigo-100 flex items-center justify-center mb-5">
-                  <YoutubeIcon size={36} className="text-[#451ebb]/40" />
+                  <YoutubeIcon size={36} className="text-brand-570/40" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-800 mb-2">No lectures available yet</h3>
                 <p className="text-gray-500 text-sm max-w-xs mb-5">Your instructor hasn't published any lectures. Add your own below!</p>
                 <button
                   onClick={() => { setEditingMyLecture(null); setAddVideoOpen(true); }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#451ebb] hover:bg-[#3a18cc] text-white text-sm font-bold rounded-xl transition-colors shadow-md shadow-indigo-200/60"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-570 hover:bg-brand-550 text-white text-sm font-bold rounded-xl transition-colors shadow-md shadow-indigo-200/60"
                 >
                   <Plus size={14} /> Add My First Video
                 </button>
@@ -652,7 +652,7 @@ export default function StudentLecturesPage() {
                 {activeLecture && (
                   <div className="mb-6 space-y-3">
                     <div className="flex items-center gap-3 flex-wrap">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#451ebb] bg-[#451ebb]/10 px-3 py-1 rounded-full uppercase tracking-wider">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-570 bg-brand-570/10 px-3 py-1 rounded-full uppercase tracking-wider">
                         <Video size={11} /> Lecture {activeIdx + 1} of {allLectures.length}
                       </span>
                       {activeLecture.studentOwned && (
@@ -669,7 +669,7 @@ export default function StudentLecturesPage() {
                     <div>
                       <h2 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight leading-tight">{activeLecture.title}</h2>
                       {activeLecture.topic && (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#451ebb] bg-[#451ebb]/10 px-2.5 py-0.5 rounded-full mt-2">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-570 bg-brand-570/10 px-2.5 py-0.5 rounded-full mt-2">
                           {activeLecture.topic}
                         </span>
                       )}
@@ -686,11 +686,11 @@ export default function StudentLecturesPage() {
 
                   {activeLecture && (
                     <div className="flex flex-row items-center justify-between gap-2 mt-2 sm:mt-0">
-                      <button onClick={goToPrev} disabled={activeIdx <= 0} className="flex-1 sm:flex-none justify-center flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 text-[10px] sm:text-sm font-bold text-gray-500 hover:text-[#451ebb] bg-white border border-gray-200 hover:border-[#451ebb]/30 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl transition-all">
+                      <button onClick={goToPrev} disabled={activeIdx <= 0} className="flex-1 sm:flex-none justify-center flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 text-[10px] sm:text-sm font-bold text-gray-500 hover:text-brand-570 bg-white border border-gray-200 hover:border-brand-570/30 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl transition-all">
                         <ChevronLeft size={14} className="shrink-0" /> Previous
                       </button>
                       <span className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest px-2">{activeIdx + 1} / {allLectures.length}</span>
-                      <button onClick={goToNext} disabled={activeIdx >= allLectures.length - 1} className="flex-1 sm:flex-none justify-center flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 text-[10px] sm:text-sm font-bold text-gray-500 hover:text-[#451ebb] bg-white border border-gray-200 hover:border-[#451ebb]/30 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl transition-all">
+                      <button onClick={goToNext} disabled={activeIdx >= allLectures.length - 1} className="flex-1 sm:flex-none justify-center flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 text-[10px] sm:text-sm font-bold text-gray-500 hover:text-brand-570 bg-white border border-gray-200 hover:border-brand-570/30 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl transition-all">
                         Next <ChevronRight size={14} className="shrink-0" />
                       </button>
                     </div>
@@ -707,7 +707,7 @@ export default function StudentLecturesPage() {
                               onClick={() => setActiveTab(tab)}
                               className={`pb-3 text-sm font-bold capitalize transition-colors -mb-px ${
                                 activeTab === tab
-                                  ? "text-[#451ebb] border-b-2 border-[#451ebb]"
+                                  ? "text-brand-570 border-b-2 border-brand-570"
                                   : "text-gray-400 hover:text-gray-600"
                               }`}
                             >
@@ -739,7 +739,7 @@ export default function StudentLecturesPage() {
                                   href={r.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#451ebb] hover:underline"
+                                  className="inline-flex items-center gap-2 text-sm font-semibold text-brand-570 hover:underline"
                                 >
                                   <ExternalLink size={14} className="shrink-0" />
                                   {r.label || r.url}
@@ -762,13 +762,13 @@ export default function StudentLecturesPage() {
                   <div className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
                     <div className="flex items-center justify-between px-5 pt-5 pb-3">
                       <div className="flex items-center gap-2">
-                        <Pencil size={14} className="text-[#451ebb]" />
+                        <Pencil size={14} className="text-brand-570" />
                         <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wider">Notes</h3>
                       </div>
                       <button
                         onClick={() => setNoteModalOpen(true)}
                         title="Expand notes"
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-[#451ebb] hover:bg-[#451ebb]/10 transition-colors"
+                        className="p-1.5 rounded-lg text-gray-400 hover:text-brand-570 hover:bg-brand-570/10 transition-colors"
                       >
                         <Maximize2 size={14} />
                       </button>
@@ -779,7 +779,7 @@ export default function StudentLecturesPage() {
                         onChange={(e) => { setNoteText(e.target.value); if (noteState === "saved") setNoteState("idle"); }}
                         placeholder="Jot down key formulas or insights..."
                         rows={5}
-                        className="w-full text-sm text-gray-700 placeholder-gray-300 bg-gray-50/70 border border-gray-100 rounded-xl px-3 py-3 resize-none outline-none focus:ring-2 focus:ring-[#451ebb]/20 focus:border-[#451ebb]/30 transition-all leading-relaxed"
+                        className="w-full text-sm text-gray-700 placeholder-gray-300 bg-gray-50/70 border border-gray-100 rounded-xl px-3 py-3 resize-none outline-none focus:ring-2 focus:ring-brand-570/20 focus:border-brand-570/30 transition-all leading-relaxed"
                       />
                     </div>
                     <div className="px-5 pb-5">
@@ -794,7 +794,7 @@ export default function StudentLecturesPage() {
                         <button
                           onClick={handleQuickSave}
                           disabled={!noteText.trim()}
-                          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold bg-[#451ebb] hover:bg-[#5d3fd3] disabled:opacity-40 text-white shadow-md shadow-indigo-200/60 transition-all"
+                          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold bg-brand-570 hover:bg-brand-460 disabled:opacity-40 text-white shadow-md shadow-indigo-200/60 transition-all"
                         >
                           <Save size={14} /> Save to Notes
                         </button>
@@ -807,7 +807,7 @@ export default function StudentLecturesPage() {
                     <div className="px-5 pt-5 pb-3">
                       <div className="flex items-center justify-between mb-1">
                         <div className="flex items-center gap-2">
-                          <BookOpen size={14} className="text-[#451ebb]" />
+                          <BookOpen size={14} className="text-brand-570" />
                           <h3 className="text-sm font-bold text-gray-800">Lecture Playlist</h3>
                         </div>
                         <span className="text-xs font-bold text-gray-400 uppercase tracking-wide">
@@ -815,7 +815,7 @@ export default function StudentLecturesPage() {
                         </span>
                       </div>
                       <div className="mt-2 h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-[#451ebb] rounded-full transition-all duration-500" style={{ width: `${progressPct}%` }} />
+                        <div className="h-full bg-brand-570 rounded-full transition-all duration-500" style={{ width: `${progressPct}%` }} />
                       </div>
                     </div>
                     <div className="px-3 pb-4 space-y-0.5 max-h-[55vh] overflow-y-auto custom-scrollbar">

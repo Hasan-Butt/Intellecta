@@ -185,7 +185,7 @@ const NotesPage = () => {
               </div>
               <Button
                 onClick={() => openModal(false)}
-                className="bg-[#7C3AED] text-white px-6 py-6 rounded-xl shadow-lg transition-all hover:scale-105 w-full md:w-auto"
+                className="bg-brand-420 text-white px-6 py-6 rounded-xl shadow-lg transition-all hover:scale-105 w-full md:w-auto"
               >
                 <Plus className="mr-2 h-5 w-5" /> New Note
               </Button>

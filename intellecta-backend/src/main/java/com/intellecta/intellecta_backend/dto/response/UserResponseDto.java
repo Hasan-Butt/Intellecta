@@ -22,4 +22,5 @@ public class UserResponseDto {
     private boolean weeklyReports;
     private int streakDays;
     private boolean anonymousMode;
+    private String theme;
 }

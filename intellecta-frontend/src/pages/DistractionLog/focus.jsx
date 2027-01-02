@@ -122,7 +122,7 @@ const PerformanceDashboard = () => {
     }, {});
 
     const totalMinutes = Object.values(groups).reduce((a, b) => a + b, 0);
-    const colors = ["#5D5FEF", "#A5A6F6", "#E2E2F2", "#C7D2FE", "#818CF8"];
+    const colors = ["rgb(var(--brand-350))", "rgb(var(--brand-190))", "rgb(var(--brand-90))", "rgb(var(--indigo-200))", "rgb(var(--brand-260))"];
 
     // Bug 1.3.1: keep exact shares, round all slices, then move any rounding
     // remainder onto the largest slice so the ring always sums to exactly 100.
@@ -448,7 +448,7 @@ const PerformanceDashboard = () => {
               >
                 <div className="p-6 md:p-10 flex flex-col sm:flex-row justify-between items-start gap-4">
                   <header>
-                    <h2 className="text-2xl md:text-[28px] font-bold tracking-tight text-[#4F39C3] leading-none">
+                    <h2 className="text-2xl md:text-[28px] font-bold tracking-tight text-brand-515 leading-none">
                       Focus Intensity
                     </h2>
                     <p className="mt-2 md:mt-3 text-[14px] md:text-[16px] text-gray-500 font-medium tracking-wide">
@@ -480,12 +480,12 @@ const PerformanceDashboard = () => {
                       >
                         <stop
                           offset="0%"
-                          stopColor="#4F39C3"
+                          stopColor="rgb(var(--brand-515))"
                           stopOpacity="0.18"
                         />
                         <stop
                           offset="100%"
-                          stopColor="#4F39C3"
+                          stopColor="rgb(var(--brand-515))"
                           stopOpacity="0"
                         />
                       </linearGradient>
@@ -497,7 +497,7 @@ const PerformanceDashboard = () => {
                     <path
                       d={intensityPathData.line}
                       fill="none"
-                      stroke="#4F39C3"
+                      stroke="rgb(var(--brand-515))"
                       strokeWidth="5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -518,7 +518,7 @@ const PerformanceDashboard = () => {
               </section>
 
               <section className="col-span-12 lg:col-span-4 grid grid-rows-2 gap-6">
-                <div className="bg-[#4F39C3] rounded-[32px] p-8 text-white shadow-xl shadow-indigo-100 flex flex-col justify-between">
+                <div className="bg-brand-515 rounded-[32px] p-8 text-white shadow-xl shadow-indigo-100 flex flex-col justify-between">
                   <div className="flex justify-between items-start">
                     <div className="p-3 bg-white/10 rounded-2xl">
                       <Zap size={20} />
@@ -741,7 +741,7 @@ const PerformanceDashboard = () => {
                 <section className="neu p-6 md:p-8 flex flex-col min-h-[520px] overflow-hidden">
                   <div className="flex justify-between items-start mb-6 md:mb-8 gap-4">
                     <div>
-                      <h2 className="font-black text-lg md:text-xl tracking-tight text-[#4F39C3] uppercase">
+                      <h2 className="font-black text-lg md:text-xl tracking-tight text-brand-515 uppercase">
                         Cognitive Behavioral Audit
                       </h2>
                       <p className="text-[9px] md:text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">

@@ -23,6 +23,11 @@ public class UserService {
         return toDto(user);
     }
 
+    /** Null if the user never picked a theme. */
+    public String getTheme(Long userId) {
+        return userRepository.findById(userId).map(User::getTheme).orElse(null);
+    }
+
     public UserResponseDto updateProfile(Long userId, ProfileUpdateDto dto) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -34,6 +39,7 @@ public class UserService {
         if (dto.achievementAlerts() != null) user.setAchievementAlerts(dto.achievementAlerts());
         if (dto.weeklyReports() != null) user.setWeeklyReports(dto.weeklyReports());
         if (dto.anonymousMode() != null) user.setAnonymousMode(dto.anonymousMode());
+        if (dto.theme() != null) user.setTheme(dto.theme());
 
         return toDto(userRepository.save(user));
     }
@@ -80,6 +86,7 @@ public class UserService {
                 .weeklyReports(user.isWeeklyReports())
                 .streakDays(user.getStreakDays())
                 .anonymousMode(user.isAnonymousMode())
+                .theme(user.getTheme())
                 .build();
     }
 }

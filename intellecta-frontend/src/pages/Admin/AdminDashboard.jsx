@@ -144,14 +144,14 @@ const Dashboard = () => {
 
                 <div className="flex items-center justify-between mt-2">
                   <div className="flex items-center gap-2 text-gray-400 font-bold uppercase text-[11px] tracking-widest">
-                    <Calendar size={14} className="text-[#6C5DD3]" />
+                    <Calendar size={14} className="text-brand-400" />
                     <span>Last Update: {formatLastUpdated(lastUpdated)}</span>
                   </div>
 
                   <button
                     onClick={fetchDashboard}
                     disabled={loading}
-                    className="flex items-center gap-2 text-[11px] font-bold text-[#6C5DD3] uppercase tracking-widest hover:opacity-70 transition-opacity disabled:opacity-40"
+                    className="flex items-center gap-2 text-[11px] font-bold text-brand-400 uppercase tracking-widest hover:opacity-70 transition-opacity disabled:opacity-40"
                   >
                     <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
                     {loading ? "Refreshing…" : "Refresh"}
@@ -161,7 +161,7 @@ const Dashboard = () => {
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Active Engagement */}
-                <div className="bg-[#6C5DD3] rounded-[40px] p-10 text-white shadow-2xl shadow-indigo-100">
+                <div className="bg-brand-400 rounded-[40px] p-10 text-white shadow-2xl shadow-indigo-100">
                   <p className="text-[12px] font-bold uppercase tracking-[0.2em] opacity-80">
                     Active Engagement
                   </p>
@@ -202,7 +202,7 @@ const Dashboard = () => {
                       </div>
                     </div>
 
-                    <div className="bg-[#F5F6FF] p-4 rounded-3xl text-[#6C5DD3]">
+                    <div className="bg-[#F5F6FF] p-4 rounded-3xl text-brand-400">
                       <Brain size={32} />
                     </div>
                   </div>
@@ -258,10 +258,10 @@ const Dashboard = () => {
                   ) : (
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={weeklyVelocityData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 'bold', fill: '#9CA3AF' }} />
-                        <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 'bold', fill: '#9CA3AF' }} />
+                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 'bold', fill: 'var(--chart-label)' }} />
+                        <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 'bold', fill: 'var(--chart-label)' }} />
                         <Tooltip cursor={{ fill: '#F3F4F6' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                        <Bar dataKey="minutes" fill="#6C5DD3" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="minutes" fill="rgb(var(--brand-400))" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   )}
@@ -298,12 +298,12 @@ const Dashboard = () => {
                                 val === 0
                                   ? "bg-gray-50"
                                   : val === 1
-                                  ? "bg-[#6C5DD3]/20"
+                                  ? "bg-brand-400/20"
                                   : val === 2
-                                  ? "bg-[#6C5DD3]/40"
+                                  ? "bg-brand-400/40"
                                   : val === 3
-                                  ? "bg-[#6C5DD3]/70"
-                                  : "bg-[#6C5DD3]"
+                                  ? "bg-brand-400/70"
+                                  : "bg-brand-400"
                               }`}
                             />
                           ))}

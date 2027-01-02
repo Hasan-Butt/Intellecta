@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -54,7 +55,7 @@ class UserControllerTest extends ControllerTestSupport {
 
     @Test
     void profileUpdateLeavesOmittedFieldsUnset() throws Exception {
-        when(userService.updateProfile(1L, new ProfileUpdateDto(null, "Hi", null, false, null, null, null)))
+        when(userService.updateProfile(1L, new ProfileUpdateDto(null, "Hi", null, false, null, null, null, null)))
             .thenReturn(UserResponseDto.builder().id(1L).bio("Hi").studyReminders(false).build());
 
         mvc.perform(put("/api/users/1/profile").contentType(MediaType.APPLICATION_JSON)
@@ -62,6 +63,26 @@ class UserControllerTest extends ControllerTestSupport {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.bio").value("Hi"))
             .andExpect(jsonPath("$.studyReminders").value(false));
+    }
+
+    @Test
+    void aThemeIsSavedToTheAccount() throws Exception {
+        when(userService.updateProfile(1L, new ProfileUpdateDto(null, null, null, null, null, null, null, "playful")))
+            .thenReturn(UserResponseDto.builder().id(1L).theme("playful").build());
+
+        mvc.perform(put("/api/users/1/profile").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"theme\":\"playful\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.theme").value("playful"));
+    }
+
+    @Test
+    void anUnknownThemeIsRejected() throws Exception {
+        mvc.perform(put("/api/users/1/profile").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"theme\":\"neon\"}"))
+            .andExpect(status().isBadRequest());
+
+        verify(userService, never()).updateProfile(any(), any());
     }
 
     @Test
