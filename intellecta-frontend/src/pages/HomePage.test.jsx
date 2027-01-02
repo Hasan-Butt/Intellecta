@@ -1,104 +1,156 @@
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import HomePage from "./HomePage";
 import { renderPage } from "../test-utils/renderPage";
 
-const { innerWidth, scrollTo } = window;
+jest.mock("../components/landing/HeroScene", () => ({ __esModule: true, default: jest.fn() }));
 
-const advance = (ms) => act(() => { jest.advanceTimersByTime(ms); });
+const { matchMedia } = window;
+const { getContext } = HTMLCanvasElement.prototype;
 
 function renderHome() {
   return renderPage(
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<p>Login page</p>} />
+      <Route path="/signup" element={<p>Sign up page</p>} />
     </Routes>
   );
 }
 
+/** A large screen with a mouse and WebGL, which is what the 3D hero asks for. */
+function largeScreen() {
+  window.matchMedia = (query) => ({ ...matchMedia(query), matches: query.includes("min-width: 1024px") });
+  HTMLCanvasElement.prototype.getContext = () => ({ getExtension: () => null });
+}
+
+const HeroScene = () => jest.requireMock("../components/landing/HeroScene").default;
+
+beforeEach(() => {
+  HTMLCanvasElement.prototype.getContext = () => null;
+});
+
 afterEach(() => {
-  window.innerWidth = innerWidth;
-  window.scrollTo = scrollTo;
+  window.matchMedia = matchMedia;
+  HTMLCanvasElement.prototype.getContext = getContext;
+  delete navigator.connection;
   jest.useRealTimers();
 });
 
-test.each(["Sign In", "Get Started Free", "Enter the Sanctuary", "Start Your Journey", "Enter the Sanctuary — It's Free"])(
-  "%s leads to the login page",
-  (name) => {
-    renderHome();
-
-    userEvent.click(screen.getByRole("button", { name }));
-
-    expect(screen.getByText("Login page")).toBeInTheDocument();
-  }
-);
-
-test("presents every feature on a wide screen", () => {
+test.each(["Sign up", "Sign up for free", "Create your account"])("%s leads to the sign up page", (name) => {
   renderHome();
-
-  for (const title of ["Deep Work, Engineered", "Academic Trajectory", "Notes That Think With You", "Curriculum Architecture",
-    "Neutralize Cognitive Leaks", "Mastery, Topic by Topic", "Compete Globally", "Cognitive Performance Intel"]) {
-    expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
-  }
+  userEvent.click(screen.getByRole("link", { name }));
+  expect(screen.getByText("Sign up page")).toBeInTheDocument();
 });
 
-test("shows one feature at a time on a phone, chosen with the dots", async () => {
-  jest.useFakeTimers();
-  window.innerWidth = 400;
+test.each([["the navigation", 0], ["the hero", 1]])("Log in from %s leads to the login page", (_, i) => {
   renderHome();
-  expect(screen.getByRole("heading", { name: "Deep Work, Engineered" })).toBeInTheDocument();
-  expect(screen.queryByRole("heading", { name: "Compete Globally" })).not.toBeInTheDocument();
-
-  userEvent.click(screen.getByRole("button", { name: "Go to slide 7" }));
-  // Leaves the auto-advance on the stopped clock while the old slide animates out in real time.
-  jest.useRealTimers();
-
-  expect(await screen.findByRole("heading", { name: "Compete Globally" }, { timeout: 10000 })).toBeInTheDocument();
+  userEvent.click(screen.getAllByRole("link", { name: "Log in" })[i]);
+  expect(screen.getByText("Login page")).toBeInTheDocument();
 });
 
-test("the screenshot tour steps both ways and wraps around", () => {
-  jest.useFakeTimers();
-  renderHome();
-  expect(screen.getByRole("img", { name: "Screenshot 1" })).toBeInTheDocument();
+test("the section links point at sections that exist", () => {
+  const { container } = renderHome();
+  const nav = screen.getByRole("navigation", { name: "Page sections" });
 
-  userEvent.click(screen.getByRole("button", { name: "Previous screenshot" }));
-  advance(1000);
-  expect(screen.getByRole("img", { name: "Screenshot 8" })).toBeInTheDocument();
+  const targets = within(nav).getAllByRole("link").map((link) => link.getAttribute("href"));
 
-  userEvent.click(screen.getByRole("button", { name: "Go to screenshot 3" }));
-  advance(1000);
-  expect(screen.getByRole("img", { name: "Screenshot 3" })).toBeInTheDocument();
-
-  userEvent.click(screen.getByRole("button", { name: "Next screenshot" }));
-  advance(1000);
-  expect(screen.getByRole("img", { name: "Screenshot 4" })).toBeInTheDocument();
-});
-
-test("the screenshot tour advances by itself every seven seconds", () => {
-  jest.useFakeTimers();
-  renderHome();
-  advance(6900);
-  expect(screen.queryByRole("img", { name: "Screenshot 2" })).not.toBeInTheDocument();
-
-  advance(200);
-
-  expect(screen.getByRole("img", { name: "Screenshot 2" })).toBeInTheDocument();
-});
-
-test("a section link scrolls to its section", async () => {
-  window.scrollTo = jest.fn();
-  renderHome();
-
-  userEvent.click(screen.getByRole("link", { name: "Features" }));
-
-  await waitFor(() => expect(window.scrollTo).toHaveBeenCalledWith({ top: -80, behavior: "smooth" }));
+  expect(targets).toEqual(["#features", "#how-it-works", "#rewards"]);
+  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- ids have no role
+  for (const id of targets) expect(container.querySelector(id)).toBeInTheDocument();
 });
 
 test("the footer links into the app", () => {
   renderHome();
+  const footer = within(screen.getByRole("navigation", { name: "Footer" }));
 
-  expect(screen.getByRole("link", { name: "Coverage Tracker" })).toHaveAttribute("href", "/coverage");
-  expect(screen.getByRole("link", { name: "Quizzes" })).toHaveAttribute("href", "/quiz");
-  expect(screen.getByRole("link", { name: "Study Schedule" })).toHaveAttribute("href", "/schedule");
+  expect(footer.getByRole("link", { name: "Coverage Tracker" })).toHaveAttribute("href", "/coverage");
+  expect(footer.getByRole("link", { name: "Quizzes" })).toHaveAttribute("href", "/quiz");
+  expect(footer.getByRole("link", { name: "Study Schedule" })).toHaveAttribute("href", "/schedule");
+});
+
+test("every app picture says what it shows and loads only when needed", () => {
+  renderHome();
+  const pictures = screen.getAllByRole("img");
+
+  expect(pictures).toHaveLength(4);
+  for (const picture of pictures) {
+    expect(picture.getAttribute("alt").length).toBeGreaterThan(15);
+    expect(picture).toHaveAttribute("loading", "lazy");
+  }
+});
+
+test("the page is playful without changing the visitor's own theme", () => {
+  localStorage.setItem("intellecta_theme", "dark");
+  const { container } = renderHome();
+  // eslint-disable-next-line testing-library/no-node-access -- the theme is a class on the outer element
+  expect(container.firstChild).toHaveClass("playful");
+  expect(localStorage.getItem("intellecta_theme")).toBe("dark");
+});
+
+test("clicking the mascot gives one tip after the other and starts again", async () => {
+  renderHome();
+  const mascot = screen.getByRole("button", { name: /study tip/ });
+  expect(screen.getByText(/Click me for a study tip/)).toBeInTheDocument();
+
+  userEvent.click(mascot);
+  expect(await screen.findByText(/Explain it out loud/)).toBeInTheDocument();
+  userEvent.click(mascot);
+  expect(await screen.findByText(/Phone in another room/)).toBeInTheDocument();
+  userEvent.click(mascot);
+  userEvent.click(mascot);
+  userEvent.click(mascot);
+  expect(await screen.findByText(/Explain it out loud/)).toBeInTheDocument();
+});
+
+describe("the 3D hero", () => {
+  const waitForIdle = async () => {
+    await act(async () => { jest.advanceTimersByTime(1500); });
+    jest.useRealTimers();
+    await act(async () => {});
+  };
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    HeroScene().mockImplementation(() => <p>3D scene</p>);
+  });
+
+  test("loads after the page on a large screen", async () => {
+    largeScreen();
+    renderHome();
+    expect(screen.queryByText("3D scene")).not.toBeInTheDocument();
+
+    await waitForIdle();
+
+    expect(await screen.findByText("3D scene")).toBeInTheDocument();
+  });
+
+  test.each([
+    ["on a small screen, or with reduced motion", () => { window.matchMedia = matchMedia; }],
+    ["without WebGL", () => { HTMLCanvasElement.prototype.getContext = () => null; }],
+    ["when the visitor saves data", () => { navigator.connection = { saveData: true }; }],
+  ])("is not loaded %s", async (_, limit) => {
+    largeScreen();
+    limit();
+    renderHome();
+
+    await waitForIdle();
+
+    expect(HeroScene()).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: /study tip/ })).toBeInTheDocument();
+  });
+
+  test("leaves the drawing in place when it crashes", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    HeroScene().mockImplementation(() => { throw new Error("no WebGL"); });
+    largeScreen();
+    renderHome();
+
+    await waitForIdle();
+
+    await waitFor(() => expect(HeroScene()).toHaveBeenCalled());
+    expect(screen.getByRole("button", { name: /study tip/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+  });
 });

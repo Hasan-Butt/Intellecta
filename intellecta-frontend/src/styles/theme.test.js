@@ -43,7 +43,7 @@ test("the purple detector knows a purple from a blue, a pink and a grey", () => 
 // A purple written straight into a page stays purple in the playful theme. Use brand-* or a token.
 test("pages take their purples from the theme", () => {
   // Subject colours are data: the chosen one is stored with the subject.
-  const allowed = { "pages/SubjectFolder/SubjectFolderpage.jsx": ["#7c3aed"], "pages/HomePage.jsx": ["#8B5CF6"] };
+  const allowed = { "pages/SubjectFolder/SubjectFolderpage.jsx": ["#7c3aed"] };
   const found = [...pages("pages"), ...pages("components")].flatMap((file) =>
     (read(file).match(/#[0-9a-f]{6}\b/gi) || [])
       .filter((hex) => isPurple(hex) && !allowed[file]?.includes(hex))
