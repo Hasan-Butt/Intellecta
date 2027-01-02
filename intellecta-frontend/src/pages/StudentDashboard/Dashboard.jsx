@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import StudySuggestion from "./StudySuggestion";
 import { themeColor } from "../../utils/themeColor";
 import api from "../../services/api";
+import { announceProgress } from "../../utils/celebrations";
 import Avatar from "../../components/common/Avatar";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import "../../styles/global.css";
@@ -377,6 +378,7 @@ export default function DashboardPage() {
     try {
       const res = await getDashboard();
       setData(res.data);
+      announceProgress(); // Loading the dashboard awards any badge that is due.
     } catch (err) {
       console.error("Dashboard fetch failed:", err);
     } finally {

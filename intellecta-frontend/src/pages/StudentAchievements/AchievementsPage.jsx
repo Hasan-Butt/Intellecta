@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import StudentSidebar from '../../components/dashboard/StudentSidebar';
 import Navbar from '../../components/dashboard/Navbar';
 import badgeService from '../../services/badgeService';
+import { announceProgress } from '../../utils/celebrations';
 import { 
   Trophy, 
   Award, 
@@ -20,6 +21,7 @@ const AchievementsPage = () => {
       try {
         const data = await badgeService.getMyAchievements();
         setBadges(data);
+        announceProgress(); // Loading this list awards any badge that is due.
       } catch (error) {
         console.error("Failed to fetch achievements", error);
       } finally {

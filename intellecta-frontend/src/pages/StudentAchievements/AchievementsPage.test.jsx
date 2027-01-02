@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AchievementsPage from "./AchievementsPage";
 import api from "../../services/api";
+import { onProgress } from "../../utils/celebrations";
 import { logInAs, mockApi, renderPage } from "../../test-utils/renderPage";
 
 jest.mock("../../services/api");
@@ -83,4 +84,15 @@ test("leaves the loading state when the request fails", async () => {
 
   expect(await screen.findByRole("heading", { name: "Milestone Collection" })).toBeInTheDocument();
   await waitFor(() => expect(console.error).toHaveBeenCalledWith("Failed to fetch achievements", expect.any(Error)));
+});
+
+test("a badge awarded while the page loads can be celebrated right away", async () => {
+  const announced = jest.fn();
+  const stop = onProgress(announced);
+  mockApi(api, { "GET /achievements/user/7/all": [marathon] });
+  renderPage(<AchievementsPage />);
+
+  await screen.findAllByText("Marathon Mind");
+  expect(announced).toHaveBeenCalledTimes(1);
+  stop();
 });

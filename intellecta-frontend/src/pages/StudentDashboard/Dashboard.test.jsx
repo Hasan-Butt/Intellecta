@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import DashboardPage from "./Dashboard";
 import api from "../../services/api";
+import { onProgress } from "../../utils/celebrations";
 import { logInAs, mockApi, renderPage } from "../../test-utils/renderPage";
 
 jest.mock("../../services/api");
@@ -147,4 +148,15 @@ test("still opens with default values when the dashboard request fails", async (
 
   expect(await screen.findByRole("heading", { name: "Welcome back, Student!" })).toBeInTheDocument();
   expect(screen.getByText("Pack student ID")).toBeInTheDocument();
+});
+
+test("a badge awarded while the page loads can be celebrated right away", async () => {
+  const announced = jest.fn();
+  const stop = onProgress(announced);
+  mockApi(api, { "GET /dashboard/user/7": dashboard });
+  renderPage(<DashboardPage />);
+
+  await screen.findByRole("heading", { name: "Welcome back, Sara!" });
+  expect(announced).toHaveBeenCalledTimes(1);
+  stop();
 });

@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import Swal from "sweetalert2";
 import StudySessionDashboard from "./Session";
 import api from "../../services/api";
+import { onProgress } from "../../utils/celebrations";
 import { logInAs, mockApi, renderPage } from "../../test-utils/renderPage";
 
 jest.mock("../../services/api");
@@ -135,19 +136,37 @@ test("stopping ends the session, shows the summary and resets the timer", async 
   expect(screen.getByText("25:00")).toBeInTheDocument();
 });
 
-test("a session that raises the level is celebrated", async () => {
-  let level = 2;
+test("the summary shows the XP really earned and the new badges, and the streak goes up", async () => {
+  let currentXp = 100, streakDays = 5;
   mockApi(api, routes({
-    "GET /dashboard/user/7": () => ({ level, levelTitle: "Pathfinder", currentXp: 100, nextLevelXp: 400 }),
-    "PATCH /sessions/55/end": () => { level = 3; return { newBadges: [] }; },
+    "GET /dashboard/user/7": () => ({ level: 2, currentXp, streakDays, nextLevelXp: 400 }),
+    "PATCH /sessions/55/end": () => { currentXp = 124; streakDays = 6; return { newBadges: [{ displayName: "Night Owl" }] }; },
   }));
   renderPage(<StudySessionDashboard />);
   await startSession();
 
   userEvent.click(iconButton("square"));
 
-  expect(await screen.findByRole("heading", { name: "Level Up!" })).toBeInTheDocument();
-  expect(screen.getByText("Pathfinder")).toBeInTheDocument();
+  expect(await screen.findByText("+24")).toBeInTheDocument();
+  expect(screen.getByText("Night Owl")).toBeInTheDocument();
+  expect(screen.getByText("6 Days")).toBeInTheDocument();
+});
+
+test("celebrations wait until the summary is closed", async () => {
+  const announced = [];
+  const stop = onProgress(({ onNextPage }) => announced.push(onNextPage));
+  mockApi(api, routes());
+  renderPage(<StudySessionDashboard />);
+  await startSession();
+
+  userEvent.click(iconButton("square"));
+  await screen.findByRole("heading", { name: "Session Complete!" });
+  expect(announced).toEqual([true]);
+
+  userEvent.click(screen.getByRole("button", { name: "Back to Dashboard" }));
+  expect(announced).toEqual([true, false]);
+  expect(screen.queryByRole("heading", { name: "Session Complete!" })).not.toBeInTheDocument();
+  stop();
 });
 
 test("the session keeps running when the stop is not confirmed", async () => {

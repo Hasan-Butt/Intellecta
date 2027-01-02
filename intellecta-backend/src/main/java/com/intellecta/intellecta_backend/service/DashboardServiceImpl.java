@@ -98,7 +98,7 @@ public class DashboardServiceImpl implements DashboardService {
         long nextLevelXp  = LevelUtils.nextLevelXp(level);
         long prevLevelXp  = LevelUtils.prevLevelXp(level);
         int  xpPct        = LevelUtils.xpProgressPct(currentXp, level);
-        String levelTitle = resolveLevelTitle(level);
+        String levelTitle = LevelUtils.levelTitle(level);
 
         // ── Recent badges ─────────────────────────────────────────────────────
         List<DashboardResponse.BadgeDTO> recentBadges = achievementRepository
@@ -298,13 +298,6 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
 
-    private String resolveLevelTitle(int level) {
-        if (level <= 3)  return "Beginner";
-        if (level <= 6)  return "Apprentice";
-        if (level <= 10) return "Scholar";
-        if (level <= 15) return "Expert";
-        return "Master";
-    }
 
     private String formatTimeAgo(LocalDateTime time) {
         long minutes = ChronoUnit.MINUTES.between(time, LocalDateTime.now());

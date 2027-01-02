@@ -30,4 +30,12 @@ public final class LevelUtils {
         return (int) Math.min(100,
             ((xp - prevLevelXp(level)) * 100.0) / Math.max(1, nextLevelXp(level) - prevLevelXp(level)));
     }
+
+    public static String levelTitle(int level) {
+        if (level <= 3) return "Beginner";
+        if (level <= 6) return "Apprentice";
+        if (level <= 10) return "Scholar";
+        if (level <= 15) return "Expert";
+        return "Master";
+    }
 }
