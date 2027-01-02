@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { CalendarPlus } from "lucide-react";
 import { getExamsBySubject } from "../../services/coverageService";
-import { buildCalendar, downloadCalendar } from "../../utils/calendar";
+import { buildCalendar, downloadCalendar, localToday } from "../../utils/calendar";
 
 export default function CalendarExport({ userId, courses, schedule }) {
   const [startTime, setStartTime] = useState("17:00");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
-  const blocks = schedule?.blocks || [];
+  // A saved plan can have started before today.
+  const blocks = (schedule?.blocks || []).filter((block) => block.date >= localToday());
 
   const handleExport = async () => {
     setLoading(true);

@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import StudySchedulePage from "./StudySchedulePage";
 import api from "../../services/api";
-import { httpError, logInAs, mockApi, renderPage } from "../../test-utils/renderPage";
+import { httpError, logInAs, mockApi as mockRoutes, renderPage } from "../../test-utils/renderPage";
 
 jest.mock("../../services/api");
 
@@ -17,6 +17,9 @@ const schedule = (overrides = {}) => ({
   blocks: [{ dayLabel: "Monday", courseName: "Linear Algebra", priority: "HIGH", hoursAllocated: 3, daysUntilExam: 5 }],
   ...overrides,
 });
+
+// Without a saved plan the server answers with an empty body.
+const mockApi = (client, routes) => mockRoutes(client, { "GET /schedule/user/7": "", ...routes });
 
 const deleteButton = () => document.querySelector(".lucide-trash-2").closest("button");
 const examDateInput = (container) => container.querySelector('input[type="date"]');
@@ -151,4 +154,77 @@ test("keeps a subject when deleting it fails", async () => {
 
   await waitFor(() => expect(console.error).toHaveBeenCalled());
   expect(screen.getByRole("heading", { name: "Linear Algebra" })).toBeInTheDocument();
+});
+
+test("shows the saved plan after a reload", async () => {
+  mockApi(api, { "GET /courses/user/7": [algebra], "GET /schedule/user/7": schedule({ behind: [] }) });
+  renderPage(<StudySchedulePage />);
+
+  expect(await screen.findByText("3h · 5d left")).toBeInTheDocument();
+  expect(screen.queryByText(/behind your plan/)).not.toBeInTheDocument();
+});
+
+test("deleting a planned subject loads the plan without it", async () => {
+  const plans = [schedule(), schedule({ blocks: [] })];
+  mockApi(api, {
+    "GET /courses/user/7": [algebra, history],
+    "GET /schedule/user/7": () => plans.shift(),
+    "DELETE /courses/user/7/1": {},
+  });
+  renderPage(<StudySchedulePage />);
+  const block = await screen.findByText("3h · 5d left");
+  await screen.findByRole("heading", { name: "Linear Algebra" });
+
+  userEvent.click(deleteButton());
+
+  await waitFor(() => expect(block).not.toBeInTheDocument());
+});
+
+describe("falling behind", () => {
+  const behindPlan = schedule({
+    availableHoursPerDay: 4,
+    catchUpHoursPerDay: 4.5,
+    behind: [{ courseName: "Linear Algebra", missedHours: 2.5 }, { courseName: "History", missedHours: 1 }],
+  });
+
+  async function openPage(answer) {
+    mockApi(api, {
+      "GET /courses/user/7": [algebra, history],
+      "GET /schedule/user/7": behindPlan,
+      "POST /schedule/user/7/reschedule": answer,
+    });
+    renderPage(<StudySchedulePage />);
+    await screen.findByRole("heading", { name: "You are 3.5 hours behind your plan" });
+  }
+
+  test("shows what was missed and plans it again with more hours", async () => {
+    await openPage(schedule({ behind: [], unplannedHours: 0 }));
+    expect(screen.getByText(/Linear Algebra: 2.5h · History: 1h/)).toBeInTheDocument();
+
+    userEvent.click(screen.getByRole("button", { name: "Catch up with 4.5h a day" }));
+
+    expect(await screen.findByText("Your week is planned again, including the hours you missed.")).toBeInTheDocument();
+    expect(api.post).toHaveBeenCalledWith("/schedule/user/7/reschedule", { availableHoursPerDay: 4.5 });
+    expect(screen.queryByText(/behind your plan/)).not.toBeInTheDocument();
+  });
+
+  test("can keep the hours, and says what did not fit", async () => {
+    await openPage(schedule({ behind: [], unplannedHours: 1.5 }));
+
+    userEvent.click(screen.getByRole("button", { name: /Keep 4h a day/ }));
+
+    expect(await screen.findByText(/1.5h did not fit before the exams/)).toBeInTheDocument();
+    expect(api.post).toHaveBeenCalledWith("/schedule/user/7/reschedule", { availableHoursPerDay: 4 });
+  });
+
+  test("keeps the plan when rescheduling fails", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    await openPage(httpError(500));
+
+    userEvent.click(screen.getByRole("button", { name: /Catch up/ }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not reschedule");
+    expect(screen.getByText("3h · 5d left")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Catch up/ })).toBeEnabled();
+  });
 });

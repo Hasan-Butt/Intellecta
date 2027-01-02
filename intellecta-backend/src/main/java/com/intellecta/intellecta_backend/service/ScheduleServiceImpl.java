@@ -1,151 +1,203 @@
 package com.intellecta.intellecta_backend.service;
 
-import java.time.LocalDate;
-import java.time.format.TextStyle;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-
-import org.springframework.stereotype.Service;
-
 import com.intellecta.intellecta_backend.dto.request.GeneratesSchedulerRequest;
+import com.intellecta.intellecta_backend.dto.response.BehindCourse;
 import com.intellecta.intellecta_backend.dto.response.GeneratesSchedulerResponse;
 import com.intellecta.intellecta_backend.dto.response.ScheduleBlockResponse;
 import com.intellecta.intellecta_backend.enums.CourseDifficulty;
 import com.intellecta.intellecta_backend.model.Course;
+import com.intellecta.intellecta_backend.model.StudyPlan;
+import com.intellecta.intellecta_backend.model.StudyPlanBlock;
+import com.intellecta.intellecta_backend.model.StudySession;
 import com.intellecta.intellecta_backend.repository.CourseRepository;
-
+import com.intellecta.intellecta_backend.repository.StudyPlanRepository;
+import com.intellecta.intellecta_backend.repository.StudySessionRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.format.TextStyle;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class ScheduleServiceImpl implements ScheduleService {
 
+    private static final double MIN_HOURS_PER_DAY = 1;
+    private static final double MAX_HOURS_PER_DAY = 16;
+    /** Missing less than this in total is not worth a warning. */
+    private static final int BEHIND_FROM_MINUTES = 30;
+
     private final CourseRepository courseRepository;
+    private final StudyPlanRepository studyPlanRepository;
+    private final StudySessionRepository studySessionRepository;
 
     @Override
+    @Transactional
     public GeneratesSchedulerResponse generate(Long userId, GeneratesSchedulerRequest req) {
-        double availablePerDay = Math.max(1.0, Math.min(16.0, req.getAvailableHoursPerDay()));
-
         List<Course> courses = courseRepository.findByUserIdOrderByExamDateAsc(userId);
-        if (courses.isEmpty()) {
-            return GeneratesSchedulerResponse.builder()
-                .feasible(true)
-                .totalRequiredHours(0)
-                .totalAvailableHours(availablePerDay * 7)
-                .blocks(Collections.emptyList())
-                .build();
-        }
+        return planAndSave(userId, courses, req.getAvailableHoursPerDay(), Map.of(), LocalDate.now());
+    }
 
-        // ── 1. Compute weight per course ────────────────────────────────────
-        // Weight = difficultyMultiplier / daysUntilExam  (urgency × hardness)
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<GeneratesSchedulerResponse> getPlan(Long userId) {
         LocalDate today = LocalDate.now();
-        Map<Course, Double> weights = new LinkedHashMap<>();
-        double totalWeight = 0;
+        return studyPlanRepository.findByUserId(userId).filter(plan -> !isOutdated(plan, today)).map(plan -> {
+            List<Course> courses = courseRepository.findByUserIdOrderByExamDateAsc(userId);
+            boolean ended = !today.isBefore(plan.getStartDate().plusDays(SchedulePlanner.DAYS));
+            GeneratesSchedulerResponse response =
+                toResponse(courses, plan.getHoursPerDay(), ended ? List.of() : plan.getBlocks(), today);
+            addMissedStudyTime(response, courses, plan.getHoursPerDay(), missedMinutes(plan, courses, today));
+            return response;
+        });
+    }
 
-        for (Course c : courses) {
-            long days = c.getExamDate() != null
-                ? Math.max(1, ChronoUnit.DAYS.between(today, c.getExamDate()))
-                : 30;
-            double diff = difficultyMultiplier(c.getDifficulty());
-            double w = diff / (double) days;
-            weights.put(c, w);
-            totalWeight += w;
-        }
+    @Override
+    @Transactional
+    public GeneratesSchedulerResponse reschedule(Long userId, GeneratesSchedulerRequest req) {
+        LocalDate today = LocalDate.now();
+        List<Course> courses = courseRepository.findByUserIdOrderByExamDateAsc(userId);
+        Map<Long, Integer> missed = studyPlanRepository.findByUserId(userId)
+            .filter(plan -> !isOutdated(plan, today))
+            .map(plan -> missedMinutes(plan, courses, today))
+            .orElse(Map.of());
+        if (missed.isEmpty()) throw new IllegalStateException("You are not behind your plan, so there is nothing to reschedule.");
+        return planAndSave(userId, courses, req.getAvailableHoursPerDay(), missed, today);
+    }
 
-        // ── 2. Allocate hours per day per course ────────────────────────────
-        // Each course gets a fraction of availablePerDay proportional to its weight
-        final double tw = totalWeight;
-        Map<Course, Double> dailyAllocation = new LinkedHashMap<>();
-        double totalRequired = 0;
+    private GeneratesSchedulerResponse planAndSave(Long userId, List<Course> courses, double requestedHours,
+                                                   Map<Long, Integer> missed, LocalDate today) {
+        double hoursPerDay = Math.max(MIN_HOURS_PER_DAY, Math.min(MAX_HOURS_PER_DAY, requestedHours));
+        SchedulePlanner.Result result = SchedulePlanner.plan(courses, hoursPerDay, missed, today);
 
-        for (Course c : courses) {
-            double fraction = weights.get(c) / tw;
-            double hours = availablePerDay * fraction;
-            dailyAllocation.put(c, hours);
-            // Total required = sum of plannedHoursPerDay × days until exam for each course
-            long daysLeft = c.getExamDate() != null
-                ? Math.max(1, ChronoUnit.DAYS.between(today, c.getExamDate()))
-                : 30;
-            totalRequired += c.getPlannedHoursPerDay() * Math.min(daysLeft, 7);
-        }
+        StudyPlan plan = studyPlanRepository.findByUserId(userId)
+            .orElseGet(() -> StudyPlan.builder().userId(userId).build());
+        plan.setStartDate(today);
+        plan.setHoursPerDay(hoursPerDay);
+        plan.getBlocks().clear();
+        plan.getBlocks().addAll(result.blocks());
+        studyPlanRepository.save(plan);
 
-        double totalAvailable = availablePerDay * 7;
+        GeneratesSchedulerResponse response = toResponse(courses, hoursPerDay, result.blocks(), today);
+        response.setUnplannedHours(toHours(result.unplannedMinutes()));
+        return response;
+    }
 
-        // ── 3. Feasibility check ────────────────────────────────────────────
-        boolean feasible = totalAvailable >= totalRequired;
-        String warning = null;
-        List<String> suggestions = null;
+    // ── Falling behind ──────────────────────────────────────────────────────
 
-        if (!feasible) {
-            warning = String.format(
-                "Warning: You have %.0f hours of material but only %.0f hours available over 7 days.",
-                totalRequired, totalAvailable);
-            suggestions = new ArrayList<>();
-            suggestions.add("Prioritize courses with nearest exam dates first.");
-            suggestions.add("Increase daily study hours to at least " +
-                String.format("%.1f", totalRequired / 7.0) + "h/day.");
-            suggestions.add("Consider reducing planned coverage for lower-priority courses.");
-        }
+    /** A plan nobody followed for over a week says nothing about this week. */
+    private static boolean isOutdated(StudyPlan plan, LocalDate today) {
+        return today.isAfter(plan.getStartDate().plusDays(2L * SchedulePlanner.DAYS));
+    }
 
-        // ── 4. Build 7-day block list ───────────────────────────────────────
-        List<ScheduleBlockResponse> blocks = new ArrayList<>();
-
-        for (int i = 0; i < 7; i++) {
-            LocalDate date = today.plusDays(i);
-            String dayLabel = date.getDayOfWeek()
-                .getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
-
-            for (Course c : courses) {
-                long daysLeft = c.getExamDate() != null
-                    ? Math.max(0, ChronoUnit.DAYS.between(today, c.getExamDate()))
-                    : 30;
-
-                // Skip if exam already passed
-                if (daysLeft == 0 && i > 0) continue;
-
-                double hoursToday = dailyAllocation.getOrDefault(c, 0.0);
-
-                // Boost hours on days closer to the exam
-                if (daysLeft <= 3) hoursToday = Math.min(availablePerDay, hoursToday * 1.5);
-
-                blocks.add(ScheduleBlockResponse.builder()
-                    .courseName(c.getCourseName())
-                    .date(date)
-                    .dayLabel(dayLabel)
-                    .hoursAllocated(Math.round(hoursToday * 10.0) / 10.0)
-                    .priority(resolvePriority(c.getDifficulty(), daysLeft))
-                    .daysUntilExam(daysLeft)
-                    .build());
+    /**
+     * Planned study time of the past days that focus sessions did not cover, by course id. Extra
+     * time on any day of the plan makes up for it. Empty when the student is on track.
+     */
+    private Map<Long, Integer> missedMinutes(StudyPlan plan, List<Course> courses, LocalDate today) {
+        List<StudySession> sessions = studySessionRepository
+            .findCompletedByUserSince(plan.getUserId(), plan.getStartDate().atStartOfDay());
+        Map<Long, Integer> missed = new LinkedHashMap<>();
+        for (Course course : courses) {
+            if (SchedulePlanner.isExamBefore(course, today)) continue;
+            int plannedBefore = 0;
+            int plannedToday = 0;
+            for (StudyPlanBlock block : plan.getBlocks()) {
+                if (!block.getCourseId().equals(course.getId())) continue;
+                if (block.getDate().isBefore(today)) plannedBefore += block.getMinutes();
+                else if (block.getDate().equals(today)) plannedToday += block.getMinutes();
             }
+            long studiedBefore = 0;
+            long studiedToday = 0;
+            for (StudySession session : sessions) {
+                if (!isAbout(session, course)) continue;
+                long minutes = Math.max(0, session.getDurationMinutes());
+                if (session.getStartTime().toLocalDate().isBefore(today)) studiedBefore += minutes;
+                else studiedToday += minutes;
+            }
+            long open = plannedBefore - studiedBefore - Math.max(0, studiedToday - plannedToday);
+            if (open > 0) missed.put(course.getId(), (int) open);
         }
+        int total = missed.values().stream().mapToInt(Integer::intValue).sum();
+        return total < BEHIND_FROM_MINUTES ? Map.of() : missed;
+    }
 
+    /** Focus sessions store the name of the subject, not its id. */
+    private static boolean isAbout(StudySession session, Course course) {
+        String name = session.getSubject().strip();
+        return name.equalsIgnoreCase(course.getCourseName().strip())
+            || course.getSubject() != null && name.equalsIgnoreCase(course.getSubject().getName().strip());
+    }
+
+    private static void addMissedStudyTime(GeneratesSchedulerResponse response, List<Course> courses,
+                                           double hoursPerDay, Map<Long, Integer> missed) {
+        if (missed.isEmpty()) return;
+        response.setBehind(courses.stream().filter(course -> missed.containsKey(course.getId()))
+            .map(course -> new BehindCourse(course.getCourseName(), toHours(missed.get(course.getId()))))
+            .toList());
+        double missedHours = missed.values().stream().mapToInt(Integer::intValue).sum() / 60.0;
+        double needed = hoursPerDay + missedHours / SchedulePlanner.DAYS;
+        response.setCatchUpHoursPerDay(Math.min(MAX_HOURS_PER_DAY, Math.ceil(needed * 2) / 2));
+    }
+
+    // ── Response ────────────────────────────────────────────────────────────
+
+    private static GeneratesSchedulerResponse toResponse(List<Course> courses, double hoursPerDay,
+                                                         List<StudyPlanBlock> blocks, LocalDate today) {
+        double totalRequired = 0;
+        for (Course course : courses) {
+            if (SchedulePlanner.isExamBefore(course, today)) continue;
+            long studyDays = Math.max(1, Math.min(SchedulePlanner.DAYS, SchedulePlanner.daysUntilExam(course, today)));
+            totalRequired += course.getPlannedHoursPerDay() * studyDays;
+        }
+        double totalAvailable = hoursPerDay * SchedulePlanner.DAYS;
+        boolean feasible = totalAvailable >= totalRequired;
+
+        Map<Long, Course> coursesById = courses.stream().collect(Collectors.toMap(Course::getId, course -> course));
         return GeneratesSchedulerResponse.builder()
             .feasible(feasible)
-            .totalRequiredHours(Math.round(totalRequired * 10.0) / 10.0)
-            .totalAvailableHours(Math.round(totalAvailable * 10.0) / 10.0)
-            .warningMessage(warning)
-            .suggestions(suggestions)
-            .blocks(blocks)
+            .availableHoursPerDay(hoursPerDay)
+            .totalRequiredHours(round(totalRequired))
+            .totalAvailableHours(round(totalAvailable))
+            .warningMessage(feasible ? null : String.format(
+                "Warning: You have %.0f hours of material but only %.0f hours available over 7 days.",
+                totalRequired, totalAvailable))
+            .suggestions(feasible ? null : List.of(
+                "Prioritize courses with nearest exam dates first.",
+                "Increase daily study hours to at least " + String.format("%.1f", totalRequired / 7.0) + "h/day.",
+                "Consider reducing planned coverage for lower-priority courses."))
+            .blocks(blocks.stream()
+                .filter(block -> coursesById.containsKey(block.getCourseId()))
+                .map(block -> toBlock(block, coursesById.get(block.getCourseId()), today))
+                .toList())
+            .behind(List.of())
             .build();
     }
 
-    // ── Helpers ─────────────────────────────────────────────────────────────
-
-    private double difficultyMultiplier(CourseDifficulty d) {
-        if (d == null) return 2.0;
-        return switch (d) {
-            case EASY   -> 1.0;
-            case MEDIUM -> 2.0;
-            case HARD   -> 3.5;
-        };
+    private static ScheduleBlockResponse toBlock(StudyPlanBlock block, Course course, LocalDate today) {
+        long daysUntilExam = SchedulePlanner.daysUntilExam(course, today);
+        return ScheduleBlockResponse.builder()
+            .courseName(course.getCourseName())
+            .date(block.getDate())
+            .dayLabel(block.getDate().getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH))
+            .hoursAllocated(toHours(block.getMinutes()))
+            .priority(resolvePriority(course.getDifficulty(), daysUntilExam))
+            .daysUntilExam(daysUntilExam)
+            .build();
     }
 
-    private String resolvePriority(CourseDifficulty difficulty, long daysUntilExam) {
+    private static double toHours(double minutes) {
+        return round(minutes / 60);
+    }
+
+    private static double round(double hours) {
+        return Math.round(hours * 10.0) / 10.0;
+    }
+
+    private static String resolvePriority(CourseDifficulty difficulty, long daysUntilExam) {
         if (daysUntilExam <= 7 || difficulty == CourseDifficulty.HARD)  return "HIGH";
         if (daysUntilExam <= 21 || difficulty == CourseDifficulty.MEDIUM) return "MEDIUM";
         return "LOW";
