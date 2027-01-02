@@ -45,6 +45,12 @@ public class ReviewService {
             planned.stream().map(ReviewItemDTO::getDueOn).filter(due -> due.isAfter(today)).findFirst().orElse(null));
     }
 
+    @Transactional(readOnly = true)
+    public long countDue(Long userId, LocalDate day) {
+        return notesRepository.findByUserIdAndFlaggedForReviewTrue(userId).stream().filter(n -> isDue(n.getReview(), day)).count()
+            + topicRepository.findBySubjectUserIdAndReviewDueOnIsNotNull(userId).stream().filter(t -> isDue(t.getReview(), day)).count();
+    }
+
     /** Answering an item that is not due changes nothing, so a repeated request cannot skip an interval. */
     @Transactional
     public ReviewResultResponse record(ReviewItemType type, Long id, boolean remembered) {
