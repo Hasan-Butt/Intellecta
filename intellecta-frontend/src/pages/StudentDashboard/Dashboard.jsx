@@ -4,7 +4,7 @@ import { Trash2 } from "lucide-react";
 import StudySuggestion from "./StudySuggestion";
 import { themeColor } from "../../utils/themeColor";
 import api from "../../services/api";
-import { announceProgress } from "../../utils/celebrations";
+import { announceProgress, onProgressChanged } from "../../utils/celebrations";
 import Avatar from "../../components/common/Avatar";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import "../../styles/global.css";
@@ -393,6 +393,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchDashboard();
+    return onProgressChanged(() => getDashboard().then((res) => setData(res.data)).catch(() => {}));
   }, []);
 
   const toggleCheck = (id) => {

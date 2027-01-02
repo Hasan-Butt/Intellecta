@@ -1,8 +1,9 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Leaderboard from "./leaderboard";
 import api from "../../services/api";
+import { progressChanged } from "../../utils/celebrations";
 import { httpError, logInAs, mockApi, renderPage } from "../../test-utils/renderPage";
 
 jest.mock("../../services/api");
@@ -62,6 +63,22 @@ test("tells the leader there is nobody left to overtake", async () => {
   renderLeaderboard();
 
   expect(await screen.findByText(/You're at the top!/)).toBeInTheDocument();
+});
+
+test.each([
+  ["this tab", () => progressChanged()],
+  ["another tab", () => window.dispatchEvent(new StorageEvent("storage", { key: "intellecta_progress_changed" }))],
+])("moves the student up as soon as they earn XP in %s", async (_where, earn) => {
+  let data = board;
+  mockApi(api, routes({ "GET /leaderboards/global/7": () => data }));
+  renderLeaderboard();
+  await screen.findByRole("row", { name: /Omar/ });
+
+  data = [{ ...board[1], rank: 1, xp: 950 }, { ...board[0], rank: 2 }, board[2], board[3]];
+  act(() => { earn(); });
+
+  expect(await screen.findByText("#1")).toBeInTheDocument();
+  expect(within(screen.getByRole("row", { name: /Sara/ })).getByText("950 XP")).toBeInTheDocument();
 });
 
 test("comparing with another student updates the insight and the report link", async () => {

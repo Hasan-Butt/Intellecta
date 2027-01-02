@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 
 import { logout } from '../../utils/auth';
+import { onProgressChanged } from '../../utils/celebrations';
 import { 
   getInitialProfile, 
   getUserProfile, 
@@ -66,8 +67,7 @@ const Sidebar = ({ className = "" }) => {
 
     syncData(false);
 
-    const onDataUpdated = () => syncData(true);
-    window.addEventListener("userDataUpdated", onDataUpdated);
+    const stopListening = onProgressChanged(() => syncData(true));
 
     // Close help box when clicking outside
     const handleClickOutside = (event) => {
@@ -78,7 +78,7 @@ const Sidebar = ({ className = "" }) => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      window.removeEventListener("userDataUpdated", onDataUpdated);
+      stopListening();
     };
   }, [location.pathname]); // Re-fetch level/XP on every page navigation
 

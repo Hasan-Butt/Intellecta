@@ -1,3 +1,4 @@
+import { waitFor } from "@testing-library/react";
 import api from "../services/api";
 import { logInAs, mockApi } from "../test-utils/renderPage";
 import {
@@ -23,6 +24,30 @@ describe.each([
     expect(api.get).toHaveBeenCalledTimes(1);
 
     expect(await fetchIt(true)).toEqual(second);
+  });
+
+  test("a forced refresh during a request asks again, because that answer can be too old", async () => {
+    logInAs();
+    const answers = [];
+    api.get.mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
+
+    const old = fetchIt();
+    const forced = fetchIt(true);
+    answers[0]({ data: first });
+    expect(await old).toEqual(first);
+    await waitFor(() => expect(answers).toHaveLength(2));
+    answers[1]({ data: second });
+
+    expect(await forced).toEqual(second);
+    expect(getInitial()).toEqual(second);
+  });
+
+  test("two parts of a page asking at once share one request", async () => {
+    logInAs();
+    mockApi(api, { [route]: first });
+
+    expect(await Promise.all([fetchIt(), fetchIt()])).toEqual([first, first]);
+    expect(api.get).toHaveBeenCalledTimes(1);
   });
 
   test("is available immediately after a page reload", async () => {

@@ -6,14 +6,18 @@ import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import com.intellecta.intellecta_backend.model.StudySession;
 import com.intellecta.intellecta_backend.util.TimeZones;
+
+import jakarta.persistence.LockModeType;
 
 /**
  * Sessions are filtered and sorted by time in Java, not in the query: older ones keep their time in
@@ -28,6 +32,11 @@ public interface StudySessionRepository extends JpaRepository<StudySession, Long
 
     @EntityGraph(attributePaths = "user")
     List<StudySession> findByUserId(Long userId);
+
+    /** Locks the session until the transaction ends, so that two requests cannot both end it. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT s FROM StudySession s WHERE s.id = :id")
+    Optional<StudySession> findByIdForUpdate(Long id);
 
     long countByUserId(Long userId);
 

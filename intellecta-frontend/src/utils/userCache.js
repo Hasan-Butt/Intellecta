@@ -3,28 +3,28 @@ import { getUserId } from './auth';
 
 let cachedProfile = null;
 let cachedDashboard = null;
-let isFetchingProfile = false;
-let isFetchingDashboard = false;
+let profileRequest = null;
+let dashboardRequest = null;
 
 export async function getUserProfile(forceRefresh = false) {
   const userId = getUserId();
   if (!userId) return null;
   if (cachedProfile && !forceRefresh) return cachedProfile;
-  if (isFetchingProfile) return cachedProfile;
+  // The answer on its way can be older than the change that forces this refresh, so ask again after it.
+  if (profileRequest && forceRefresh) await profileRequest;
+  if (!profileRequest) profileRequest = fetchProfile(userId).finally(() => { profileRequest = null; });
+  return profileRequest;
+}
 
-  isFetchingProfile = true;
+async function fetchProfile(userId) {
   try {
     const res = await api.get(`/users/${userId}/profile`);
     cachedProfile = res.data;
     try {
       localStorage.setItem(`intellecta_profile_${userId}`, JSON.stringify(res.data));
     } catch (e) {}
-    return cachedProfile;
-  } catch (err) {
-    return cachedProfile;
-  } finally {
-    isFetchingProfile = false;
-  }
+  } catch (err) {}
+  return cachedProfile;
 }
 
 export function setUserProfile(data) {
@@ -57,21 +57,20 @@ export async function getUserDashboard(forceRefresh = false) {
   const userId = getUserId();
   if (!userId) return null;
   if (cachedDashboard && !forceRefresh) return cachedDashboard;
-  if (isFetchingDashboard) return cachedDashboard;
+  if (dashboardRequest && forceRefresh) await dashboardRequest;
+  if (!dashboardRequest) dashboardRequest = fetchDashboard(userId).finally(() => { dashboardRequest = null; });
+  return dashboardRequest;
+}
 
-  isFetchingDashboard = true;
+async function fetchDashboard(userId) {
   try {
     const res = await api.get(`/dashboard/user/${userId}`);
     cachedDashboard = res.data;
     try {
       localStorage.setItem(`intellecta_dashboard_${userId}`, JSON.stringify(res.data));
     } catch (e) {}
-    return cachedDashboard;
-  } catch (err) {
-    return cachedDashboard;
-  } finally {
-    isFetchingDashboard = false;
-  }
+  } catch (err) {}
+  return cachedDashboard;
 }
 
 export function getInitialDashboard() {

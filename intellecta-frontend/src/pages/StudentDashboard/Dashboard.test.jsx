@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import DashboardPage from "./Dashboard";
 import api from "../../services/api";
@@ -47,6 +47,18 @@ test("shows the student's progress, review queue, schedule and standing", async 
   expect(screen.getByText("Doorbell")).toBeInTheDocument();
   expect(screen.getByText("Sara (You)")).toBeInTheDocument();
   expect(screen.getByText("Omar")).toBeInTheDocument();
+});
+
+test("shows the new level and streak when XP is earned in another tab", async () => {
+  let data = { ...dashboard, level: 2, streakDays: 4 };
+  mockApi(api, { "GET /dashboard/user/7": () => data });
+  renderPage(<DashboardPage />);
+  await screen.findByTestId("distraction-days");
+
+  data = { ...data, level: 3, streakDays: 5 };
+  act(() => { window.dispatchEvent(new StorageEvent("storage", { key: "intellecta_progress_changed" })); });
+
+  await waitFor(() => expect(document.body).toHaveTextContent(/Level 3|Lv\.? ?3/));
 });
 
 test("the distraction chart ends with today", async () => {
