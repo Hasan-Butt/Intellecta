@@ -1,11 +1,10 @@
 package com.intellecta.intellecta_backend.reminder;
 
+import com.intellecta.intellecta_backend.util.TimeZones;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.DateTimeException;
-import java.time.ZoneId;
 import java.util.Optional;
 
 /** Turns reminders on and off for one browser. Knowing its push address proves that the request comes from it. */
@@ -39,7 +38,7 @@ public class ReminderService {
         device.setEndpoint(request.endpoint());
         device.setP256dh(request.p256dh());
         device.setAuth(request.auth());
-        device.setTimeZone(validZone(request.timeZone()));
+        device.setTimeZone(TimeZones.valid(request.timeZone()));
         device.setStudyBlocks(settings.studyBlocks());
         device.setReviews(settings.reviews());
         device.setExams(settings.exams());
@@ -52,13 +51,5 @@ public class ReminderService {
         deviceRepository.findByEndpoint(endpoint)
             .filter(device -> device.getUserId().equals(userId))
             .ifPresent(deviceRepository::delete);
-    }
-
-    private static String validZone(String timeZone) {
-        try {
-            return ZoneId.of(timeZone).getId();
-        } catch (DateTimeException e) {
-            throw new IllegalArgumentException("Unknown time zone: " + timeZone);
-        }
     }
 }

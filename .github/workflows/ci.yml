@@ -45,5 +45,7 @@ jobs:
       - run: npm ci
       - name: Test
         run: npm run test:ci
+        env:
+          TZ: Asia/Karachi # the runner is in UTC, where time zone mistakes do not show
       - name: Build
         run: npm run build

@@ -3,6 +3,7 @@ import Navbar from "../../components/dashboard/Navbar";
 import Sidebar from "../../components/dashboard/StudentSidebar";
 import api from "../../services/api";
 import { getUserId } from "../../utils/auth";
+import { localToday } from "../../utils/calendar";
 import BehindBanner from "./BehindBanner";
 import CalendarExport from "./CalendarExport";
 import {
@@ -205,7 +206,7 @@ const EnrollForm = ({ onEnrolled }) => {
           type="date"
           value={examDate}
           onChange={(e) => setExamDate(e.target.value)}
-          min={new Date().toISOString().split("T")[0]}
+          min={localToday()}
           className="w-full neu-inset px-4 py-3 text-[13px] outline-none bg-transparent"
         />
       </div>

@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend;
 
+import com.intellecta.intellecta_backend.support.TestClock;
 import com.intellecta.intellecta_backend.enums.TopicStatus;
 import com.intellecta.intellecta_backend.enums.UserRoles;
 import com.intellecta.intellecta_backend.model.Notes;
@@ -31,7 +32,6 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.UUID;
 
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -68,8 +68,7 @@ class ReviewFlowTest {
     }
 
     private void today(LocalDate day) {
-        when(clock.instant()).thenReturn(day.atTime(12, 0).toInstant(ZoneOffset.UTC));
-        when(clock.getZone()).thenReturn(ZoneOffset.UTC);
+        TestClock.set(clock, day.atTime(12, 0));
     }
 
     private ResultActions send(MockHttpServletRequestBuilder request, String json) throws Exception {

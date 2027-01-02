@@ -6,12 +6,12 @@ import { logInAs, mockApi, renderPage } from "../../test-utils/renderPage";
 
 jest.mock("../../services/api");
 
-// Local date-time without a zone, the way the backend sends it.
+// A time on the student's own clock, sent in UTC like the backend does.
 function at(days, time) {
   const date = new Date();
   date.setDate(date.getDate() - days);
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${time}:00`;
+  date.setHours(...time.split(":").map(Number), 0, 0);
+  return date.toISOString();
 }
 
 const session = (id, subject, days, start, end, durationMinutes, deepWork = false) => ({
@@ -72,6 +72,18 @@ test("names the two hours with the most deep work as the prime slot", async () =
   // Once for the past week, once for all sessions.
   expect(await screen.findAllByText("02:00 PM — 04:00 PM")).toHaveLength(2);
   expect(screen.getByText("Optimal Flow")).toBeInTheDocument();
+});
+
+test("a session just after midnight belongs to the new day", async () => {
+  mockApi(api, routes({ "GET /sessions/user/7": [session(1, "Physics", 0, "00:10", "00:35", 25)] }));
+  renderPage(<PerformanceDashboard />);
+
+  expect(await screen.findAllByText("12:00 AM — 02:00 AM")).toHaveLength(2);
+  const today = screen.getAllByTestId("heatmap-day")[6];
+  expect(today).toHaveTextContent(new Date().toLocaleDateString("en-US", { weekday: "short" }).toUpperCase());
+  const colours = (day) => [...day.lastElementChild.children].map((cell) => cell.className);
+  // The columns start at 6 AM, so midnight is the tenth.
+  expect(colours(today).findIndex((colour) => colour !== colours(today)[0])).toBe(9);
 });
 
 test("a session interrupted by a distraction lowers concentration quality", async () => {

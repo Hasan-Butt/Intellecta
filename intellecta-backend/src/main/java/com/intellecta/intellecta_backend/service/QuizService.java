@@ -182,7 +182,7 @@ public class QuizService {
     private LocalDateTime resolveStartTime(Quiz quiz, Long startedAt) {
         if (startedAt != null && startedAt > 0) {
             return java.time.Instant.ofEpochMilli(startedAt)
-                    .atZone(java.time.ZoneId.systemDefault())
+                    .atZone(java.time.ZoneOffset.UTC)
                     .toLocalDateTime();
         }
         Integer timeLimit = quiz.getTimeLimit();

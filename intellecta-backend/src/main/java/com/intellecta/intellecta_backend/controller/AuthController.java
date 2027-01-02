@@ -89,8 +89,9 @@ public class AuthController {
             "email", principal.getUsername(),
             "role", principal.getRole()
         ));
-        // Sent here because every page waits for this answer, so the right theme is there from the start.
+        // Sent here because every page waits for this answer, so the right theme and days are there from the start.
         me.put("theme", userService.getTheme(principal.getId()));
+        me.put("timeZone", userService.getTimeZone(principal.getId()));
         return ResponseEntity.ok(me);
     }
 

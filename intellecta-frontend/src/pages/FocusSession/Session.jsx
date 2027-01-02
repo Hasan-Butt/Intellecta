@@ -270,12 +270,9 @@ const StudySessionDashboard = () => {
       try {
         const userId = getUserId();
         if (!userId) return;
-        const now = new Date();
-        const localStartTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
         const res = await api.post(`/sessions/user/${userId}/start`, {
           subject: selectedSubject || "General",
           deepWork: isBlocked,
-          startTime: localStartTime,
         });
         setSessionId(res.data.id);
         setIsActive(true);
@@ -338,12 +335,7 @@ const StudySessionDashboard = () => {
 
     if (sessionId) {
       try {
-        const now = new Date();
-        const localEndTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
-        const response = await api.patch(`/sessions/${sessionId}/end`, { 
-          pomodorosCompleted,
-          endTime: localEndTime
-        });
+        const response = await api.patch(`/sessions/${sessionId}/end`, { pomodorosCompleted });
         const userId = getUserId();
         if (!userId) return;
         const [dashRes, sessionsRes] = await Promise.all([

@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend;
 
+import java.time.ZoneOffset;
 import com.intellecta.intellecta_backend.config.CourseSubjectBackfill;
 import com.intellecta.intellecta_backend.enums.UserRoles;
 import com.intellecta.intellecta_backend.model.Course;
@@ -45,7 +46,7 @@ class CoverageTrackerFlowTest {
     @Autowired private CourseSubjectBackfill backfill;
 
     private User user;
-    private final String examDate = LocalDate.now().plusDays(20).toString();
+    private final String examDate = LocalDate.now(ZoneOffset.UTC).plusDays(20).toString();
 
     @BeforeEach
     void createStudent() {

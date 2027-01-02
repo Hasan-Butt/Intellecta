@@ -15,7 +15,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -29,7 +28,7 @@ public class TopicServiceImpl implements TopicService {
     private final TopicRepository topicRepository;
     private final SubjectRepository subjectRepository;
     private final ExamRepository examRepository;
-    private final Clock clock;
+    private final UserCalendar userCalendar;
 
     @Override
     public TopicResponse createTopic(Long subjectId, TopicRequest request) {
@@ -53,7 +52,7 @@ public class TopicServiceImpl implements TopicService {
             .subject(subject)
             .exam(exam)
             .build();
-        if (request.getStatus() != null) topic.changeStatus(request.getStatus(), LocalDate.now(clock));
+        if (request.getStatus() != null) topic.changeStatus(request.getStatus(), userCalendar.today(subject.getUser()));
 
         return toResponse(topicRepository.save(topic));
     }
@@ -97,7 +96,7 @@ public class TopicServiceImpl implements TopicService {
         for (TopicBulkSaveRequest.TopicStatusUpdate update : request.getUpdates()) {
             topicRepository.findById(update.getId()).ifPresent(topic -> {
                 SecurityUtils.validateUser(topic.getSubject().getUser().getId());
-                topic.changeStatus(TopicStatus.valueOf(update.getStatus()), LocalDate.now(clock));
+                topic.changeStatus(TopicStatus.valueOf(update.getStatus()), userCalendar.today(topic.getSubject().getUser()));
                 topicRepository.save(topic);
             });
         }

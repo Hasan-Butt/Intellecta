@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.service;
 
+import com.intellecta.intellecta_backend.util.TimeZones;
 import com.intellecta.intellecta_backend.event.UserLoginEvent;
 import com.intellecta.intellecta_backend.model.QuizAttempt;
 import com.intellecta.intellecta_backend.model.StudySession;
@@ -51,7 +52,8 @@ public class AlertDetectionService {
     @EventListener
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onUserLogin(UserLoginEvent event) {
-        int hour = event.getLoginTime().getHour();
+        LocalDateTime loginTime = TimeZones.toLocal(event.getLoginTime(), TimeZones.orUtc(event.getUser().getTimeZone()));
+        int hour = loginTime.getHour();
         if (hour >= 5) return; // not off-hours
 
         String key = "LOGIN_ANOMALY:" + event.getUser().getEmail();
@@ -62,7 +64,7 @@ public class AlertDetectionService {
         }
 
         String username = event.getUser().getUsername();
-        String timeStr  = event.getLoginTime().format(TIME_FMT);
+        String timeStr  = loginTime.format(TIME_FMT);
 
         alertRepository.save(SystemAlert.builder()
                 .title("Unusual login pattern detected for user " + username)

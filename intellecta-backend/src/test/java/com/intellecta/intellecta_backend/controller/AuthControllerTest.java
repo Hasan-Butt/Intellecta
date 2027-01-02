@@ -17,6 +17,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.never;
@@ -191,17 +193,21 @@ class AuthControllerTest extends ControllerTestSupport {
             .andExpect(jsonPath("$.userId").value(3))
             .andExpect(jsonPath("$.email").value("user3@example.com"))
             .andExpect(jsonPath("$.role").value("ADMIN"))
-            .andExpect(jsonPath("$.theme").doesNotExist());
+            .andExpect(jsonPath("$.theme").doesNotExist())
+            // Present but empty, which tells the browser that this server wants to know it.
+            .andExpect(content().string(containsString("\"timeZone\":null")));
     }
 
     @Test
-    void meIncludesTheSavedTheme() throws Exception {
+    void meIncludesTheSavedThemeAndTimeZone() throws Exception {
         AuthTestSupport.loginAsStudent(1L);
         when(userService.getTheme(1L)).thenReturn("playful");
+        when(userService.getTimeZone(1L)).thenReturn("Asia/Karachi");
 
         mvc.perform(get("/api/auth/me"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.theme").value("playful"));
+            .andExpect(jsonPath("$.theme").value("playful"))
+            .andExpect(jsonPath("$.timeZone").value("Asia/Karachi"));
     }
 
     @Test

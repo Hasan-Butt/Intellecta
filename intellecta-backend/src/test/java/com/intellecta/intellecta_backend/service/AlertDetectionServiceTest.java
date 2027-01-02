@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.service;
 
+import com.intellecta.intellecta_backend.model.User;
 import com.intellecta.intellecta_backend.event.UserLoginEvent;
 import com.intellecta.intellecta_backend.model.Quiz;
 import com.intellecta.intellecta_backend.model.QuizAttempt;
@@ -96,6 +97,18 @@ class AlertDetectionServiceTest {
             service.onUserLogin(loginAt(time));
 
             verify(alertRepository, never()).save(any());
+        }
+
+        @Test
+        void nightIsJudgedOnTheUsersOwnClock() {
+            User user = student(1L);
+            user.setTimeZone("Asia/Karachi");
+
+            service.onUserLogin(new UserLoginEvent(this, user, TODAY.atTime(4, 0))); // 09:00 in Karachi
+            verify(alertRepository, never()).save(any());
+
+            service.onUserLogin(new UserLoginEvent(this, user, TODAY.atTime(20, 30)));
+            assertThat(savedAlert().getDescription()).contains("login at 01:30");
         }
 
         @Test

@@ -177,4 +177,16 @@ class GamificationServiceImplTest {
 
         assertThat(isAwarded(badge("SOMETHING_ELSE", 1), session("10:00", 600, true))).isFalse();
     }
+
+    @ParameterizedTest(name = "{0} at {1} UTC, in {2}: {3}")
+    @CsvSource({
+        "EARLY_BIRD, 02:30, Asia/Karachi, true", "EARLY_BIRD, 03:00, Asia/Karachi, false",
+        "EARLY_BIRD, 07:00, Asia/Karachi, false", "NIGHT_OWL, 16:58, Asia/Karachi, false",
+        "NIGHT_OWL, 17:00, Asia/Karachi, true", "NIGHT_OWL, 23:00, Asia/Karachi, true",
+        "NIGHT_OWL, 23:00, America/New_York, false"})
+    void timeOfDayRulesUseTheStudentsOwnClock(String rule, String start, String timeZone, boolean expected) {
+        user.setTimeZone(timeZone);
+
+        assertThat(isAwarded(badge(rule, 1), session(start, 1, false))).isEqualTo(expected);
+    }
 }

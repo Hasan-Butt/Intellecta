@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend;
 
+import java.time.ZoneOffset;
 import com.intellecta.intellecta_backend.ai.FakeAiProvider;
 import com.intellecta.intellecta_backend.enums.UserRoles;
 import com.intellecta.intellecta_backend.model.Exam;
@@ -132,7 +133,7 @@ class SyllabusFlowTest {
 
     @Test
     void confirmedTopicsGoIntoTheTrackerInOrder() throws Exception {
-        Exam exam = examRepository.save(Exam.builder().name("Final").examDate(LocalDate.now().plusDays(9)).subject(physics).build());
+        Exam exam = examRepository.save(Exam.builder().name("Final").examDate(LocalDate.now(ZoneOffset.UTC).plusDays(9)).subject(physics).build());
 
         confirm(sara, """
             {"examId":%d,"topics":[{"title":"Waves","description":null},{"title":"Optics","description":"Lenses"}]}

@@ -570,7 +570,7 @@ const PerformanceDashboard = () => {
                   <div className="space-y-1.5 overflow-x-auto">
                     <div className="min-w-[280px]">
                       {heatmapData.map((row, rIdx) => (
-                        <div key={rIdx} className="flex items-center gap-4 mb-1.5">
+                        <div key={rIdx} data-testid="heatmap-day" className="flex items-center gap-4 mb-1.5">
                           <span className="w-8 text-[10px] font-black text-gray-400 uppercase tracking-tighter shrink-0">
                             {dayLabels[rIdx]}
                           </span>

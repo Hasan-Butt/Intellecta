@@ -1,5 +1,9 @@
 package com.intellecta.intellecta_backend.service;
 
+import java.util.stream.Stream;
+import java.util.Map;
+import java.time.ZoneOffset;
+import org.mockito.Spy;
 import com.intellecta.intellecta_backend.dto.response.DashboardResponse;
 import com.intellecta.intellecta_backend.dto.response.DashboardResponse.BadgeDTO;
 import com.intellecta.intellecta_backend.dto.response.DashboardResponse.SubjectFocusDTO;
@@ -68,6 +72,7 @@ class DashboardServiceImplTest {
     @Mock private GamificationService gamificationService;
     @Mock private ReviewService reviewService;
     @Mock private BadgeDefinitionRepository badgeDefinitionRepository;
+    @Spy private UserCalendar userCalendar = FrozenClock.calendar();
     @InjectMocks private DashboardServiceImpl service;
 
     private final User user = student(1L);
@@ -100,6 +105,11 @@ class DashboardServiceImplTest {
 
     private Course examOn(LocalDate date) {
         return Course.builder().id(4L).courseName("Calculus").examDate(date).build();
+    }
+
+    private void distractionsLoggedAt(LocalDateTime... times) {
+        when(distractionRepository.findByUserIdAndLoggedAtGreaterThanEqual(1L, WEEK_START))
+            .thenReturn(Stream.of(times).map(time -> DistractionEntry.builder().loggedAt(time).build()).toList());
     }
 
     private void leaderboardHas(User... users) {
@@ -189,8 +199,10 @@ class DashboardServiceImplTest {
     @CsvSource({"90,3,1.5,50", "240,3,4.0,100", "20,6,0.3,5"})
     void dailyGoalTracksTodaysSessions(int minutes, double goal, double hours, int percent) {
         user.setDailyGoalHours(goal);
-        when(sessionRepository.findByUserIdAndStartTimeAfter(1L, TODAY.atStartOfDay()))
-            .thenReturn(List.of(session("Physics", minutes - 10), session("Calculus", 10)));
+        StudySession yesterday = StudySession.builder().subject("Physics").startTime(TODAY.atStartOfDay().minusMinutes(1))
+            .endTime(TODAY.atStartOfDay().plusHours(1)).build();
+        when(sessionRepository.findByUserIdOrderByStartTimeDesc(1L))
+            .thenReturn(List.of(session("Physics", minutes - 10), session("Calculus", 10), yesterday));
 
         DashboardResponse dashboard = dashboard();
 
@@ -233,11 +245,9 @@ class DashboardServiceImplTest {
 
     @Test
     void focusWeekCoversTheLastSevenDays() {
-        when(sessionRepository.dailyFocusMinutes(1L, WEEK_START)).thenReturn(List.of(
-            new Object[]{java.sql.Date.valueOf(TODAY.minusDays(6)), 45L},
-            new Object[]{TODAY, 120L}));
-        when(distractionRepository.findByUserIdAndLoggedAtAfterOrderByLoggedAtDesc(1L, WEEK_START))
-            .thenReturn(List.of(DistractionEntry.builder().loggedAt(NOW.minusDays(1)).build()));
+        when(sessionRepository.dailyFocusMinutes(1L, TODAY.minusDays(6), ZoneOffset.UTC))
+            .thenReturn(Map.of(TODAY.minusDays(6), 45L, TODAY, 120L));
+        distractionsLoggedAt(NOW.minusDays(1));
 
         assertThat(dashboard().getFocusWeek())
             .extracting(FocusDayDTO::getDayLabel, FocusDayDTO::getFocusMinutes, FocusDayDTO::isHadDistraction)
@@ -273,9 +283,7 @@ class DashboardServiceImplTest {
     void distractionSummaryShowsTheLatestAndDailyCounts() {
         when(distractionRepository.findTopByUserIdOrderByLoggedAtDesc(1L)).thenReturn(
             DistractionEntry.builder().reason("Instagram").loggedAt(NOW.minusMinutes(17)).build());
-        when(distractionRepository.dailyDistractionCounts(1L, WEEK_START)).thenReturn(List.of(
-            new Object[]{java.sql.Date.valueOf(TODAY.minusDays(2)), 3L},
-            new Object[]{TODAY, 1L}));
+        distractionsLoggedAt(NOW.minusDays(2), NOW.minusDays(2), NOW.minusDays(2), NOW);
 
         assertThat(dashboard().getDistractionSummary()).satisfies(summary -> {
             assertThat(summary.getMostRecentReason()).isEqualTo("Instagram");

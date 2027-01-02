@@ -1,5 +1,9 @@
 package com.intellecta.intellecta_backend.service;
 
+import java.time.temporal.ChronoUnit;
+import java.time.ZoneId;
+import com.intellecta.intellecta_backend.util.TimeZones;
+import com.intellecta.intellecta_backend.security.SecurityUtils;
 import com.intellecta.intellecta_backend.dto.request.AddAppRuleRequestDto;
 import com.intellecta.intellecta_backend.dto.request.ConfigDeployRequestDto;
 import com.intellecta.intellecta_backend.dto.request.UserCreateRequestDto;
@@ -37,6 +41,7 @@ public class AdminService {
     private final SystemConfigRepository      systemConfigRepository;
     private final AppGovernanceRuleRepository appGovernanceRuleRepository;
     private final DistractionRepository       distractionRepository;
+    private final UserCalendar                userCalendar;
 
     // ── User Management ──────────────────────────────────────────────────────
 
@@ -141,8 +146,10 @@ public class AdminService {
                 .count();
 
         // Week-over-week session activity
-        LocalDateTime thisWeekStart = LocalDate.now().minusDays(6).atStartOfDay();
-        LocalDateTime lastWeekStart = LocalDate.now().minusDays(13).atStartOfDay();
+        ZoneId zone = viewerZone();
+        LocalDate today = userCalendar.today(zone);
+        LocalDateTime thisWeekStart = TimeZones.startOfDay(today.minusDays(6), zone);
+        LocalDateTime lastWeekStart = TimeZones.startOfDay(today.minusDays(13), zone);
         long thisWeekSessions = sessions.stream()
                 .filter(s -> s.getStartTime() != null && !s.getStartTime().isBefore(thisWeekStart))
                 .count();
@@ -173,7 +180,7 @@ public class AdminService {
         SystemConfig cfg = systemConfigRepository.findFirstBy().orElse(null);
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("MMM d, yyyy 'at' hh:mm a");
         String lastMaintenance = (cfg != null && cfg.getLastDeployedAt() != null)
-                ? cfg.getLastDeployedAt().format(fmt) : "Not recorded";
+                ? TimeZones.toLocal(cfg.getLastDeployedAt(), zone).format(fmt) : "Not recorded";
 
         return UserStatsDto.builder()
                 .totalStudents(totalStudents)
@@ -216,9 +223,11 @@ public class AdminService {
         // Focus history — session count per 10-week window, normalized to 0-100
         List<StudySession> allSessions = studySessionRepository.findAll();
         List<Long> weeklyCounts = new ArrayList<>();
+        ZoneId zone = viewerZone();
+        LocalDate today = userCalendar.today(zone);
         for (int w = 9; w >= 0; w--) {
-            LocalDateTime ws = LocalDate.now().minusWeeks(w + 1).atStartOfDay();
-            LocalDateTime we = LocalDate.now().minusWeeks(w).atStartOfDay();
+            LocalDateTime ws = TimeZones.startOfDay(today.minusWeeks(w + 1), zone);
+            LocalDateTime we = TimeZones.startOfDay(today.minusWeeks(w), zone);
             long cnt = allSessions.stream()
                     .filter(s -> s.getStartTime() != null
                             && !s.getStartTime().isBefore(ws)
@@ -301,6 +310,7 @@ public class AdminService {
 
     @Transactional(readOnly = true)
     public List<AuditLogDto> getAuditLogs() {
+        ZoneId zone = viewerZone();
         return studySessionRepository.findAll().stream()
                 .filter(s -> s.getStartTime() != null)
                 .sorted(Comparator.comparing(StudySession::getStartTime).reversed())
@@ -315,7 +325,7 @@ public class AdminService {
                             (s.isDeepWork() ? "Deep Work — " : "Study Session — ")) + s.getSubject();
                     String status = active ? "IN_PROGRESS"
                             : s.getDurationMinutes() >= 60 ? "COMPLETED" : "LOGGED";
-                    String ts = s.getStartTime().toLocalTime()
+                    String ts = TimeZones.toLocal(s.getStartTime(), zone)
                             .format(DateTimeFormatter.ofPattern("HH:mm:ss"));
 
                     return AuditLogDto.builder()
@@ -440,14 +450,16 @@ public class AdminService {
 
         // Performance over time — last 7 months
         List<MonthlyScoreDto> performanceOverTime = new ArrayList<>();
+        ZoneId zone = viewerZone();
+        YearMonth thisMonth = YearMonth.from(userCalendar.today(zone));
         for (int m = 6; m >= 0; m--) {
-            YearMonth ym = YearMonth.now().minusMonths(m);
-            LocalDateTime monthStart = ym.atDay(1).atStartOfDay();
-            LocalDateTime monthEnd   = ym.atEndOfMonth().atTime(23, 59, 59);
+            YearMonth ym = thisMonth.minusMonths(m);
+            LocalDateTime monthStart = TimeZones.startOfDay(ym.atDay(1), zone);
+            LocalDateTime nextMonth  = TimeZones.startOfDay(ym.plusMonths(1).atDay(1), zone);
             OptionalDouble monthAvg = allAttempts.stream()
                     .filter(a -> a.getStartTime() != null
                             && !a.getStartTime().isBefore(monthStart)
-                            && !a.getStartTime().isAfter(monthEnd)
+                            && a.getStartTime().isBefore(nextMonth)
                             && a.isGraded()
                             && a.getScore() != null
                             && a.getTotalQuestions() != null
@@ -560,15 +572,17 @@ public class AdminService {
                 ? Math.round(avgOpt.getAsDouble() * 10) / 10.0 : 0.0;
 
         // Rolling 7-day window: index 0 = 6 days ago, index 6 = today
-        LocalDateTime weekStart = LocalDate.now().minusDays(6).atStartOfDay();
+        ZoneId zone = viewerZone();
+        LocalDate firstDay = userCalendar.today(zone).minusDays(6);
+        LocalDateTime weekStart = TimeZones.startOfDay(firstDay, zone);
         List<Long> weeklyVelocity = new ArrayList<>(Collections.nCopies(7, 0L));
         allSessions.stream()
                 .filter(s -> s.getStartTime() != null
                         && !s.getStartTime().isBefore(weekStart)
                         && s.getEndTime() != null)
                 .forEach(s -> {
-                    int dayIdx = (int) Math.min(
-                            Duration.between(weekStart, s.getStartTime()).toDays(), 6);
+                    LocalDate day = TimeZones.toLocal(s.getStartTime(), zone).toLocalDate();
+                    int dayIdx = (int) Math.min(ChronoUnit.DAYS.between(firstDay, day), 6);
                     weeklyVelocity.set(dayIdx, weeklyVelocity.get(dayIdx) + sessionMinutes(s));
                 });
 
@@ -579,7 +593,7 @@ public class AdminService {
                 .stream().map(this::toAlertDto).collect(Collectors.toList());
 
         // Real week-over-week engagement trend
-        LocalDateTime lastWeekStart = LocalDate.now().minusDays(13).atStartOfDay();
+        LocalDateTime lastWeekStart = TimeZones.startOfDay(firstDay.minusDays(7), zone);
         long thisWeekCount = allSessions.stream()
                 .filter(s -> s.getStartTime() != null && !s.getStartTime().isBefore(weekStart)).count();
         long lastWeekCount = allSessions.stream()
@@ -772,6 +786,7 @@ public class AdminService {
     }
 
     private SystemConfigDto toConfigDto(SystemConfig cfg) {
+        ZoneId zone = viewerZone();
         DateTimeFormatter display = DateTimeFormatter.ofPattern("MMM d, HH:mm");
         DateTimeFormatter full    = DateTimeFormatter.ofPattern("MMM d yyyy, HH:mm");
         return SystemConfigDto.builder()
@@ -781,9 +796,9 @@ public class AdminService {
                 .idleDecayRate(cfg.getIdleDecayRate())
                 .leaderboardResetCycle(cfg.getLeaderboardResetCycle())
                 .nextSyncWindow(cfg.getNextSyncWindow() != null
-                        ? cfg.getNextSyncWindow().format(display) : "—")
+                        ? TimeZones.toLocal(cfg.getNextSyncWindow(), zone).format(display) : "—")
                 .lastDeployedAt(cfg.getLastDeployedAt() != null
-                        ? cfg.getLastDeployedAt().format(full) : "—")
+                        ? TimeZones.toLocal(cfg.getLastDeployedAt(), zone).format(full) : "—")
                 .deployedBy(cfg.getDeployedBy())
                 .build();
     }
@@ -794,7 +809,7 @@ public class AdminService {
                 .appName(rule.getAppName())
                 .type(rule.getType())
                 .createdAt(rule.getCreatedAt() != null
-                        ? rule.getCreatedAt().format(DateTimeFormatter.ofPattern("MMM d")) : "—")
+                        ? TimeZones.toLocal(rule.getCreatedAt(), viewerZone()).format(DateTimeFormatter.ofPattern("MMM d")) : "—")
                 .build();
     }
 
@@ -826,12 +841,19 @@ public class AdminService {
         return Duration.between(s.getStartTime(), s.getEndTime()).toMinutes();
     }
 
+    /** The admin who asked. Days and times on the admin pages follow their clock. */
+    private ZoneId viewerZone() {
+        return userCalendar.zone(SecurityUtils.getAuthenticatedUser().getId());
+    }
+
+    /** The hour and weekday on each student's own clock, because this is about study habits. */
     private List<Integer> computePeakStudyTimes(List<StudySession> sessions) {
         int[][] counts = new int[7][6];
         for (StudySession s : sessions) {
             if (s.getStartTime() == null) continue;
-            int dayIdx  = s.getStartTime().getDayOfWeek().getValue() - 1;
-            int slotIdx = Math.min(s.getStartTime().getHour() / 4, 5);
+            LocalDateTime start = TimeZones.toLocal(s.getStartTime(), userCalendar.zone(s.getUser()));
+            int dayIdx  = start.getDayOfWeek().getValue() - 1;
+            int slotIdx = Math.min(start.getHour() / 4, 5);
             counts[dayIdx][slotIdx]++;
         }
         int maxCount = 1;

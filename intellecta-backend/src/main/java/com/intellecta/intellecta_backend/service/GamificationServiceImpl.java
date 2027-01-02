@@ -1,5 +1,7 @@
 package com.intellecta.intellecta_backend.service;
 
+import java.time.LocalDateTime;
+import com.intellecta.intellecta_backend.util.TimeZones;
 import com.intellecta.intellecta_backend.dto.response.BadgeDefinitionResponse;
 import com.intellecta.intellecta_backend.model.Achievement;
 import com.intellecta.intellecta_backend.model.BadgeDefinition;
@@ -67,7 +69,7 @@ public class GamificationServiceImpl implements GamificationService {
                         .rarity(badge.getRarity())
                         .imageUrl(imageUrl)
                         .earned(true)
-                        .earnedAt(java.time.LocalDateTime.now())
+                        .earnedAt(LocalDateTime.now())
                         .build());
             }
         }
@@ -96,15 +98,11 @@ public class GamificationServiceImpl implements GamificationService {
 
             case "EARLY_BIRD" ->
                     sessions.stream().filter(s ->
-                            s.getStartTime() != null && s.getStartTime().getHour() < 8).count() >= threshold;
+                            s.getStartTime() != null && localHour(s.getStartTime(), user) < 8).count() >= threshold;
 
             case "NIGHT_OWL" ->
                     sessions.stream().filter(s -> {
-                        boolean startNight = s.getStartTime() != null && 
-                            (s.getStartTime().getHour() >= 22 || s.getStartTime().getHour() < 5);
-                        boolean endNight = s.getEndTime() != null && 
-                            (s.getEndTime().getHour() >= 22 || s.getEndTime().getHour() < 5);
-                        return startNight || endNight;
+                        return isNight(s.getStartTime(), user) || isNight(s.getEndTime(), user);
                     }).count() >= threshold;
 
             case "TOTAL_NOTES" ->
@@ -115,5 +113,13 @@ public class GamificationServiceImpl implements GamificationService {
 
             default -> false;
         };
+    }
+
+    private static boolean isNight(LocalDateTime utc, User user) {
+        return utc != null && (localHour(utc, user) >= 22 || localHour(utc, user) < 5);
+    }
+
+    private static int localHour(LocalDateTime utc, User user) {
+        return TimeZones.toLocal(utc, TimeZones.orUtc(user.getTimeZone())).getHour();
     }
 }

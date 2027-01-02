@@ -1,5 +1,7 @@
 package com.intellecta.intellecta_backend.service;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import com.intellecta.intellecta_backend.dto.response.LeaderboardEntryDTO;
 import com.intellecta.intellecta_backend.dto.response.PeerComparisonDTO;
 import com.intellecta.intellecta_backend.dto.response.PeerComparisonDTO.PeerStatsDTO;
@@ -35,6 +37,7 @@ public class LeaderboardServiceImpl implements LeaderboardService {
     private final StudySessionRepository sessionRepository;
     private final NotesRepository notesRepository;
     private final DocumentRepository documentRepository;
+    private final UserCalendar userCalendar;
 
     @Override
     public List<LeaderboardEntryDTO> getGlobalLeaderboard(Long userId) {
@@ -198,11 +201,9 @@ public class LeaderboardServiceImpl implements LeaderboardService {
             .stream().collect(Collectors.toMap(SectionalXP::getCategory, SectionalXP::getXp));
 
         // REAL 14-day heatmap derived from actual study sessions, scaled 0-4
-        java.time.LocalDate today = java.time.LocalDate.now();
-        Map<java.time.LocalDate, Long> minutesByDay = new java.util.HashMap<>();
-        for (Object[] row : sessionRepository.dailyFocusMinutes(u.getId(), today.minusDays(13).atStartOfDay())) {
-            minutesByDay.put(((java.sql.Date) row[0]).toLocalDate(), ((Number) row[1]).longValue());
-        }
+        ZoneId zone = userCalendar.zone(u);
+        LocalDate today = userCalendar.today(zone);
+        Map<LocalDate, Long> minutesByDay = sessionRepository.dailyFocusMinutes(u.getId(), today.minusDays(13), zone);
         List<Integer> heatmap = new ArrayList<>();
         for (int i = 13; i >= 0; i--) {
             long minutes = minutesByDay.getOrDefault(today.minusDays(i), 0L);

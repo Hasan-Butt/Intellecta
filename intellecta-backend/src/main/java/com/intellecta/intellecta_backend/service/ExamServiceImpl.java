@@ -24,6 +24,7 @@ public class ExamServiceImpl implements ExamService {
     private final ExamRepository examRepository;
     private final SubjectRepository subjectRepository;
     private final TopicRepository topicRepository;
+    private final UserCalendar userCalendar;
 
     @Override
     public ExamResponse createExam(ExamRequest request) {
@@ -74,7 +75,7 @@ public class ExamServiceImpl implements ExamService {
     }
 
     private ExamResponse toResponse(Exam exam) {
-        long daysLeft = ChronoUnit.DAYS.between(LocalDate.now(), exam.getExamDate());
+        long daysLeft = ChronoUnit.DAYS.between(userCalendar.today(exam.getSubject().getUser()), exam.getExamDate());
         return ExamResponse.builder()
             .id(exam.getId())
             .name(exam.getName())

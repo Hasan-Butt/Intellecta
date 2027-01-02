@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.model;
 
+import com.intellecta.intellecta_backend.util.TimeZones;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
@@ -25,8 +26,35 @@ public class StudySession {
     @Column(nullable = false)
     private String subject;
 
+    /** UTC. */
+    @Column(name = "started_at")
     private LocalDateTime startTime;
+
+    /** UTC. */
+    @Column(name = "ended_at")
     private LocalDateTime endTime;
+
+    /**
+     * Older sessions only have these. They hold the time on the student's own clock, without its
+     * zone. Nothing writes them any more; docs/time-zone-migration.md describes how to move them.
+     */
+    @Column(name = "start_time")
+    private LocalDateTime legacyStartTime;
+
+    @Column(name = "end_time")
+    private LocalDateTime legacyEndTime;
+
+    public LocalDateTime getStartTime() {
+        return startTime != null ? startTime : legacyToUtc(legacyStartTime);
+    }
+
+    public LocalDateTime getEndTime() {
+        return endTime != null ? endTime : legacyToUtc(legacyEndTime);
+    }
+
+    private LocalDateTime legacyToUtc(LocalDateTime local) {
+        return local == null ? null : TimeZones.toUtc(local, TimeZones.orUtc(user.getTimeZone()));
+    }
 
     @Column(nullable = false)
     @ColumnDefault ("0")
@@ -41,7 +69,9 @@ public class StudySession {
     // ── Derived helper (not persisted) ────────────────────────────────────────
     @Transient
     public long getDurationMinutes() {
-        if (startTime == null || endTime == null) return 0;
-        return Duration.between(startTime, endTime).toMinutes();
+        LocalDateTime start = getStartTime();
+        LocalDateTime end = getEndTime();
+        if (start == null || end == null) return 0;
+        return Duration.between(start, end).toMinutes();
     }
 }

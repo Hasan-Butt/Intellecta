@@ -1,5 +1,10 @@
 package com.intellecta.intellecta_backend.service;
 
+import java.time.ZoneId;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import com.intellecta.intellecta_backend.support.AuthTestSupport;
+import org.mockito.Spy;
 import com.intellecta.intellecta_backend.dto.request.AddAppRuleRequestDto;
 import com.intellecta.intellecta_backend.dto.request.ConfigDeployRequestDto;
 import com.intellecta.intellecta_backend.dto.request.UserCreateRequestDto;
@@ -59,6 +64,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.Mockito.doReturn;
+import static com.intellecta.intellecta_backend.support.AuthTestSupport.loginAsAdmin;
 import static com.intellecta.intellecta_backend.service.FrozenClock.NOW;
 import static com.intellecta.intellecta_backend.service.FrozenClock.TODAY;
 import static com.intellecta.intellecta_backend.support.AuthTestSupport.student;
@@ -82,7 +89,22 @@ class AdminServiceTest {
     @Mock private SystemConfigRepository systemConfigRepository;
     @Mock private AppGovernanceRuleRepository appGovernanceRuleRepository;
     @Mock private DistractionRepository distractionRepository;
+    @Spy private UserCalendar userCalendar = FrozenClock.calendar();
     @InjectMocks private AdminService service;
+
+    @BeforeEach
+    void login() {
+        loginAsAdmin(9L);
+    }
+
+    @AfterEach
+    void logout() {
+        AuthTestSupport.logout();
+    }
+
+    private void adminIsIn(String timeZone) {
+        doReturn(ZoneId.of(timeZone)).when(userCalendar).zone(9L);
+    }
 
     private static User active(User user) {
         user.setStatus("Active");
@@ -766,6 +788,18 @@ class AdminServiceTest {
                 .containsExactly(45L, 0L, 0L, 0L, 0L, 0L, 60L);
         }
 
+        /** At noon UTC on Wednesday it is already Thursday in Auckland, 13 hours ahead. */
+        @Test
+        void weeklyVelocityUsesTheDaysOfTheAdmin() {
+            adminIsIn("Pacific/Auckland");
+            LocalDateTime thursday = TODAY.atTime(11, 0);
+            sessionsExist(session("Physics", thursday, 60), session("Physics", thursday.minusMinutes(1), 15),
+                session("Physics", thursday.minusDays(6), 30), session("Physics", thursday.minusDays(6).minusMinutes(1), 500));
+
+            assertThat(service.getDashboardOverview().getWeeklyVelocity())
+                .containsExactly(30L, 0L, 0L, 0L, 0L, 15L, 60L);
+        }
+
         @ParameterizedTest
         @CsvSource({"0,0,0.0", "2,0,100.0", "1,2,-50.0", "4,3,33.3"})
         void engagementTrendComparesTwoWeeks(int thisWeek, int lastWeek, double trend) {
@@ -788,6 +822,22 @@ class AdminServiceTest {
             assertThat(peaks).hasSize(42);
             assertThat(peaks.get(2)).as("Monday 08:00-12:00").isEqualTo(4);
             assertThat(peaks.get(41)).as("Sunday 20:00-24:00").isEqualTo(2);
+            assertThat(peaks.stream().filter(level -> level > 0)).hasSize(2);
+        }
+
+        @Test
+        void peakTimesFollowTheClockOfEachStudent() {
+            LocalDateTime sundayNight = TODAY.minusDays(3).atTime(20, 0);
+            StudySession inKarachi = openSession(sundayNight);
+            inKarachi.getUser().setTimeZone("Asia/Karachi");
+            StudySession inNewYork = openSession(sundayNight);
+            inNewYork.getUser().setTimeZone("America/New_York");
+            sessionsExist(inKarachi, inNewYork);
+
+            List<Integer> peaks = service.getDashboardOverview().getPeakStudyTimes();
+
+            assertThat(peaks.get(0)).as("Monday 01:00 in Karachi").isEqualTo(4);
+            assertThat(peaks.get(40)).as("Sunday 16:00 in New York").isEqualTo(4);
             assertThat(peaks.stream().filter(level -> level > 0)).hasSize(2);
         }
 

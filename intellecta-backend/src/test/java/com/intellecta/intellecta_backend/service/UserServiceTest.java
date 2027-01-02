@@ -92,7 +92,7 @@ class UserServiceTest {
         saveReturnsItsArgument();
 
         UserResponseDto profile = service.updateProfile(1L, new ProfileUpdateDto(
-            "ada", "New bio", "https://cdn.example.com/new.png", false, false, true, true, "playful", "mini"));
+            "ada", "New bio", "https://cdn.example.com/new.png", false, false, true, true, "playful", "mini", null));
 
         verify(userRepository).save(user);
         assertThat(profile.getUsername()).isEqualTo("ada");
@@ -114,7 +114,7 @@ class UserServiceTest {
         saveReturnsItsArgument();
 
         UserResponseDto profile =
-            service.updateProfile(1L, new ProfileUpdateDto(null, null, null, null, null, null, null, null, null));
+            service.updateProfile(1L, new ProfileUpdateDto(null, null, null, null, null, null, null, null, null, null));
 
         assertThat(profile.getTheme()).isEqualTo("dark");
         assertThat(profile.getUsername()).isEqualTo("student1");
@@ -185,7 +185,7 @@ class UserServiceTest {
         return Stream.of(
             named("get profile", (Consumer<UserService>) s -> s.getProfile(1L)),
             named("update profile", (Consumer<UserService>) s ->
-                s.updateProfile(1L, new ProfileUpdateDto("ada", null, null, null, null, null, null, null, null))),
+                s.updateProfile(1L, new ProfileUpdateDto("ada", null, null, null, null, null, null, null, null, null))),
             named("update password", (Consumer<UserService>) s ->
                 s.updatePassword(1L, new PasswordUpdateDto("current", "replacement"))),
             named("update avatar", (Consumer<UserService>) s ->
@@ -199,6 +199,29 @@ class UserServiceTest {
         ThrowingCallable call = () -> operation.accept(service);
 
         assertThatThrownBy(call).hasMessage("User not found");
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void theTimeZoneOfTheBrowserIsStored() {
+        User user = storedUser();
+        saveReturnsItsArgument();
+        assertThat(service.getTimeZone(1L)).isNull();
+
+        service.updateProfile(1L, new ProfileUpdateDto(null, null, null, null, null, null, null, null, null, "Asia/Karachi"));
+
+        assertThat(user.getTimeZone()).isEqualTo("Asia/Karachi");
+        assertThat(service.getTimeZone(1L)).isEqualTo("Asia/Karachi");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Mars/Base", "", "<b>"})
+    void anUnknownTimeZoneIsRefused(String timeZone) {
+        User user = storedUser();
+        ProfileUpdateDto update = new ProfileUpdateDto(null, null, null, null, null, null, null, null, null, timeZone);
+
+        assertThatThrownBy(() -> service.updateProfile(1L, update)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(user.getTimeZone()).isNull();
         verify(userRepository, never()).save(any());
     }
 }

@@ -15,7 +15,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -42,10 +41,10 @@ class StudySessionControllerTest extends ControllerTestSupport {
         AuthTestSupport.loginAsStudent(1L);
     }
 
+    /** Browser tabs opened before the time zone fix still send a time without a zone. It must be ignored, not refused. */
     @Test
     void startReturnsTheNewSession() throws Exception {
-        when(sessionService.startSession(eq(1L), argThat(r -> r != null && "Physics".equals(r.getSubject())
-            && LocalDateTime.of(2026, 5, 1, 9, 0).equals(r.getStartTime()) && r.isDeepWork())))
+        when(sessionService.startSession(eq(1L), argThat(r -> r != null && "Physics".equals(r.getSubject()) && r.isDeepWork())))
             .thenReturn(StudySessionResponse.builder().id(12L).subject("Physics").deepWork(true).build());
 
         mvc.perform(post("/api/sessions/user/1/start").contentType(MediaType.APPLICATION_JSON)

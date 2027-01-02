@@ -227,9 +227,14 @@ function DistractionLog({ summary, onLog }) {
     setInput("");
   };
 
-  // dailyCounts from API: [Sun, Mon, Tue, Wed, Thu, Fri, Sat] — 7 values
+  // The last seven days, today last
   const counts = summary?.dailyCounts ?? [0, 0, 0, 0, 0, 0, 0];
   const maxCount = Math.max(...counts, 1);
+  const dayLetters = counts.map((_, i) => {
+    const day = new Date();
+    day.setDate(day.getDate() - (counts.length - 1 - i));
+    return "SMTWTFS"[day.getDay()];
+  });
 
   return (
     <div className="neu p-6 flex flex-col justify-between h-[281px] w-full">
@@ -294,8 +299,8 @@ function DistractionLog({ summary, onLog }) {
           </span>
         </div>
         {/* Mini bar chart — driven by API dailyCounts */}
-        <div className="flex items-end justify-between h-8 px-1">
-          {["M", "T", "W", "T", "F", "S", "S"].map((day, i) => {
+        <div data-testid="distraction-days" className="flex items-end justify-between h-8 px-1">
+          {dayLetters.map((day, i) => {
             const h = maxCount > 0 ? Math.max(2, Math.round((counts[i] / maxCount) * 24)) : 0;
             const isMax = counts[i] === Math.max(...counts) && counts[i] > 0;
             return (

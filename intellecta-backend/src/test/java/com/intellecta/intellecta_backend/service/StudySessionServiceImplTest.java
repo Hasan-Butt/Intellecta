@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.service;
 
+import com.intellecta.intellecta_backend.support.TestClock;
 import com.intellecta.intellecta_backend.dto.request.StudySessionRequest;
 import com.intellecta.intellecta_backend.dto.response.BadgeDefinitionResponse;
 import com.intellecta.intellecta_backend.dto.response.StudySessionResponse;
@@ -16,7 +17,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
@@ -31,7 +31,6 @@ import static com.intellecta.intellecta_backend.support.AuthTestSupport.loginAsS
 import static com.intellecta.intellecta_backend.support.AuthTestSupport.student;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -42,16 +41,20 @@ import static org.mockito.Mockito.when;
 class StudySessionServiceImplTest {
 
     private static final LocalDateTime START = LocalDateTime.of(2026, 3, 10, 9, 0);
+    private static final LocalDate TODAY = START.toLocalDate();
 
     @Mock private StudySessionRepository sessionRepository;
     @Mock private UserRepository userRepository;
     @Mock private GamificationService gamificationService;
-    @InjectMocks private StudySessionServiceImpl service;
+    private final TestClock clock = new TestClock(START);
+    private StudySessionServiceImpl service;
 
     private final User user = student(1L);
 
     @BeforeEach
     void login() {
+        service = new StudySessionServiceImpl(sessionRepository, userRepository, gamificationService,
+            new UserCalendar(userRepository, clock), clock);
         loginAsStudent(1L);
     }
 
@@ -72,9 +75,10 @@ class StudySessionServiceImplTest {
         return session;
     }
 
-    private static StudySessionRequest endAfter(long minutes, int pomodoros) {
+    /** Moves the clock, because the server alone decides when a session ended. */
+    private StudySessionRequest endAfter(long minutes, int pomodoros) {
         StudySessionRequest request = new StudySessionRequest();
-        request.setEndTime(START.plusMinutes(minutes));
+        clock.setTo(START.plusMinutes(minutes));
         request.setPomodorosCompleted(pomodoros);
         return request;
     }
@@ -85,7 +89,6 @@ class StudySessionServiceImplTest {
         when(sessionRepository.save(any(StudySession.class))).thenAnswer(call -> call.getArgument(0));
         StudySessionRequest request = new StudySessionRequest();
         request.setSubject("Physics");
-        request.setStartTime(START);
         request.setDeepWork(true);
         request.setPomodorosCompleted(4);
 
@@ -100,17 +103,6 @@ class StudySessionServiceImplTest {
         assertThat(response.getPomodorosCompleted()).isZero();
         assertThat(response.getEndTime()).isNull();
         assertThat(response.getDurationMinutes()).isZero();
-    }
-
-    @Test
-    void startDefaultsToTheCurrentTime() {
-        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
-        when(sessionRepository.save(any(StudySession.class))).thenAnswer(call -> call.getArgument(0));
-        LocalDateTime before = LocalDateTime.now();
-
-        StudySessionResponse response = service.startSession(1L, new StudySessionRequest());
-
-        assertThat(response.getStartTime()).isBetween(before, LocalDateTime.now());
     }
 
     @Test
@@ -163,10 +155,9 @@ class StudySessionServiceImplTest {
     void sessionShorterThanAMinuteEarnsNothingAndLeavesTheStreakAlone() {
         endableSession();
         user.setStreakDays(4);
-        StudySessionRequest request = new StudySessionRequest();
-        request.setEndTime(START.plusSeconds(59));
+        clock.setTo(START.plusSeconds(59));
 
-        service.endSession(30L, request);
+        service.endSession(30L, new StudySessionRequest());
 
         assertThat(user.getXp()).isZero();
         assertThat(user.getStreakDays()).isEqualTo(4);
@@ -178,11 +169,11 @@ class StudySessionServiceImplTest {
     void endWithoutABodyClosesTheSessionNowWithoutXp() {
         StudySession session = endableSession();
         session.setPomodorosCompleted(3);
-        LocalDateTime before = LocalDateTime.now();
+        clock.setTo(START.plusHours(1));
 
         service.endSession(30L, null);
 
-        assertThat(session.getEndTime()).isBetween(before, LocalDateTime.now());
+        assertThat(session.getEndTime()).isEqualTo(START.plusHours(1));
         assertThat(session.getPomodorosCompleted()).isEqualTo(3);
         assertThat(user.getXp()).isZero();
         verify(userRepository, never()).save(any());
@@ -191,54 +182,48 @@ class StudySessionServiceImplTest {
     @Test
     void firstStudyDayStartsTheStreak() {
         endableSession();
-        LocalDate before = LocalDate.now();
 
         service.endSession(30L, endAfter(25, 1));
 
         assertThat(user.getStreakDays()).isEqualTo(1);
-        assertThat(user.getLastStudyDate()).isBetween(before, LocalDate.now());
+        assertThat(user.getLastStudyDate()).isEqualTo(TODAY);
     }
 
     @Test
     void studyingOnTheNextDayExtendsTheStreak() {
         endableSession();
-        LocalDate today = LocalDate.now();
         user.setStreakDays(4);
-        user.setLastStudyDate(today.minusDays(1));
+        user.setLastStudyDate(TODAY.minusDays(1));
 
         service.endSession(30L, endAfter(25, 1));
 
-        assumeTrue(today.equals(LocalDate.now()), "midnight passed during the test");
         assertThat(user.getStreakDays()).isEqualTo(5);
-        assertThat(user.getLastStudyDate()).isEqualTo(today);
+        assertThat(user.getLastStudyDate()).isEqualTo(TODAY);
     }
 
     @Test
     void studyingAgainOnTheSameDayKeepsTheStreak() {
         endableSession();
-        LocalDate today = LocalDate.now();
         user.setStreakDays(4);
-        user.setLastStudyDate(today);
+        user.setLastStudyDate(TODAY);
 
         service.endSession(30L, endAfter(25, 1));
 
-        assumeTrue(today.equals(LocalDate.now()), "midnight passed during the test");
         assertThat(user.getStreakDays()).isEqualTo(4);
-        assertThat(user.getLastStudyDate()).isEqualTo(today);
+        assertThat(user.getLastStudyDate()).isEqualTo(TODAY);
     }
 
     @ParameterizedTest
     @ValueSource(ints = {2, 30})
     void missingADayResetsTheStreak(int daysSinceLastStudy) {
         endableSession();
-        LocalDate before = LocalDate.now();
         user.setStreakDays(4);
-        user.setLastStudyDate(before.minusDays(daysSinceLastStudy));
+        user.setLastStudyDate(TODAY.minusDays(daysSinceLastStudy));
 
         service.endSession(30L, endAfter(25, 1));
 
         assertThat(user.getStreakDays()).isEqualTo(1);
-        assertThat(user.getLastStudyDate()).isBetween(before, LocalDate.now());
+        assertThat(user.getLastStudyDate()).isEqualTo(TODAY);
     }
 
     @Test
@@ -292,5 +277,49 @@ class StudySessionServiceImplTest {
 
         assertThat(sessions).extracting(StudySessionResponse::getId).containsExactly(2L, 1L);
         assertThat(sessions).extracting(StudySessionResponse::getDurationMinutes).containsExactly(0L, 45L);
+    }
+
+    /** Each case is one minute around midnight, where the server's day (UTC) and the student's day differ. */
+    @ParameterizedTest(name = "{0}: ended {1} UTC, last studied {2}")
+    @CsvSource({
+        "Asia/Karachi,     2026-03-10T18:59, 2026-03-10, 4, 2026-03-10",
+        "Asia/Karachi,     2026-03-10T19:00, 2026-03-10, 5, 2026-03-11",
+        "Asia/Karachi,     2026-03-10T19:00, 2026-03-09, 1, 2026-03-11",
+        "America/New_York, 2026-03-11T03:59, 2026-03-10, 4, 2026-03-10",
+        "America/New_York, 2026-03-11T04:00, 2026-03-10, 5, 2026-03-11"})
+    void theStreakChangesAtTheStudentsOwnMidnight(String timeZone, LocalDateTime endedAt, LocalDate lastStudied,
+                                                  int streakDays, LocalDate studyDay) {
+        endableSession();
+        user.setTimeZone(timeZone);
+        user.setStreakDays(4);
+        user.setLastStudyDate(lastStudied);
+        clock.setTo(endedAt);
+
+        service.endSession(30L, onePomodoro());
+
+        assertThat(user.getStreakDays()).isEqualTo(streakDays);
+        assertThat(user.getLastStudyDate()).isEqualTo(studyDay);
+    }
+
+    private static StudySessionRequest onePomodoro() {
+        StudySessionRequest request = new StudySessionRequest();
+        request.setPomodorosCompleted(1);
+        return request;
+    }
+
+    /** The clocks go forward at 07:00 UTC, so the student's clock shows 01:50 at the start and 03:10 at the end. */
+    @Test
+    void theLengthOfASessionIsNotChangedByDaylightSaving() {
+        user.setTimeZone("America/New_York");
+        clock.setTo(LocalDateTime.of(2026, 3, 8, 6, 50));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(sessionRepository.save(any(StudySession.class))).thenAnswer(call -> call.getArgument(0));
+        service.startSession(1L, new StudySessionRequest());
+        ArgumentCaptor<StudySession> saved = ArgumentCaptor.forClass(StudySession.class);
+        verify(sessionRepository).save(saved.capture());
+        when(sessionRepository.findById(30L)).thenReturn(Optional.of(saved.getValue()));
+        clock.setTo(LocalDateTime.of(2026, 3, 8, 7, 10));
+
+        assertThat(service.endSession(30L, null).getDurationMinutes()).isEqualTo(20);
     }
 }

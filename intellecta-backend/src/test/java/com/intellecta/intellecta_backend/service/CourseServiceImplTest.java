@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.service;
 
+import org.mockito.Spy;
 import com.intellecta.intellecta_backend.dto.request.CourseRequest;
 import com.intellecta.intellecta_backend.dto.response.CourseResponse;
 import com.intellecta.intellecta_backend.enums.CourseDifficulty;
@@ -35,6 +36,7 @@ class CourseServiceImplTest {
     @Mock private CourseRepository courseRepository;
     @Mock private UserRepository userRepository;
     @Mock private CourseSubjectLinker courseSubjectLinker;
+    @Spy private UserCalendar userCalendar = FrozenClock.calendar();
     @InjectMocks private CourseServiceImpl service;
 
     private CourseRequest request(double plannedHours) {

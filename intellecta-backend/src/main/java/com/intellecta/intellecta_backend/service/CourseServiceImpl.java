@@ -24,6 +24,7 @@ public class CourseServiceImpl implements CourseService {
     private final CourseRepository courseRepository;
     private final UserRepository   userRepository;
     private final CourseSubjectLinker courseSubjectLinker;
+    private final UserCalendar userCalendar;
 
     @Override
     @Transactional
@@ -62,7 +63,7 @@ public class CourseServiceImpl implements CourseService {
 
     private CourseResponse toResponse(Course c) {
         long daysLeft = c.getExamDate() != null
-            ? ChronoUnit.DAYS.between(LocalDate.now(), c.getExamDate())
+            ? ChronoUnit.DAYS.between(userCalendar.today(c.getUser()), c.getExamDate())
             : -1;
         return CourseResponse.builder()
             .id(c.getId())

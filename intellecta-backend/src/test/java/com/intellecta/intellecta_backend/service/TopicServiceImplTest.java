@@ -1,5 +1,7 @@
 package com.intellecta.intellecta_backend.service;
 
+import java.time.LocalDateTime;
+import com.intellecta.intellecta_backend.support.TestClock;
 import com.intellecta.intellecta_backend.dto.request.TopicBulkSaveRequest;
 import com.intellecta.intellecta_backend.dto.request.TopicRequest;
 import com.intellecta.intellecta_backend.dto.response.TopicResponse;
@@ -24,9 +26,6 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
@@ -47,7 +46,8 @@ class TopicServiceImplTest {
     @Mock private TopicRepository topicRepository;
     @Mock private SubjectRepository subjectRepository;
     @Mock private ExamRepository examRepository;
-    @Spy private Clock clock = Clock.fixed(Instant.parse("2027-03-01T12:00:00Z"), ZoneOffset.UTC);
+    @Spy private UserCalendar userCalendar =
+        new UserCalendar(null, new TestClock(LocalDateTime.of(2027, 3, 1, 12, 0)));
     @InjectMocks private TopicServiceImpl service;
 
     @BeforeEach

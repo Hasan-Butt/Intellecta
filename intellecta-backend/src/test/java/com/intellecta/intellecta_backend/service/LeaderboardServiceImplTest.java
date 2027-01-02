@@ -1,5 +1,9 @@
 package com.intellecta.intellecta_backend.service;
 
+import java.util.HashMap;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import org.mockito.Spy;
 import com.intellecta.intellecta_backend.dto.response.LeaderboardEntryDTO;
 import com.intellecta.intellecta_backend.dto.response.PeerComparisonDTO;
 import com.intellecta.intellecta_backend.enums.UserRoles;
@@ -44,6 +48,7 @@ class LeaderboardServiceImplTest {
     @Mock private StudySessionRepository sessionRepository;
     @Mock private NotesRepository notesRepository;
     @Mock private DocumentRepository documentRepository;
+    @Spy private UserCalendar userCalendar = FrozenClock.calendar();
     @InjectMocks private LeaderboardServiceImpl service;
 
     private User studentWithXp(long id, long xp) {
@@ -199,12 +204,11 @@ class LeaderboardServiceImplTest {
     void comparisonHeatmapScalesTheLastFourteenDays() {
         usersExist(studentWithXp(1, 0), studentWithXp(2, 0));
         long[] minutes = {90, 89, 45, 44, 15, 14, 0};
-        List<Object[]> rows = new ArrayList<>();
+        Map<LocalDate, Long> minutesByDay = new HashMap<>();
         for (int daysAgo = 0; daysAgo < minutes.length; daysAgo++) {
-            rows.add(new Object[]{java.sql.Date.valueOf(TODAY.minusDays(daysAgo)), minutes[daysAgo]});
+            minutesByDay.put(TODAY.minusDays(daysAgo), minutes[daysAgo]);
         }
-        when(sessionRepository.dailyFocusMinutes(1L, TODAY.minusDays(13).atStartOfDay())).thenReturn(rows);
-        when(sessionRepository.dailyFocusMinutes(2L, TODAY.minusDays(13).atStartOfDay())).thenReturn(List.of());
+        when(sessionRepository.dailyFocusMinutes(1L, TODAY.minusDays(13), ZoneOffset.UTC)).thenReturn(minutesByDay);
 
         PeerComparisonDTO comparison = service.comparePeers(1L, 2L);
 

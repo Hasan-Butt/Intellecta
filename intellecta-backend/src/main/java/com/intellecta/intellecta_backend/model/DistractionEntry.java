@@ -28,6 +28,7 @@ public class DistractionEntry {
     @Column(nullable = true)
     private String impact;
 
+    /** UTC. */
     @Column(nullable = false)
     private LocalDateTime loggedAt;
 

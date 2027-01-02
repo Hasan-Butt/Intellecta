@@ -1,5 +1,6 @@
 package com.intellecta.intellecta_backend.service;
 
+import org.mockito.Spy;
 import com.intellecta.intellecta_backend.dto.request.GeneratesSchedulerRequest;
 import com.intellecta.intellecta_backend.dto.response.GeneratesSchedulerResponse;
 import com.intellecta.intellecta_backend.dto.response.ScheduleBlockResponse;
@@ -24,7 +25,6 @@ import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,9 +33,10 @@ class ScheduleServiceImplTest {
     @Mock private CourseRepository courseRepository;
     @Mock private StudyPlanRepository studyPlanRepository;
     @Mock private StudySessionRepository studySessionRepository;
+    @Spy private UserCalendar userCalendar = FrozenClock.calendar();
     @InjectMocks private ScheduleServiceImpl service;
 
-    private final LocalDate today = LocalDate.now();
+    private final LocalDate today = FrozenClock.TODAY;
     private long nextCourseId = 1;
 
     /** {@code examInDays} is relative to today; null means the course has no exam date. */
@@ -50,10 +51,7 @@ class ScheduleServiceImplTest {
         GeneratesSchedulerRequest request = new GeneratesSchedulerRequest();
         request.setAvailableHoursPerDay(hoursPerDay);
 
-        GeneratesSchedulerResponse response = service.generate(1L, request);
-
-        assumeTrue(today.equals(LocalDate.now()), "midnight passed during the test");
-        return response;
+        return service.generate(1L, request);
     }
 
     private static List<ScheduleBlockResponse> blocksOf(GeneratesSchedulerResponse response, String courseName) {
