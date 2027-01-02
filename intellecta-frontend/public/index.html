@@ -14,21 +14,8 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#F9F9FF" />
-    <!-- Sets the theme before first paint so the wrong one never flashes.
-         Same rule as src/context/ThemeContext.jsx. -->
-    <script>
-      (function() {
-        try {
-          var saved = localStorage.getItem('intellecta_theme');
-          var addressBar = { dark: '#121118', playful: '#FFF9F0' }[saved];
-          document.documentElement.setAttribute('data-theme', addressBar ? saved : 'light');
-          if (addressBar) {
-            document.documentElement.classList.add(saved);
-            document.querySelector('meta[name="theme-color"]').setAttribute('content', addressBar);
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <!-- Not deferred: it must run before first paint, or the wrong theme flashes. -->
+    <script src="%PUBLIC_URL%/theme.js"></script>
     <meta
       name="description"
       content="Intellecta is a smart study companion for students. Features Pomodoro timer, quiz system, notes, gamification, analytics, and more."
@@ -108,34 +95,7 @@
     </script>
 
     <!-- Maze Universal Snippet -->
-    <script>
-      (function (m, a, z, e) {
-        var s, t, u, v;
-        try {
-          t = m.sessionStorage.getItem('maze-us');
-        } catch (err) {}
-
-        if (!t) {
-          t = new Date().getTime();
-          try {
-            m.sessionStorage.setItem('maze-us', t);
-          } catch (err) {}
-        }
-
-        u = document.currentScript || (function () {
-          var w = document.getElementsByTagName('script');
-          return w[w.length - 1];
-        })();
-        v = u && u.nonce;
-
-        s = a.createElement('script');
-        s.src = z + '?apiKey=' + e;
-        s.async = true;
-        if (v) s.setAttribute('nonce', v);
-        a.getElementsByTagName('head')[0].appendChild(s);
-        m.mazeUniversalSnippetApiKey = e;
-      })(window, document, 'https://snippet.maze.co/maze-universal-loader.js', 'a6d58e55-3887-4f1e-bd24-08318dbe41cd');
-    </script>
+    <script src="%PUBLIC_URL%/maze.js"></script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

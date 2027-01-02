@@ -112,7 +112,7 @@ describe("service worker", () => {
 
   test("shows the offline page only for page loads that fail", async () => {
     const respondWith = jest.fn();
-    handlers.fetch({ request: { mode: "cors" }, respondWith });
+    handlers.fetch({ request: { mode: "cors", url: "https://app.test/api" }, respondWith });
     expect(respondWith).not.toHaveBeenCalled();
 
     fetch.mockRejectedValueOnce(new Error("offline"));
@@ -122,5 +122,19 @@ describe("service worker", () => {
     fetch.mockResolvedValueOnce("the page");
     handlers.fetch({ request: { mode: "navigate" }, respondWith });
     await expect(respondWith.mock.calls[1][0]).resolves.toBe("the page");
+  });
+
+  test("keeps the offline page's theme script for when there is no connection", async () => {
+    const cache = { addAll: jest.fn().mockResolvedValue() };
+    caches.open = jest.fn().mockResolvedValue(cache);
+    self.skipWaiting = jest.fn();
+    await run("install", {});
+    expect(cache.addAll).toHaveBeenCalledWith(["/offline.html", "/theme.js"]);
+
+    const respondWith = jest.fn();
+    fetch.mockRejectedValueOnce(new Error("offline"));
+    caches.match.mockResolvedValueOnce("theme script");
+    handlers.fetch({ request: { mode: "no-cors", url: "https://app.test/theme.js" }, respondWith });
+    await expect(respondWith.mock.calls[0][0]).resolves.toBe("theme script");
   });
 });

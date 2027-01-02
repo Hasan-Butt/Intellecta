@@ -19,7 +19,6 @@ import org.springframework.web.client.RestTemplate;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
-import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
@@ -123,7 +122,7 @@ class UploadThingPresignControllerTest extends ControllerTestSupport {
 
         presign(ONE_FILE)
             .andExpect(status().isInternalServerError())
-            .andExpect(content().string(startsWith("{\"error\":")));
+            .andExpect(content().string("{\"error\":\"The upload could not be prepared.\"}"));
     }
 
     private ResultActions presign(String body) throws Exception {

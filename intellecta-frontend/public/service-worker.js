@@ -1,10 +1,11 @@
 // Shows reminders, and a friendly page when there is no connection. The app itself is never
 // cached here, so students always get the latest version.
-const CACHE = "intellecta-offline-v1";
+const CACHE = "intellecta-offline-v2";
 const OFFLINE_PAGE = "/offline.html";
+const THEME_SCRIPT = "/theme.js"; // used by the offline page
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.add(OFFLINE_PAGE)));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([OFFLINE_PAGE, THEME_SCRIPT])));
   self.skipWaiting();
 });
 
@@ -22,8 +23,11 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.mode !== "navigate") return;
-  event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE_PAGE)));
+  if (event.request.mode === "navigate") {
+    event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE_PAGE)));
+  } else if (new URL(event.request.url).pathname === THEME_SCRIPT) {
+    event.respondWith(fetch(event.request).catch(() => caches.match(THEME_SCRIPT)));
+  }
 });
 
 self.addEventListener("push", (event) => {

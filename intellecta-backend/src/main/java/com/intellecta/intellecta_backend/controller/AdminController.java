@@ -77,12 +77,7 @@ public class AdminController {
 
     @GetMapping("/users/stats")
     public ResponseEntity<?> getUserStats() {
-        try {
-            return ResponseEntity.ok(adminService.getUserStats());
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError()
-                    .body(Map.of("message", "Failed to load user stats: " + e.getMessage()));
-        }
+        return ResponseEntity.ok(adminService.getUserStats());
     }
 
     @GetMapping("/users/export")
@@ -130,22 +125,12 @@ public class AdminController {
 
     @GetMapping("/audit")
     public ResponseEntity<?> getAuditLogs() {
-        try {
-            return ResponseEntity.ok(adminService.getAuditLogs());
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError()
-                    .body(Map.of("message", "Failed to load audit logs: " + e.getMessage()));
-        }
+        return ResponseEntity.ok(adminService.getAuditLogs());
     }
 
     @GetMapping("/integrity")
     public ResponseEntity<?> getSystemIntegrity() {
-        try {
-            return ResponseEntity.ok(adminService.getSystemIntegrity());
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError()
-                    .body(Map.of("message", "Failed to load integrity: " + e.getMessage()));
-        }
+        return ResponseEntity.ok(adminService.getSystemIntegrity());
     }
 
     // ── Performance Trends ───────────────────────────────────────────────────
@@ -178,12 +163,7 @@ public class AdminController {
 
     @GetMapping("/config")
     public ResponseEntity<?> getConfig() {
-        try {
-            return ResponseEntity.ok(adminService.getSystemConfig());
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError()
-                    .body(Map.of("message", e.getMessage()));
-        }
+        return ResponseEntity.ok(adminService.getSystemConfig());
     }
 
     @PatchMapping("/config/deploy")
@@ -240,12 +220,7 @@ public class AdminController {
 
     @GetMapping("/config/moderators")
     public ResponseEntity<?> getModeratorStatus() {
-        try {
-            return ResponseEntity.ok(adminService.getModeratorStatus());
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError()
-                    .body(Map.of("message", e.getMessage()));
-        }
+        return ResponseEntity.ok(adminService.getModeratorStatus());
     }
 
     // ── Shared helper ────────────────────────────────────────────────────────
