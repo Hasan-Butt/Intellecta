@@ -40,6 +40,7 @@ public class UserService {
         if (dto.weeklyReports() != null) user.setWeeklyReports(dto.weeklyReports());
         if (dto.anonymousMode() != null) user.setAnonymousMode(dto.anonymousMode());
         if (dto.theme() != null) user.setTheme(dto.theme());
+        if (dto.mascot() != null) user.setMascot(dto.mascot());
 
         return toDto(userRepository.save(user));
     }
@@ -87,6 +88,7 @@ public class UserService {
                 .streakDays(user.getStreakDays())
                 .anonymousMode(user.isAnonymousMode())
                 .theme(user.getTheme())
+                .mascot(user.getMascot())
                 .build();
     }
 }

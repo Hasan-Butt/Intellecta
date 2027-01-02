@@ -26,11 +26,19 @@ import { useTheme } from '../../context/ThemeContext';
 import ClassroomCard from './ClassroomCard';
 import InstallCard from './InstallCard';
 import RemindersCard from './RemindersCard';
+import { onMascotMode, saveMascotMode } from '../../utils/mascotMode';
+import { MASCOT_NAME } from '../../components/mascot/lines';
 
 const THEME_CHOICES = [
   { id: 'light', label: 'Light Mode', Icon: Sun, selected: 'bg-[var(--primary-accent-subtle)]', accent: 'text-[var(--primary-accent)]' },
   { id: 'dark', label: 'Dark Mode', Icon: Moon, selected: 'bg-[var(--primary-accent-soft)]', accent: 'text-[var(--primary-accent-text)]' },
   { id: 'playful', label: 'Playful Mode', Icon: PartyPopper, selected: 'bg-[var(--primary-accent-subtle)]', accent: 'text-[var(--primary-accent-text)]' },
+];
+
+const MASCOT_CHOICES = [
+  { id: 'on', label: 'On' },
+  { id: 'mini', label: 'Minimized' },
+  { id: 'off', label: 'Off' },
 ];
 
 // These tabs save themselves, so they need no footer actions.
@@ -70,6 +78,10 @@ const SettingsPage = () => {
     weeklyReports: false
   });
 
+  const [mascot, setMascot] = useState('on');
+  // It can also be minimized or turned off from its own speech bubble.
+  useEffect(() => onMascotMode(setMascot), []);
+
   const predefinedAvatars = [
     "https://api.dicebear.com/7.x/avataaars/svg?seed=Hasan",
     "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix",
@@ -99,6 +111,7 @@ const SettingsPage = () => {
         avatarUrl: res.data.avatarUrl || predefinedAvatars[0]
       });
       setHasPassword(res.data.hasPassword !== false);
+      setMascot(res.data.mascot ?? 'on');
       setNotifications({
         studyReminders: res.data.studyReminders ?? true,
         achievementAlerts: res.data.achievementAlerts ?? true,
@@ -138,6 +151,15 @@ const SettingsPage = () => {
       await setTheme(choice);
     } catch (err) {
       setError("The theme changed on this device, but could not be saved to your account.");
+    }
+  };
+
+  const handleMascotChange = async (choice) => {
+    setError(null);
+    try {
+      await saveMascotMode(choice);
+    } catch (err) {
+      setError(`Your choice for ${MASCOT_NAME} could not be saved to your account.`);
     }
   };
 
@@ -425,7 +447,7 @@ const SettingsPage = () => {
 
                 {/* Preferences Tab */}
                 {activeTab === 'preferences' && (
-                  <div className="space-y-8 animate-in fade-in duration-500 flex-1">
+                  <div className="space-y-8 pb-6 animate-in fade-in duration-500 flex-1">
                     <h3 className="text-sm font-black text-[var(--text-primary)] uppercase tracking-widest">Notifications</h3>
                     <div className="space-y-4">
                       {[
@@ -473,6 +495,30 @@ const SettingsPage = () => {
                           {theme === id && <Check size={20} className={accent} />}
                         </button>
                       ))}
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[var(--bg-pill)] border border-[var(--border-subtle)]">
+                      <div>
+                        <p className="text-sm font-bold text-[var(--text-primary)]">{MASCOT_NAME}, your study buddy</p>
+                        <p className="text-[10px] text-[var(--text-muted)] font-bold uppercase tracking-widest">Tells you about your streak, topics and exams.</p>
+                      </div>
+                      <div role="group" aria-label="Study buddy" className="flex gap-2">
+                        {MASCOT_CHOICES.map(({ id, label }) => (
+                          <button
+                            key={id}
+                            type="button"
+                            aria-pressed={mascot === id}
+                            onClick={() => handleMascotChange(id)}
+                            className={`px-4 py-2 rounded-xl border-2 text-xs font-bold ${
+                              mascot === id
+                                ? 'border-[var(--primary-accent)] text-[var(--primary-accent-text)] bg-[var(--primary-accent-subtle)]'
+                                : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 )}

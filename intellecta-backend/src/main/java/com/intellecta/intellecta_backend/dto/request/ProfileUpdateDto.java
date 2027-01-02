@@ -11,5 +11,6 @@ public record ProfileUpdateDto(
     Boolean achievementAlerts,
     Boolean weeklyReports,
     Boolean anonymousMode,
-    @Pattern(regexp = "light|dark|playful", message = "Unknown theme") String theme
+    @Pattern(regexp = "light|dark|playful", message = "Unknown theme") String theme,
+    @Pattern(regexp = "on|mini|off", message = "Unknown mascot setting") String mascot
 ) {}

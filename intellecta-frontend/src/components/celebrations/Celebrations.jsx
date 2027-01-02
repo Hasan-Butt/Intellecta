@@ -6,6 +6,7 @@ import { getUserId } from "../../utils/auth";
 import { onProgress } from "../../utils/celebrations";
 import CelebrationOverlay from "./CelebrationOverlay";
 import XpToast from "./XpToast";
+import Mascot from "../mascot/Mascot";
 
 // Nothing may cover a page where the clock is running.
 const QUIET_PAGES = ["/attemptquiz"];
@@ -55,14 +56,16 @@ export default function Celebrations() {
     if (!onNextPage) claim();
   }), [claim]);
 
+  const shownGain = events.length === 0 ? gain : null;
   const closeToast = useCallback(() => setGain(null), []);
 
   return (
     <>
       <Outlet />
       <AnimatePresence>
-        {gain && events.length === 0 && <XpToast key={gain.xp} gain={gain} onClose={closeToast} />}
+        {shownGain && <XpToast key={gain.xp} gain={gain} onClose={closeToast} />}
       </AnimatePresence>
+      <Mascot gain={shownGain} busy={events.length > 0} />
       {events.length > 0 && (
         <CelebrationOverlay
           event={events[0]}

@@ -55,7 +55,7 @@ class UserControllerTest extends ControllerTestSupport {
 
     @Test
     void profileUpdateLeavesOmittedFieldsUnset() throws Exception {
-        when(userService.updateProfile(1L, new ProfileUpdateDto(null, "Hi", null, false, null, null, null, null)))
+        when(userService.updateProfile(1L, new ProfileUpdateDto(null, "Hi", null, false, null, null, null, null, null)))
             .thenReturn(UserResponseDto.builder().id(1L).bio("Hi").studyReminders(false).build());
 
         mvc.perform(put("/api/users/1/profile").contentType(MediaType.APPLICATION_JSON)
@@ -67,7 +67,7 @@ class UserControllerTest extends ControllerTestSupport {
 
     @Test
     void aThemeIsSavedToTheAccount() throws Exception {
-        when(userService.updateProfile(1L, new ProfileUpdateDto(null, null, null, null, null, null, null, "playful")))
+        when(userService.updateProfile(1L, new ProfileUpdateDto(null, null, null, null, null, null, null, "playful", null)))
             .thenReturn(UserResponseDto.builder().id(1L).theme("playful").build());
 
         mvc.perform(put("/api/users/1/profile").contentType(MediaType.APPLICATION_JSON)

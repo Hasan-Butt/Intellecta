@@ -23,4 +23,5 @@ public class UserResponseDto {
     private int streakDays;
     private boolean anonymousMode;
     private String theme;
+    private String mascot;
 }
